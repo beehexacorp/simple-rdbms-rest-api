@@ -164,4 +164,10 @@ Please ensure that your contributions align with the project's goals and maintai
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE.MD) file for details.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+---
+
+## About and contact
+
+Developed by [Beehexa](https://www.beehexa.com/). Questions and feedback: [hello@beehexa.com](mailto:hello@beehexa.com).

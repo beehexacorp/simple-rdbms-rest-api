@@ -22,13 +22,13 @@ A lightweight RESTful API designed to help integrate legacy systems with RDBMS d
 
 ## Introduction
 
-Legacy systems often rely on RDBMS databases with no internet connectivity or APIs, making them difficult to integrate with modern applications. This project provides a simple RESTful API that allows users to interact with these legacy databases over the internet securely, without exposing them directly.
+Legacy systems often rely on RDBMS databases with no internet connectivity or APIs, making them difficult to integrate with modern applications. This project provides a REST API for interacting with legacy databases over private networks.
 
 **Why this API exists:**
 - Exposing databases directly to the internet can lead to security risks.
 - Legacy apps without built-in APIs can still interact with databases using this API.
 - Complex database configurations or OS security settings often make database connections challenging.
-- Exposing raw database commands like `DROP DATABASE` or `ALTER TABLE` can be risky, and this API prevents such operations.
+See [Security Considerations](#security-considerations) for the current API boundary. The standalone SQL analysis work has its own [implementation specifications](dialect-parser/README.md).
 
 ## Pre-requisites
 

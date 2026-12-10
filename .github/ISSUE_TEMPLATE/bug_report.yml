@@ -1,0 +1,27 @@
+name: Bug report
+description: Report unexpected API, dashboard, database adapter, or documentation behavior.
+body:
+  - type: markdown
+    attributes:
+      value: Use the private security reporting channel for security issues. Use generated sample data in public reports.
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: Include the expected result, the actual result, and the affected endpoint or capability.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can the maintainers reproduce it?
+      description: Include minimal steps with disposable databases and redacted logs. Remove credentials, connection strings, and customer data.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: API, database, and driver versions
+      description: Include the release tag or commit, platform, and exact database and driver builds when applicable.
+    validations:
+      required: true

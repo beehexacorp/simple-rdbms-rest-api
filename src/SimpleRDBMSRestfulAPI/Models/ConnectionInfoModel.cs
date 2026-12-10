@@ -1,13 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using hexasync.infrastructure.domain;
-using hexasync.query_dsl;
 using SimpleRDBMSRestfulAPI.Constants;
 using SimpleRDBMSRestfulAPI.Libs;
 
 [Table("connection_infos")]
-[EntityType("CONNECTION_INFO")]
-[DapperMapping]
 public class ConnectionInfoModel
 {
     [Column("id")]

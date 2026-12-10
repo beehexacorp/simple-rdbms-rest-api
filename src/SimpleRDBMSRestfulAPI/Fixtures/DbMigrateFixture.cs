@@ -1,47 +1,42 @@
-using System.Threading;
-using System.Threading.Tasks;
 using Dapper;
-using hexasync.common;
-using hexasync.domain.managers;
-using hexasync.libs.fixtures;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace SimpleRDBMSRestfulAPI.Fixtures
+namespace SimpleRDBMSRestfulAPI.Fixtures;
+
+public sealed class DbMigrateFixture(DbFactory dbFactory)
 {
-    [Priority(1)]
-    public class DbMigrateFixture(IDbFactory dbFactory) : IFixture
+    public async Task ConfigureAsync(CancellationToken cancellationToken)
     {
-        private readonly IDbFactory _dbFactory = dbFactory;
+        await using var context = dbFactory.CreateMetadataContext();
+        var settings = new NpgsqlConnectionStringBuilder(context.Database.GetConnectionString());
+        var database = settings.Database!;
+        settings.Database = "postgres";
 
-        public async Task Configure(CancellationToken cancellationToken)
+        await using (var connection = new NpgsqlConnection(settings.ConnectionString))
         {
-            await using var dbContext = _dbFactory.CreateDbContext<ApplicationDbContext>(DatabaseQueryType.DML_WRITE);
-
-            var connectionString = dbContext.Database.GetConnectionString();
-            var builder = new NpgsqlConnectionStringBuilder(connectionString);
-            var targetDb = builder.Database;
-
-            // Connect to the default "postgres" database
-            builder.Database = "postgres";
-
-            await using var conn = new NpgsqlConnection(builder.ConnectionString);
-            await conn.OpenAsync();
-
-            var exists = await conn.QueryFirstOrDefaultAsync<string>(
-                "SELECT datname FROM pg_database WHERE datname = @dbName",
-                new { dbName = targetDb });
-
-            if (string.IsNullOrWhiteSpace(exists))
+            var command = new CommandDefinition(
+                "SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = @database)",
+                new { database }, cancellationToken: cancellationToken);
+            if (!await connection.ExecuteScalarAsync<bool>(command))
             {
-                await conn.ExecuteAsync($"CREATE DATABASE \"{targetDb}\"");
+                using var commandBuilder = new NpgsqlCommandBuilder();
+                var identifier = commandBuilder.QuoteIdentifier(database);
+                try
+                {
+                    await connection.ExecuteAsync(new CommandDefinition(
+                        $"CREATE DATABASE {identifier}", cancellationToken: cancellationToken));
+                }
+                catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.DuplicateDatabase)
+                {
+                    // Another instance created the same database before this command reached PostgreSQL.
+                }
             }
-
-            // apply extensions and migrations
-            await dbContext.Database.ExecuteSqlRawAsync("CREATE EXTENSION IF NOT EXISTS \"uuid-ossp\"");
-            await dbContext.Database.ExecuteSqlRawAsync("CREATE EXTENSION IF NOT EXISTS \"pg_trgm\"");
-            await dbContext.Database.ExecuteSqlRawAsync("CREATE EXTENSION IF NOT EXISTS \"pgcrypto\"");
-            await dbContext.Database.MigrateAsync(cancellationToken: cancellationToken);
         }
+
+        await context.Database.ExecuteSqlRawAsync("""CREATE EXTENSION IF NOT EXISTS "uuid-ossp" """, cancellationToken);
+        await context.Database.ExecuteSqlRawAsync("""CREATE EXTENSION IF NOT EXISTS "pg_trgm" """, cancellationToken);
+        await context.Database.ExecuteSqlRawAsync("""CREATE EXTENSION IF NOT EXISTS "pgcrypto" """, cancellationToken);
+        await context.Database.MigrateAsync(cancellationToken);
     }
 }

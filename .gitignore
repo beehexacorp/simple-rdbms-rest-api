@@ -23,3 +23,8 @@ web-bundles
 **/*codebase.xml
 **/*codebase.stats.md
 !.bmad-flattenignore
+# Python smoke checks
+__pycache__/
+
+# Local mounted secrets
+**/hss-secrets/

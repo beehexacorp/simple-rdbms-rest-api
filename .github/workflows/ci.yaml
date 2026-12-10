@@ -1,78 +1,119 @@
-name: Publish
+name: Release
 
 on:
   push:
-    tags: [ release-* ]
+    tags: [release-*]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  release:
-    name: Release
-    strategy:
-      matrix:
-        dotnet-version: ['8.0.x']
-        node-version: [18]
-        kind: ['linux', 'windows', 'macOS']
-        include:
-          - kind: linux
-            os: ubuntu-latest
-            target: linux-x64
-          - kind: windows
-            os: windows-latest
-            target: win-x64
-          - kind: macOS
-            os: macos-latest
-            target: osx-x64
-    runs-on: ${{ matrix.os }}
+  validate-tag:
+    name: Validate release tag
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup .NET Core SDK ${{ matrix.dotnet-version }}
-        uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          dotnet-version: ${{ matrix.dotnet-version }}
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
-        with:
-          node-version: ${{ matrix.node-version }}
-      - run: npm install
-        working-directory: src/SimpleRDBMSRestfulAPI/wwwroot/dashboard
-      - run: npm run build
-        working-directory: src/SimpleRDBMSRestfulAPI/wwwroot/dashboard
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          [[ "$GITHUB_REF_NAME" =~ ^release-[0-9]{8}\.[0-9]+$ ]]
+          git merge-base --is-ancestor HEAD origin/master
 
-      - name: Build
+  verify:
+    needs: validate-tag
+    uses: ./.github/workflows/verify.yaml
+
+  archives:
+    name: Test archive (${{ matrix.rid }})
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: windows-latest
+            rid: win-x64
+          - os: macos-15
+            rid: osx-arm64
+          - os: macos-15-intel
+            rid: osx-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+          global-json-file: global.json
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - name: Build dashboard
+        working-directory: src/SimpleRDBMSRestfulAPI/wwwroot/dashboard
+        run: |
+          npm ci
+          npm run build
+      - name: Publish self-contained application
+        env:
+          TARGET: ${{ matrix.rid }}
         shell: bash
         run: |
-          tag=$(git describe --tags --abbrev=0)
-          release_name="simple-rdbms-rest-api-$tag-${{ matrix.target }}"
-
-          # Build everything
-          dotnet publish src/SimpleRDBMSRestfulAPI/SimpleRDBMSRestfulAPI.csproj --runtime "${{ matrix.target }}" -c Release -o "$release_name"
-
-          # Pack files
-          if [ "${{ matrix.target }}" == "win-x64" ]; then
-            # Pack to zip for Windows
-            7z a -tzip "${release_name}.zip" "./${release_name}/*"
-          else
-            tar czvf "${release_name}.tar.gz" "$release_name"
-          fi
-
-          # Delete output directory
-          rm -r "$release_name"
-
-      - name: List files for release
-        run: ls -l
-
-      - name: Debugging info
-        run: |
-          echo "Tag: $tag"
-          echo "Release name: $release_name"
-          echo "Files to publish:"
-          ls -l
-
-      - name: Publish
-        uses: softprops/action-gh-release@v2
-        with:
-          files: "simple-rdbms-rest-api-*"
+          dotnet publish src/SimpleRDBMSRestfulAPI -c Release -r "$TARGET" --self-contained true -o package
+          test -f package/wwwroot/dashboard/dist/index.html
+          cp LICENSE package/LICENSE
+      - name: Package and verify the extracted archive
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET: ${{ matrix.rid }}
+        run: |
+          mkdir -p artifacts extracted
+          python examples/postgresql/archive_smoke.py package artifacts extracted "$TARGET" "$GITHUB_REF_NAME"
+      - uses: actions/upload-artifact@b7c566a772e6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ${{ matrix.rid }}
+          path: artifacts/*
+          if-no-files-found: error
+
+  container:
+    name: Test and publish container
+    needs: archives
+    uses: ./.github/workflows/docker-push.yaml
+    permissions:
+      contents: read
+      packages: write
+
+  release:
+    name: Publish GitHub release
+    needs: [archives, container]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Generate checksums
+        working-directory: artifacts
+        run: sha256sum *.tar.gz *.zip > SHA256SUMS
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: artifacts/*
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ needs.container.outputs.image }}
+        run: |
+          printf 'Container image: `%s`\n' "$IMAGE" > release-notes.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --generate-notes --notes-file release-notes.md artifacts/*

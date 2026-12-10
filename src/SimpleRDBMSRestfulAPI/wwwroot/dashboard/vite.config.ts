@@ -3,7 +3,6 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import vueDevTools from 'vite-plugin-vue-devtools'
-import nightwatchPlugin from 'vite-plugin-nightwatch'
 import Components from 'unplugin-vue-components/vite'
 import tsconfigPaths from 'vite-tsconfig-paths'
 import svgLoader from 'vite-svg-loader'
@@ -31,7 +30,6 @@ export default defineConfig({
     tsconfigPaths(),
     svgLoader(),
     vueDevTools(),
-    nightwatchPlugin(),
     Components({
       resolvers: [
         AntDesignVueResolver({

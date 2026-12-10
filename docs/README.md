@@ -17,8 +17,11 @@ A **target database** is a relational system a caller wants to inspect or query.
 
 A **metadata database** is the PostgreSQL database used by the service at startup. Its privileges and lifecycle are separate from each target database. This section owns service setup and operator access.
 
-- [Run Locally](ServiceOperations.md#run-locally) covers package restore, dashboard build, metadata settings, and the loopback check.
-- [Deployment and Configuration](ServiceOperations.md#deployment-and-configuration) covers startup migrations, configuration modes, and packaging boundaries.
+- [Run from Source](ServiceOperations.md#run-from-source) covers the public package restore, dashboard build, and loopback check.
+  - [PostgreSQL Demo](../examples/postgresql/README.md) uses a disposable database to verify a connection and read a record.
+- [Deployment and Configuration](ServiceOperations.md#deployment-and-configuration) covers startup migrations, configuration modes, and packaging.
+  - [Releasing](Releasing.md) describes artifact checks, release tags, and verification.
+  - [Security Policy](../SECURITY.md) covers the deployment boundary and private reporting.
 - [Dashboard and Request History](ServiceOperations.md#dashboard-and-request-history) links the operator UI to its history routes and data-handling constraints.
 
 ## Next Plans

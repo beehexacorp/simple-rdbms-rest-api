@@ -1,34 +1,40 @@
 # Service Operations
 
-Use these instructions to run the API locally, prepare its deployment, and inspect activity. The service requires a PostgreSQL metadata database before it can accept requests. Register target databases separately through [Connection Management](DatabaseAccess.md#connection-management).
+Use these instructions to run the API, configure connection storage, and inspect operator activity. Register target databases through [Connection Management](DatabaseAccess.md#connection-management).
 
-## Run Locally
+## Run from Source
 
-1. Install the .NET 8 SDK, Node.js, and npm. The dashboard lockfile and repository Dockerfile use npm. Ensure NuGet can resolve the HexaSync packages from the sources in the [project's NuGet config](../src/SimpleRDBMSRestfulAPI/nuget.config). Supply package credentials through your development environment if the feed requires them.
-2. Start a disposable PostgreSQL instance for metadata. Use the [service environment template](../src/SimpleRDBMSRestfulAPI/.env.example) to configure a local `.env` in `src/SimpleRDBMSRestfulAPI/`. Use the template for variable names. Replace every sample host, database, and credential with values for your disposable instance before startup. Set `RUNNING_MODE=ON_PREM` for file-backed target connection storage. Provide a local `RDBMS_API_SERVICE_SECRET` before saving a target connection. Keep the environment file outside version control.
-3. Follow the [Quick Start](../README.MD#quick-start) from the repository root. Build `wwwroot/dashboard/dist` before startup because ASP.NET Core opens that directory when configuring file serving.
-4. Confirm that `GET /api/connection/db-type` succeeds. Open `/swagger` to inspect routes and `/dashboard` to use the operator UI. To exercise a data read, [register a separate test target connection](DatabaseAccess.md#connection-management) with read-only credentials.
+<a id="run-locally"></a>
 
-If restore reports `NU1603` followed by `NU1202`, check that a configured feed supplies the declared HexaSync `1.8.25` dependencies for .NET 8. A newer package built for .NET 10 cannot be used by this project.
+Install [.NET 10 SDK](../global.json), [Node.js 22](../.node-version), and npm. The API restores from NuGet.org. Build the dashboard before starting the service.
 
-If startup fails before it listens, check the metadata connection, its migration permissions, and the dashboard build output. A successful engine-list request confirms the API is responding. A target connection test is a separate check.
+From the repository root:
+
+```sh
+(cd src/SimpleRDBMSRestfulAPI/wwwroot/dashboard && npm ci && npm run build)
+cd src/SimpleRDBMSRestfulAPI
+dotnet restore --configfile nuget.config
+dotnet run --no-restore --no-launch-profile -- --urls http://127.0.0.1:5080
+```
+
+Open `http://127.0.0.1:5080/swagger` or call `GET /api/connection/db-type`. This confirms the API is responding. To verify a real connection and data read, use the [PostgreSQL demo](../examples/postgresql/README.md).
 
 ## Deployment and Configuration
 
-The [startup fixture](../src/SimpleRDBMSRestfulAPI/Fixtures/DbMigrateFixture.cs) connects to the `postgres` database on the metadata instance. If the configured metadata database is absent, the fixture attempts to create it. It installs the required PostgreSQL extensions and applies migrations before the API listens. Provision an account with access to `postgres` and the privileges required to initialize the metadata database. When the database is precreated, the account can use that database without the database-creation privilege. Keep these credentials separate from the accounts used for target databases.
-
 | Running mode | Storage for saved target connections |
 |---|---|
-| `ON_PREM` or default | Uses `credentials.enc` in the process working directory. The stored connection strings are encrypted by the application. |
-| `MULTITENANT` | Uses the service's PostgreSQL connection store. The running mode selects storage. Access to this deployment still relies on the [private network boundary](../README.MD#security-considerations). |
+| `ON_PREM` or default | Uses `credentials.enc` in the process working directory. The application uses the host identity to encrypt the stored connection strings. Preserve the working directory and host identity when replacing an instance. |
+| `MULTITENANT` | Uses a PostgreSQL metadata database. Set a full `HEXASYNC_DB_CONNECTION` or its component settings and provide a stable `RDBMS_API_SERVICE_SECRET` before registering connections. |
 
-[AppSettings source](../src/SimpleRDBMSRestfulAPI/Settings/AppSettings.cs) · [ASP.NET Core startup](../src/SimpleRDBMSRestfulAPI/Program.cs)
+In `MULTITENANT`, the [migration fixture](../src/SimpleRDBMSRestfulAPI/Fixtures/DbMigrateFixture.cs) connects to the maintenance database `postgres`, provisions the metadata database when it is missing, installs the required extensions, and applies migrations. If the metadata database already exists, the account needs permissions for the required extensions and migrations. Optional `HEXASYNC_SLAVE_DB_CONNECTION`, `HEXASYNC_SLAVE_DB_HOST`, and `HEXASYNC_SLAVE_DB_PORT` settings route metadata reads to a replica. The service reads local `hss-secrets/` and mounted `/run/secrets/` files by setting name before falling back to environment variables. Follow the [environment template](../src/SimpleRDBMSRestfulAPI/.env.example) and the [private network requirements](../SECURITY.md#deployment-boundary).
 
 ### Packaging
 
-- The [container build](../.dockerfile) compiles the Vue dashboard and copies its assets into the final .NET 8 image. Node.js is used at build time.
-- The [release workflow](../.github/workflows/ci.yaml) defines `linux-x64`, `win-x64`, and `osx-x64` archive targets. Check the chosen archive for the dashboard assets and any host-specific files before running it. The project suppresses content copying during publish, while the container build copies dashboard assets explicitly.
-- Windows hosting code enables Windows Service and IIS integration. Configure the actual hosting settings for your environment and keep the service on a trusted network. For ODBC targets, provision the compatible host driver separately. [Hosting source](../src/SimpleRDBMSRestfulAPI/Program.cs) · [Database compatibility](DatabaseCompatibility.md)
+- [GitHub Releases](https://github.com/beehexacorp/simple-rdbms-rest-api/releases) publishes platform-specific archives. Releases produced by the current [release workflow](../.github/workflows/ci.yaml) bundle the dashboard and runtime, with the published version and platform listed in the archive filename.
+- The [Dockerfile](../Dockerfile) builds the dashboard and runs the .NET API as a non-root user from `/data`. Mount a writable data directory if you need to retain local connection files or logs. Publish the HTTP port only to loopback or the approved private network.
+- Windows hosting supports Windows Service and IIS integration. For SAP SQL Anywhere and Oracle, install the required ODBC driver on the deployment host or in your derived container image.
+
+[Release verification](Releasing.md) · [Engine and driver compatibility](DatabaseCompatibility.md)
 
 ## Dashboard and Request History
 

@@ -1,0 +1,29 @@
+name: simple-rdbms-demo
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: demo-postgres-only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/10-demo.sql:ro
+
+  api:
+    build:
+      context: ../..
+    environment:
+      RUNNING_MODE: MULTITENANT
+      HEXASYNC_DB_CONNECTION: Host=postgres;Database=demo;Username=postgres;Password=demo-postgres-only
+      RDBMS_API_SERVICE_SECRET: example-encryption-key-local-only
+    ports:
+      - "127.0.0.1:5080:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy

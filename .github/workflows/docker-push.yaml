@@ -1,93 +1,46 @@
-name: Build and Deploy
+name: Publish container
 
 on:
-  push:
-    branches: [ main ]
-  release:
-    types: [ published ]
-  workflow_dispatch:
+  workflow_call:
+    outputs:
+      image:
+        value: ${{ jobs.image.outputs.reference }}
 
 jobs:
-  build:
+  image:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 25
+    outputs:
+      reference: ${{ steps.publish.outputs.reference }}
     steps:
-    - name: Get Version
-      id: version
-      run: |
-        if [[ $GITHUB_REF == refs/tags/* ]]; then
-          arrTag=(${GITHUB_REF//\// })
-          VERSION="${arrTag[2]}"
-          VERSION="${VERSION//v}"
-        else
-          VERSION="latest"
-        fi
-        echo "version=$VERSION" >> $GITHUB_OUTPUT
-    
-    - uses: actions/checkout@v3
-
-    - name: Create .env.production for Vite
-      run: |
-        cat > src/SimpleRDBMSRestfulAPI/wwwroot/dashboard/.env.production <<EOF
-        VITE_NOTIFICATION_HUB_URL=http://localhost:5000
-        VITE_PORT=3002
-        VITE_BASE=/dashboard/
-        EOF
-
-    - name: Show env file
-      run: cat src/SimpleRDBMSRestfulAPI/wwwroot/dashboard/.env.production
-
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v2
-
-    - name: Cache Docker layers
-      uses: actions/cache@v3
-      with:
-        path: /tmp/.buildx-cache
-        key: ${{ runner.os }}-buildx-${{ github.sha }}
-        restore-keys: |
-          ${{ runner.os }}-buildx-
-
-    - name: Log in to registry
-      uses: docker/login-action@v2
-      with:
-        registry: docker.io
-        username: ${{ secrets.DOCKERHUB_USERNAME }}
-        password: ${{ secrets.DOCKERHUB_TOKEN }}
-    
-    - name: Extract metadata
-      id: meta
-      uses: docker/metadata-action@v4
-      with:
-        images: deannguyen220/simple-rdbms-rest-api
-        tags: |
-          type=raw,value=${{ steps.version.outputs.version }}
-          type=sha,prefix=
-    
-    - name: Build and push
-      uses: docker/build-push-action@v4
-      with:
-        context: .
-        file: .dockerfile
-        push: ${{ github.event_name != 'pull_request' }}
-        tags: ${{ steps.meta.outputs.tags }}
-        labels: ${{ steps.meta.outputs.labels }}
-        cache-from: type=local,src=/tmp/.buildx-cache
-        cache-to: type=local,dest=/tmp/.buildx-cache-new,mode=max
-
-    - name: Run Trivy vulnerability scanner
-      uses: aquasecurity/trivy-action@master
-      with:
-        image-ref: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
-        format: table
-        ignore-unfixed: true
-        exit-code: 0
-        severity: CRITICAL
-
-    # This ugly bit is necessary if you don't want your cache to grow forever
-    # See https://github.com/docker/build-push-action/issues/252
-    # And https://github.com/moby/buildkit/issues/1896
-    - name: Move cache
-      run: |
-        rm -rf /tmp/.buildx-cache
-        mv /tmp/.buildx-cache-new /tmp/.buildx-cache
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build image locally
+        run: docker build --pull -t simple-rdbms-api:release .
+      - name: Test container startup and dashboard
+        run: |
+          docker run --detach --name rdbms-smoke --publish 127.0.0.1:5080:5000 simple-rdbms-api:release
+          trap 'docker rm -f rdbms-smoke >/dev/null' EXIT
+          python3 examples/postgresql/smoke.py --startup-only
+      - name: Scan candidate image
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          image-ref: simple-rdbms-api:release
+          format: table
+          scanners: vuln
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+      - name: Publish versioned image
+        id: publish
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          docker tag simple-rdbms-api:release "$image:$GITHUB_REF_NAME"
+          docker push "$image:$GITHUB_REF_NAME"
+          reference="$(docker image inspect --format '{{index .RepoDigests 0}}' "$image:$GITHUB_REF_NAME")"
+          printf 'reference=%s\n' "$reference" >> "$GITHUB_OUTPUT"

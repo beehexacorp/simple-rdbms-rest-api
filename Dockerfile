@@ -19,10 +19,12 @@ RUN dotnet publish SimpleRDBMSRestfulAPI/SimpleRDBMSRestfulAPI.csproj -c $BUILD_
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 ENV ASPNETCORE_ENVIRONMENT=Production \
+    RDBMS_API_DATA_DIR=/app/data \
     ASPNETCORE_URLS=http://+:5000
 EXPOSE 5000
+VOLUME ["/app/data"]
 COPY --from=build --chown=$APP_UID /app/publish .
-# Writable folder for logs, credentials.enc and the generated API key
+# Writable folder for logs, credentials.enc, secret.key and the generated api-key.txt (mount a volume here)
 RUN mkdir -p /app/data && chown $APP_UID /app/data
 USER $APP_UID
 ENTRYPOINT ["dotnet", "SimpleRDBMSRestfulAPI.dll"]

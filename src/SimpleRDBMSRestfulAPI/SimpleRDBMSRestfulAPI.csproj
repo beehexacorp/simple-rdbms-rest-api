@@ -2,6 +2,11 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <Version>0.1.0</Version>
+    <Authors>Beehexa</Authors>
+    <Copyright>Copyright (c) 2024-2026 Beehexa</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/beehexacorp/simple-rdbms-rest-api</RepositoryUrl>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- MessagePack's source generator does not support this project shape; the runtime ContractlessStandardResolver is used instead -->
     <NoWarn>$(NoWarn);CS8785</NoWarn>
@@ -14,6 +19,7 @@
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.2" />
     <!-- pin: SqlClient 6.1.2 pulls System.Security.Cryptography.Pkcs 9.0.4 (GHSA-846f-f764-76mx) -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <PackageReference Include="Microsoft.SqlServer.TransactSql.ScriptDom" Version="180.154.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>

@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Dapper;
 using MySqlConnector;
 using SimpleRDBMSRestfulAPI.Constants;
@@ -24,6 +25,9 @@ public class MySqlDataHelper : BaseDataHelper
     {
         throw new NotImplementedException();
     }
+
+    protected override async Task<DbTransaction?> BeginReadOnlyTransactionAsync(DbConnection connection, QueryLimits limits) =>
+        await ((MySqlConnection)connection).BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, isReadOnly: true);
 
     public override async Task ConnectAsync(string connectionString)
     {

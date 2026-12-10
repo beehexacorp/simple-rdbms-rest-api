@@ -1,88 +1,72 @@
-using System.IO;
+using System.Diagnostics;
 using System.Text;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 using Serilog;
+using SimpleRDBMSRestfulAPI.Security;
 
-namespace SimpleRDBMSRestfulAPI.Middleware
+namespace SimpleRDBMSRestfulAPI.Middleware;
+
+/// <summary>
+/// Logs one line per API request: method, path, status, duration.
+/// Query strings and bodies contain your data, so they are only logged when RDBMS_API_LOG_BODIES=true,
+/// and never for /api/connection (connection strings with passwords).
+/// </summary>
+public class RequestResponseLoggingMiddleware(RequestDelegate next, ApiOptions options)
 {
-    public class RequestResponseLoggingMiddleware
+    private const int MaxLoggedBody = 4096;
+    private static readonly PathString[] NeverLogBodies = ["/api/connection", "/api/history", "/dashboard", "/notification-hub"];
+
+    public async Task Invoke(HttpContext context)
     {
-        private readonly RequestDelegate _next;
-        private readonly ILogger<RequestResponseLoggingMiddleware> _logger;
-
-        public RequestResponseLoggingMiddleware(
-            RequestDelegate next,
-            ILogger<RequestResponseLoggingMiddleware> logger
-        )
+        var request = context.Request;
+        if (!request.Path.StartsWithSegments("/api"))
         {
-            _next = next;
-            _logger = logger;
+            await next(context);
+            return;
         }
 
-        public async Task Invoke(HttpContext context)
-        {
-            // Log request
-            await LogRequest(context);
+        var logBodies = options.LogBodies && !NeverLogBodies.Any(p => request.Path.StartsWithSegments(p));
+        var stopwatch = Stopwatch.StartNew();
 
-            // Log response
-            await LogResponse(context);
+        if (!logBodies)
+        {
+            await next(context);
+            Log.Information("HTTP {Method} {Path} -> {StatusCode} in {Elapsed} ms",
+                request.Method, request.Path.Value, context.Response.StatusCode, stopwatch.ElapsedMilliseconds);
+            return;
         }
 
-        private async Task LogRequest(HttpContext context)
+        request.EnableBuffering();
+        var requestBody = await ReadLimitedAsync(request.Body);
+        request.Body.Position = 0;
+
+        var originalBody = context.Response.Body;
+        await using var buffer = new MemoryStream();
+        context.Response.Body = buffer;
+        try
         {
-            // Allow the request body to be read multiple times
-            context.Request.EnableBuffering();
-
-            var request = context.Request;
-            var requestBody = "";
-
-            if (request.ContentLength > 0)
-            {
-                using (var reader = new StreamReader(request.Body, Encoding.UTF8, true, 1024, true))
-                {
-                    requestBody = await reader.ReadToEndAsync();
-                    // Reset body stream position for further processing
-                    context.Request.Body.Position = 0;
-                }
-            }
-
-            var logMessage = new StringBuilder();
-            logMessage.AppendLine("HTTP Request Information:");
-            logMessage.AppendLine($"Method: {request.Method}");
-            logMessage.AppendLine($"Path: {request.Path}");
-            logMessage.AppendLine($"Query: {request.QueryString}");
-            logMessage.AppendLine($"Body: {requestBody}");
-
-            Log.Information(logMessage.ToString());
+            await next(context);
         }
-
-        private async Task LogResponse(HttpContext context)
+        finally
         {
-            var originalBodyStream = context.Response.Body;
-            using var responseBodyStream = new MemoryStream();
-            context.Response.Body = responseBodyStream;
+            buffer.Position = 0;
+            var responseBody = await ReadLimitedAsync(buffer);
+            buffer.Position = 0;
+            await buffer.CopyToAsync(originalBody);
+            context.Response.Body = originalBody;
 
-            // Continue processing the request
-            await _next(context);
-
-            context.Response.Body.Seek(0, SeekOrigin.Begin);
-            
-            var ignoredSegments = new List<string> { "/api/history/log-detail", "/api/history/download", "/dashboard" };
-            if (!ignoredSegments.Any(s => context.Request.Path.StartsWithSegments(s)))
-            {
-                var responseBody = await new StreamReader(context.Response.Body).ReadToEndAsync();
-                context.Response.Body.Seek(0, SeekOrigin.Begin);
-                var logMessage = new StringBuilder();
-                logMessage.AppendLine("HTTP Response Information:");
-                logMessage.AppendLine($"Status Code: {context.Response.StatusCode}");
-                logMessage.AppendLine($"Response Body: {responseBody}");
-
-                Log.Information(logMessage.ToString());
-            }
-
-            await responseBodyStream.CopyToAsync(originalBodyStream);
+            Log.Information(
+                "HTTP {Method} {Path}{Query} -> {StatusCode} in {Elapsed} ms\nRequest: {RequestBody}\nResponse: {ResponseBody}",
+                request.Method, request.Path.Value, request.QueryString.Value, context.Response.StatusCode,
+                stopwatch.ElapsedMilliseconds, requestBody, responseBody);
         }
+    }
+
+    private static async Task<string> ReadLimitedAsync(Stream stream)
+    {
+        using var reader = new StreamReader(stream, Encoding.UTF8, true, 1024, leaveOpen: true);
+        var chars = new char[MaxLoggedBody];
+        var read = await reader.ReadBlockAsync(chars, 0, chars.Length);
+        var text = new string(chars, 0, read);
+        return reader.Peek() >= 0 ? text + "…(truncated)" : text;
     }
 }

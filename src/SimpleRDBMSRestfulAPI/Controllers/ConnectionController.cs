@@ -32,7 +32,7 @@ public class ConnectionController(IAppSettings appSettings, IServiceProvider ser
     {
         var connections = appSettings.RunningMode == "MULTITENANT"
             ? appSettings.GetAllMultitenantConnectionInfos()
-            : appSettings.GetConnectionInfos() ?? Enumerable.Empty<ConnectionInfoDTO>();
+            : appSettings.GetConnectionInfos();
 
         var result = connections.Select(ci => ci.ToViewModel(serviceProvider));
         return Ok(result);
@@ -72,11 +72,7 @@ public class ConnectionController(IAppSettings appSettings, IServiceProvider ser
             return UnprocessableEntity(ModelState);
         }
 
-        var connectionConfig = appSettings.GetConnectionInfo(connectionId);
-        if (connectionConfig == null)
-        {
-            throw new Exception($"The connection {connectionId} does not exist.");
-        }
+        var connectionConfig = appSettings.GetRequiredConnectionInfo(connectionId);
         var dbHelper = serviceProvider.GetRequiredKeyedService<IDataHelper>(connectionConfig.DbType);
         await dbHelper.ConnectAsync(connectionConfig.GetConnectionString()!);
         return Ok();
@@ -96,6 +92,6 @@ public class ConnectionController(IAppSettings appSettings, IServiceProvider ser
         await dbHelper.ConnectAsync(req.ConnectionString);
 
         var savedConnection = await appSettings.SaveConnectionAsync(req.DbType, req.ConnectionString);
-        return Ok(savedConnection);
+        return Ok(savedConnection.ToViewModel(serviceProvider));
     }
 }

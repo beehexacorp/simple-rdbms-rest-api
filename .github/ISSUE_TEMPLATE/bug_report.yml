@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security problem?** Do not file it here: follow SECURITY.md (private reporting).
+        Never paste connection strings, API keys or customer data.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Release tag, Docker tag or commit
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options: [SQL Server, PostgreSQL, MySQL / MariaDB, SQL Anywhere, Oracle, Not database related]
+    validations:
+      required: true
+  - type: dropdown
+    id: hosting
+    attributes:
+      label: How do you run it?
+      options: [Docker, Windows service, IIS, Linux / macOS binary, From source]
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Requests (with secrets removed), expected and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines
+      render: text

@@ -1,6 +1,5 @@
-import msgpack from 'msgpack-lite'
+import { decode as msgpackDecode } from '@msgpack/msgpack'
 import { useServiceEndpoint } from '@/utils/serviceEndpoint'
-import { log } from 'console'
 
 export interface LogEntry {
   filename: string
@@ -67,7 +66,7 @@ export const fetchLogDetail = async (filename: string): Promise<string> => {
   }
 
   const buffer = await response.arrayBuffer()
-  const decodedContent = msgpack.decode(new Uint8Array(buffer))
+  const decodedContent = msgpackDecode(new Uint8Array(buffer))
 
   return decodedContent as string
 }

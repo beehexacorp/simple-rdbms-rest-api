@@ -1,5 +1,6 @@
 ﻿using System.Data.Odbc;
 using Dapper;
+using SimpleRDBMSRestfulAPI.Security;
 using SimpleRDBMSRestfulAPI.Constants;
 using SimpleRDBMSRestfulAPI.Libs;
 using SimpleRDBMSRestfulAPI.Models;
@@ -25,32 +26,28 @@ public class SqlAnywhereDataHelper : BaseDataHelper
         Dictionary<string, object> @params = request.@params ?? new Dictionary<string, object>();
         if (!@params.ContainsKey("top"))
         {
-            throw new ArgumentNullException("The @top param is required");
+            throw new ArgumentException("The @top param is required");
         }
-
         if (!@params.ContainsKey("startAt"))
         {
-            throw new ArgumentNullException("The @startAt param is required");
+            throw new ArgumentException("The @startAt param is required");
         }
-        var topValue = @params["top"];
-        var startAtValue = @params["startAt"];
-        var fields =
-            request.Fields != null && request.Fields.Any()
-                ? string.Join(", ", request.Fields)
-                : "*";
-        var conditions =
-            request.Conditions != null && request.Conditions.Any()
-                ? string.Join("AND ", request.Conditions)
-                : "";
-        conditions = !string.IsNullOrWhiteSpace(conditions) ? $"WHERE {conditions}" : "";
-        request.OrderBy = !string.IsNullOrWhiteSpace(request.OrderBy)
-            ? $"ORDER BY {request.OrderBy}"
+        var top = SqlIdentifier.EnsureNonNegativeInt(@params["top"], "top");
+        var startAt = SqlIdentifier.EnsureNonNegativeInt(@params["startAt"], "startAt");
+        @params.Remove("top");
+        @params.Remove("startAt");
+
+        var table = SqlIdentifier.EnsureQualifiedName(request.TableName, "tableName");
+        var orderBy = SqlIdentifier.EnsureOrderBy(request.OrderBy);
+        var fields = request.Fields != null && request.Fields.Any() ? string.Join(", ", request.Fields) : "*";
+        var conditions = request.Conditions != null && request.Conditions.Any()
+            ? "WHERE " + string.Join(" AND ", request.Conditions.Select(c => $"({c})"))
             : "";
-        var query =
-            $@"SELECT TOP {topValue} START AT {startAtValue} {fields}
-FROM {request.TableName}
+
+        var query = $@"SELECT TOP {top} START AT {startAt} {fields}
+FROM {table}
 {conditions}
-{request.OrderBy}";
+{(orderBy != null ? "ORDER BY " + orderBy : "")}";
         return (query: query.Trim(), parameters: @params);
     }
 

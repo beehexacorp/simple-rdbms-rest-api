@@ -16,6 +16,12 @@ using SimpleRDBMSRestfulAPI.Security;
 using SimpleRDBMSRestfulAPI.Settings;
 using MyDbType = SimpleRDBMSRestfulAPI.Constants.DbType;
 
+// A Windows service starts in System32: use the application folder for .env, data and logs
+if (OperatingSystem.IsWindows() && Microsoft.Extensions.Hosting.WindowsServices.WindowsServiceHelpers.IsWindowsService())
+{
+    Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+}
+
 DotNetEnv.Env.NoClobber().Load();
 
 var builder = WebApplication.CreateBuilder(args);
@@ -50,7 +56,27 @@ builder.Services
 if (apiOptions.EnableSwagger)
 {
     builder.Services.AddEndpointsApiExplorer();
-    builder.Services.AddSwaggerGen();
+    builder.Services.AddSwaggerGen(o =>
+    {
+        o.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
+        {
+            Title = "Simple RDBMS RESTful API",
+            Version = "v1",
+            Description = "Read-only REST access to legacy relational databases. Send the API key in the X-API-Key header.",
+            License = new Microsoft.OpenApi.OpenApiLicense { Name = "MIT", Url = new Uri("https://opensource.org/licenses/MIT") },
+        });
+        o.AddSecurityDefinition(ApiKeyAuthenticationHandler.SchemeName, new Microsoft.OpenApi.OpenApiSecurityScheme
+        {
+            Type = Microsoft.OpenApi.SecuritySchemeType.ApiKey,
+            In = Microsoft.OpenApi.ParameterLocation.Header,
+            Name = ApiKeyAuthenticationHandler.HeaderName,
+            Description = "API key (RDBMS_API_KEY or the generated api-key.txt)",
+        });
+        o.AddSecurityRequirement(document => new Microsoft.OpenApi.OpenApiSecurityRequirement
+        {
+            [new Microsoft.OpenApi.OpenApiSecuritySchemeReference(ApiKeyAuthenticationHandler.SchemeName, document)] = [],
+        });
+    });
 }
 
 // Authentication: every endpoint needs the API key unless marked [AllowAnonymous]

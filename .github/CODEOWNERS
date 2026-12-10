@@ -1,0 +1,4 @@
+# Default reviewers for every change. Adjust to the maintainers' team when one exists.
+*                    @beeGiaLe
+/src/SimpleRDBMSRestfulAPI/Security/   @beeGiaLe
+/.github/            @beeGiaLe

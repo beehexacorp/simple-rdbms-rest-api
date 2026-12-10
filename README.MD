@@ -1,180 +1,242 @@
 # Simple RDBMS RESTful API
 
-A lightweight RESTful API designed to help integrate legacy systems with RDBMS databases. This API provides a simple way to query legacy databases that don't have an internet connection or a built-in API, enabling easy communication with modern applications.
+[![Build and test](https://github.com/beehexacorp/simple-rdbms-rest-api/actions/workflows/build.yaml/badge.svg)](https://github.com/beehexacorp/simple-rdbms-rest-api/actions/workflows/build.yaml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/beehexacorp/simple-rdbms-rest-api)](https://github.com/beehexacorp/simple-rdbms-rest-api/releases)
 
-## Table of Contents
+A small, self-hosted REST API that gives modern applications **read-only** access to legacy relational
+databases that have no API of their own: SQL Server, PostgreSQL, MySQL, SAP SQL Anywhere and Oracle.
+It ships with a web dashboard to set up connections, browse tables and follow the logs.
 
-- [Simple RDBMS RESTful API](#simple-rdbms-restful-api)
-  - [Table of Contents](#table-of-contents)
-  - [Introduction](#introduction)
-  - [Pre-requisites](#pre-requisites)
-  - [Key Features](#key-features)
-  - [Installation](#installation)
-    - [Windows (IIS or Windows Service)](#windows-iis-or-windows-service)
-    - [Linux/MacOS (nginx)](#linuxmacos-nginx)
-  - [API Endpoints](#api-endpoints)
-    - [1. Entity Query](#1-entity-query)
-    - [2. SQL Query](#2-sql-query)
-    - [3. Dashboard](#3-dashboard)
-  - [Security Considerations](#security-considerations)
-  - [Contributing](#contributing)
-  - [License](#license)
+- Run on the machine next to the database (Windows service, IIS, Linux, macOS or Docker).
+- Callers authenticate with an API key.
+- Queries are limited to a single `SELECT`, run in a read-only transaction where the engine supports it,
+  with a timeout and a row limit.
 
-## Introduction
+> [!IMPORTANT]
+> Always connect with a **read-only database user** and never expose the port directly to the internet.
+> See [Security](#security).
 
-Legacy systems often rely on RDBMS databases with no internet connectivity or APIs, making them difficult to integrate with modern applications. This project provides a simple RESTful API that allows users to interact with these legacy databases over the internet securely, without exposing them directly.
+## Contents
 
-**Why this API exists:**
-- Exposing databases directly to the internet can lead to security risks.
-- Legacy apps without built-in APIs can still interact with databases using this API.
-- Complex database configurations or OS security settings often make database connections challenging.
-- Exposing raw database commands like `DROP DATABASE` or `ALTER TABLE` is risky, so the API should always connect with a **read-only database user** (see [Security Considerations](#security-considerations)).
+- [Quick start (Docker)](#quick-start-docker)
+- [Install from a release](#install-from-a-release)
+- [Configuration](#configuration)
+- [Supported databases](#supported-databases)
+- [API](#api)
+- [Security](#security)
+- [Build from source](#build-from-source)
+- [Contributing](#contributing) · [License](#license)
 
-## Pre-requisites
+## Quick start (Docker)
 
-Before you can run the Simple RDBMS RESTful API, ensure the following are installed:
+```bash
+docker run -d --name simple-rdbms-api \
+  -p 127.0.0.1:5000:5000 \
+  -e RDBMS_API_KEY="$(openssl rand -hex 32)" \
+  -v simple-rdbms-data:/app/data \
+  ghcr.io/beehexacorp/simple-rdbms-rest-api:latest
 
-1. **Install Node.js**
-   - Go to the [official Node.js website](https://nodejs.org/).
-   - Download the latest LTS version.
-   - Run the installer and follow the on-screen instructions to complete the installation.
-   - Verify the installation by opening a terminal or command prompt and running:
-     ```bash
-     node -v
-     npm -v
-     ```
+docker exec simple-rdbms-api printenv RDBMS_API_KEY   # the key you will use below
+```
 
-2. **Install .NET Core 8.0 SDK and Hosting Bundle**
-   - Download the .NET Core 8.0 SDK and Hosting Bundle from the [official .NET website](https://dotnet.microsoft.com/download/dotnet).
-   - Run the installer and follow the instructions.
-   - Verify the installation by running the following command in a terminal or command prompt:
-     ```bash
-     dotnet --version
-     ```
+1. Open http://localhost:5000/dashboard/, sign in with the API key.
+2. **Settings → Add connection**: pick the database type and paste a connection string for a
+   read-only user (examples in [Supported databases](#supported-databases)).
+3. Copy the connection id and query it:
 
-3. **Install IIS (If using Windows IIS)**
-   - Open "Control Panel" > "Programs" > "Turn Windows features on or off".
-   - Check "Internet Information Services" (IIS) and click "OK" to install IIS.
-   - Verify that IIS is running by opening a browser and navigating to `http://localhost`. You should see the IIS welcome page.
+```bash
+curl -s http://localhost:5000/api/sql/<connection-id>/query \
+  -H "X-API-Key: <your key>" -H "Content-Type: application/json" \
+  -d '{"query": "SELECT id, name FROM customers WHERE id > @minId ORDER BY id", "params": {"minId": 100}}'
+```
 
-## Key Features
+The `/app/data` volume holds the encrypted connections (`credentials.enc`), the encryption key
+(`secret.key`) and the logs. Keep it, and back it up.
 
-1. **Entity Query**: Query your RDBMS tables with a simple API. You can specify the table name, fields, filter conditions, order, and more.
-2. **SQL Query**: Execute raw SQL queries to fetch data from the database using a simple endpoint.
-3. **Dashboard**: Provides a user-friendly dashboard for setting up database connections, viewing real-time logs, monitoring history logs, and accessing documentation for tables, fields, and API usage examples.
+## Install from a release
 
-## Installation
+Download the archive for your platform from [Releases](https://github.com/beehexacorp/simple-rdbms-rest-api/releases)
+(`win-x64`, `linux-x64`, `osx-x64`, `osx-arm64`). Archives are self-contained: no .NET runtime is needed.
 
-### Windows (IIS or Windows Service)
+**Windows (service or IIS)**
 
-1. Download the release for Windows.
-2. Install the application on your server.
-3. Configure it to run as an IIS web application or Windows Service.
-4. Access the API via the configured URL.
+1. Extract the zip, for example to `C:\simple-rdbms-api`.
+2. Create a `.env` file next to `SimpleRDBMSRestfulAPI.exe` with at least `RDBMS_API_KEY=...`
+   (see [Configuration](#configuration)), or let the app generate `api-key.txt` on first start.
+3. Run as a Windows service:
+   ```powershell
+   sc.exe create SimpleRdbmsApi binPath= "C:\simple-rdbms-api\SimpleRDBMSRestfulAPI.exe --urls http://127.0.0.1:5000" start= auto
+   sc.exe start SimpleRdbmsApi
+   ```
+   Or host it in IIS: install the [ASP.NET Core Hosting Bundle](https://dotnet.microsoft.com/download/dotnet/10.0)
+   and point a site at the folder (a `web.config` is included).
 
-### Linux/MacOS (nginx)
+**Linux / macOS**
 
-1. Download the release for Linux/MacOS.
-2. Extract the files and configure the API to run through `nginx` for hosting.
-3. Ensure your firewall settings allow connections only from trusted sources.
-4. Access the API through your domain.
+```bash
+tar xzf simple-rdbms-rest-api-<version>-linux-x64.tar.gz
+cd simple-rdbms-rest-api-<version>-linux-x64
+RDBMS_API_KEY="$(openssl rand -hex 32)" ./SimpleRDBMSRestfulAPI --urls http://127.0.0.1:5000
+```
 
-## API Endpoints
+Put it behind nginx, Caddy or a tunnel (see [Security](#security)) and run it with systemd or launchd.
 
-### 1. Entity Query
+## Configuration
 
-**Method**: `POST /api/entity/{connectionId}/query`
+Settings are environment variables. A `.env` file in the working directory is also read;
+real environment variables win. See [`.env.example`](src/SimpleRDBMSRestfulAPI/.env.example).
 
-This endpoint accepts entity query parameters. You can specify the `connectionId`, which corresponds to a database connection set up in the Dashboard. You can also specify the following parameters:
+| Variable | Default | Purpose |
+|---|---|---|
+| `RDBMS_API_KEY` | generated into `api-key.txt` | Key callers send in `X-API-Key` (or `Authorization: Bearer`). At least 16 characters. |
+| `RDBMS_API_SERVICE_SECRET` | random `secret.key` (ON_PREM) | Secret for encrypting stored connection strings. Required in `MULTITENANT` mode. |
+| `RDBMS_API_DATA_DIR` | working directory | Folder for `credentials.enc`, `secret.key`, `api-key.txt` and logs. |
+| `RDBMS_API_MAX_ROWS` | `10000` | Rows returned per query. When cut, the response has `X-Result-Truncated: true`. |
+| `RDBMS_API_COMMAND_TIMEOUT_SECONDS` | `30` | Database command timeout. |
+| `RDBMS_API_RATE_LIMIT_PER_MINUTE` | `300` | Requests per minute per API key / IP. |
+| `RDBMS_API_ENABLE_WRITES` | `false` | Enables the insert/update/delete row endpoints. |
+| `RDBMS_API_LOG_BODIES` | `false` | Logs request/response bodies (they contain your data; never for `/api/connection`). |
+| `RDBMS_API_ENABLE_SWAGGER` | `false` (on in Development) | Serves Swagger UI at `/swagger`. |
+| `RUNNING_MODE` | `ON_PREM` | `ON_PREM`: connections in `credentials.enc`. `MULTITENANT`: in a PostgreSQL metadata DB. |
+| `HEXASYNC_DB_CONNECTION` or `HEXASYNC_DB_HOST`/`_PORT`/`_NAME`/`_USER`/`_PWD` | – | Metadata database, `MULTITENANT` only. |
+| `ASPNETCORE_URLS` / `--urls` | `http://localhost:5000` | Listen address. Keep it on localhost unless a proxy needs otherwise. |
 
-- **tableName**: The name of the table to query.
-- **fields**: A comma-separated list of fields to retrieve.
-- **filter**: Conditions to filter the results (e.g., `columnName = 'value'`).
-- **orderBy**: Specify columns to order the results by (e.g., `columnName ASC`).
+## Supported databases
 
-**Request Body Format**:
+| Engine | Raw SQL | Entity query | Browse tables/fields | Row write endpoints | Read-only enforced by |
+|---|---|---|---|---|---|
+| SQL Server | ✅ | ✅ | ✅ | ✅ (opt-in) | SQL validator + T-SQL parser + DB user |
+| PostgreSQL | ✅ | ✅ | ✅ (needs `pg_trgm` for search) | – | SQL validator + read-only transaction + DB user |
+| MySQL / MariaDB | ✅ | – | – | – | SQL validator + read-only transaction + DB user |
+| SAP SQL Anywhere (ODBC) | ✅ | ✅ | – | – | SQL validator + DB user |
+| Oracle (ODBC) | ✅ | – | – | – | SQL validator + DB user |
+
+"–" returns HTTP 501. SQL Anywhere and Oracle need their ODBC driver installed on the server.
+
+**Create a read-only user** (examples; grant only the tables you want to expose):
+
+```sql
+-- SQL Server
+CREATE LOGIN api_reader WITH PASSWORD = '<strong password>';
+CREATE USER api_reader FOR LOGIN api_reader;
+ALTER ROLE db_datareader ADD MEMBER api_reader;
+
+-- PostgreSQL
+CREATE ROLE api_reader LOGIN PASSWORD '<strong password>';
+GRANT USAGE ON SCHEMA public TO api_reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO api_reader;
+
+-- MySQL
+CREATE USER 'api_reader'@'%' IDENTIFIED BY '<strong password>';
+GRANT SELECT ON mydb.* TO 'api_reader'@'%';
+```
+
+**Connection string examples**
+
+| Engine | Example |
+|---|---|
+| SQL Server | `Server=db.local,1433;Database=Sales;User Id=api_reader;Password=...;TrustServerCertificate=True` |
+| PostgreSQL | `Host=db.local;Port=5432;Database=sales;Username=api_reader;Password=...` |
+| MySQL | `Server=db.local;Port=3306;Database=sales;User ID=api_reader;Password=...` |
+| SQL Anywhere | `Driver={SQL Anywhere 17};Host=db.local:2638;DatabaseName=sales;Uid=api_reader;Pwd=...` |
+| Oracle | `Driver={Oracle in OraClient19Home1};Dbq=//db.local:1521/ORCL;Uid=api_reader;Pwd=...` |
+
+## API
+
+Every endpoint needs the API key in the `X-API-Key` header. The full spec is in
+[`docs/openapi.json`](docs/openapi.json); with `RDBMS_API_ENABLE_SWAGGER=true` it is also served at `/swagger`.
+
+### Raw SQL: `POST /api/sql/{connectionId}/query`
+
+```json
+{ "query": "SELECT * FROM users WHERE age > @age", "params": { "age": 30 } }
+```
+
+Only one `SELECT` (or `WITH … SELECT`) statement is accepted. Always pass values as `params`
+(`@name`), never by building the SQL string. Rejected queries return **422** with the reason.
+
+### Entity query: `POST /api/entity/{connectionId}/query`
+
 ```json
 {
-  "tableName": "users",
+  "tableName": "dbo.users",
   "fields": ["id", "name", "email"],
-  "conditions": ["age > 30"],
+  "conditions": ["age > @age"],
   "orderBy": "name ASC",
-  "params": {
-    "age": 30
-  }
+  "params": { "age": 30, "limit": 50 }
 }
 ```
 
-**Controller**: `EntityController.cs`
+`tableName` and `orderBy` must be plain identifiers. Paging parameters by engine:
+SQL Server `limit` (optional, `TOP`), PostgreSQL `limit` + `offset` (required),
+SQL Anywhere `top` + `startAt` (required).
 
-The entity query endpoint builds SQL from request fields. Its current validation does not reliably prevent SQL injection.
+### Other endpoints
 
-### 2. SQL Query
+| Method and path | Purpose |
+|---|---|
+| `GET /api/connection` · `POST /api/connection` | List / add connections (passwords are never returned) |
+| `POST /api/connection/connect` · `POST /api/connection/{id}/connect` | Test a connection string / a saved connection |
+| `GET /api/entity/{id}/tables` · `GET /api/entity/{id}/tables/detail` | Browse tables and their columns |
+| `GET /api/entity/{id}/tables/{table}?col=value` | Read rows by column equality (SQL Server) |
+| `POST` · `PUT` · `DELETE /api/entity/{id}/tables/{table}` | Insert / update / delete rows (SQL Server; only with `RDBMS_API_ENABLE_WRITES=true`) |
+| `GET /api/history/logs` · `log-detail` · `download` | Log files |
+| `GET /dashboard` | Web dashboard |
 
-**Method**: `POST /api/sql/{connectionId}/query`
+Status codes: `401` missing/invalid key · `403` writes disabled · `404` unknown connection ·
+`422` query rejected · `429` rate limit · `501` not supported for this engine · `400` database or input error.
 
-This endpoint executes raw SQL against the configured database.
+## Security
 
-- **query**: A raw SQL query string.
+How the API protects your database, from the most to the least important:
 
-**Request Body Format**:
-```json
-{
-  "query": "SELECT * FROM users WHERE age > @age",
-  "params": {
-    "age": 30
-  }
-}
+1. **The database user.** The API can do whatever the user in the connection string can do.
+   Use a user that can only `SELECT` the tables you want to expose. Nothing else replaces this.
+2. **Network.** The API listens on `localhost` by default. Publish it only through an authenticated
+   tunnel or reverse proxy with TLS (for example [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/)
+   with Cloudflare Access).
+3. **API key** on every endpoint, the dashboard and the log stream. Rotate it by changing
+   `RDBMS_API_KEY` (or deleting `api-key.txt`) and restarting.
+4. **Read-only query checks.** Single `SELECT` statements only; data-changing keywords, multiple
+   statements and dangerous server functions are rejected. The check understands each engine's quoting
+   and comment rules, and SQL Server queries are parsed with Microsoft's T-SQL parser.
+   PostgreSQL and MySQL queries also run in a read-only transaction that is always rolled back.
+5. **Limits.** Command timeout, row limit, rate limit, 1 MB request size.
+6. **Secrets at rest.** Connection strings are encrypted with AES-256-GCM. On Linux/macOS the data
+   folder files (`secret.key`, `api-key.txt`, `credentials.enc`) are created readable by the service
+   account only; on Windows, restrict the folder's ACL to the service account. Request bodies are not
+   logged unless you turn it on.
+
+Found a vulnerability? Please follow [SECURITY.md](SECURITY.md) and do not open a public issue.
+
+## Build from source
+
+Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download), Node.js 22.
+
+```bash
+git clone https://github.com/beehexacorp/simple-rdbms-rest-api.git
+cd simple-rdbms-rest-api
+
+# dashboard
+cd src/SimpleRDBMSRestfulAPI/wwwroot/dashboard && npm ci && npm run build-only && cd -
+
+# API + tests
+dotnet build src/SimpleRDBMSRestfulAPI.sln
+dotnet test src/SimpleRDBMSRestfulAPI.sln
+dotnet run --project src/SimpleRDBMSRestfulAPI
 ```
 
-**Controller**: `SqlController.cs`
-
-The `SqlController` executes raw SQL queries. Its current filter does not reliably block destructive commands or SQL injection.
-
-### 3. Dashboard
-
-**Method**: `GET /dashboard`
-
-This endpoint serves the dashboard UI, which allows users to:
-
-- **Setup Database Connection**: Configure the connection to the legacy system’s database.
-- **Real-Time Logs**: View logs of the API’s activities in real time.
-- **History Logs**: Access historical logs of past API interactions.
-- **Documentation**: Access detailed documentation, including the schema of tables and fields and example API calls.
-
-**Controller**: `DashboardController.cs`
-
-This controller handles the logic for displaying the dashboard, reading logs, and providing documentation for available tables and fields. The dashboard serves as a centralized page for users to manage their API interactions and monitor the system’s status.
-
-## Security Considerations
-
-> [!WARNING]
-> This API gives its callers the same power over the database as the database user in the connection string. The keyword filter in this version is **not** a security boundary and can be bypassed (stacked statements, comments, `DELETE`, `TRUNCATE`, `UPDATE`, writable CTEs, dynamic SQL and more).
-
-Until the hardening work tracked in the issues is released:
-
-1. **Always connect with a read-only database user** that can only `SELECT` the tables you want to expose (for example `db_datareader` on SQL Server, a role with only `SELECT` grants on PostgreSQL/MySQL). Never use `sa`, `postgres`, `root` or an owner account.
-2. **Never expose the port to the internet or an untrusted network.** The API and dashboard have no built-in authentication in this version. Bind it to `localhost` and publish it only through an authenticated tunnel or reverse proxy (for example [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/) with Cloudflare Access in front).
-3. Request and response bodies are written to the log files in the application folder; protect that folder.
-
-To report a vulnerability, see [SECURITY.md](SECURITY.md).
+PostgreSQL integration tests run when `TEST_POSTGRES_CONNECTION` is set, e.g.
+`Host=localhost;Username=postgres;Password=postgres;Database=postgres`. Docker: `docker build -t simple-rdbms-api .`
 
 ## Contributing
 
-This is an open-source project, and we welcome contributions. To get started:
-
-1. Fork the repository.
-2. Create a new branch for your feature or bug fix.
-3. Submit a pull request with a description of your changes.
-
-Please ensure that your contributions align with the project's goals and maintain the simplicity of the API.
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
----
-
-## About and contact
-
-Developed by [Beehexa](https://www.beehexa.com/). Questions and feedback: [hello@beehexa.com](mailto:hello@beehexa.com).
+[MIT](LICENSE) © Beehexa. Developed by [Beehexa](https://www.beehexa.com/) —
+project page: https://www.beehexa.com/resources/open-source/simple-rdbms-rest-api/ ·
+questions: [hello@beehexa.com](mailto:hello@beehexa.com).

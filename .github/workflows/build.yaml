@@ -60,5 +60,7 @@ jobs:
       - run: npm run type-check
       - run: npx vitest run
       - run: npm run build-only
-      - name: npm audit (production dependencies)
-        run: npm audit --omit=dev --audit-level=high
+      - name: npm audit
+        run: npm audit --audit-level=high
+      - name: License check (production dependencies)
+        run: npx --yes license-checker --production --excludePrivatePackages --onlyAllow 'MIT;BSD-2-Clause;BSD-3-Clause;Apache-2.0;ISC;Unlicense;0BSD;BlueOak-1.0.0;CC0-1.0'

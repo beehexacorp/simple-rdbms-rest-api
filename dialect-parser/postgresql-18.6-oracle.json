@@ -191,7 +191,7 @@
     },
     {
       "id": "unicode",
-      "sql": "SELECT 'café' AS title, $1\n",
+      "sql": "SELECT 'row£' AS title, $1\n",
       "expect": {
         "syntax": "complete",
         "roots": [

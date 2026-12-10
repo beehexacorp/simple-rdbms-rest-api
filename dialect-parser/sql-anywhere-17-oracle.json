@@ -123,7 +123,7 @@
     },
     {
       "id": "trivia-and-quoted-marker",
-      "sql": "SELECT /* outer /* ? */ tail */ \"café?\", `tag`, [name], 'a''?' FROM dbo.tasks // ?\nWHERE id = ? -- tail",
+      "sql": "SELECT /* outer /* ? */ tail */ \"col£?\", `tag`, [name], 'a''?' FROM dbo.tasks // ?\nWHERE id = ? -- tail",
       "expect": {
         "status": "complete",
         "action": "SELECT",

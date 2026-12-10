@@ -1,81 +1,75 @@
 name: Publish
 
+# Builds self-contained release archives for Windows, Linux and macOS.
+# On pull requests it only builds (to catch platform breakage); on release-* / v* tags it publishes.
+
 on:
   push:
-    tags: [ release-* ]
+    tags: [ 'release-*', 'v*' ]
+  pull_request:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
-    name: Release
+    name: Release (${{ matrix.target }})
     strategy:
+      fail-fast: false
       matrix:
-        dotnet-version: ['8.0.x']
-        node-version: [18]
-        kind: ['linux', 'windows', 'macOS']
         include:
-          - kind: linux
-            os: ubuntu-latest
+          - os: ubuntu-latest
             target: linux-x64
-          - kind: windows
-            os: windows-latest
+          - os: windows-latest
             target: win-x64
-          - kind: macOS
-            os: macos-latest
+          - os: macos-latest
             target: osx-x64
+          - os: macos-latest
+            target: osx-arm64
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup .NET Core SDK ${{ matrix.dotnet-version }}
-        uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v4
         with:
-          dotnet-version: ${{ matrix.dotnet-version }}
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
         with:
-          node-version: ${{ matrix.node-version }}
-      - run: npm install
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build dashboard
         working-directory: src/SimpleRDBMSRestfulAPI/wwwroot/dashboard
-      - run: npm run build
-        working-directory: src/SimpleRDBMSRestfulAPI/wwwroot/dashboard
-
-      - name: Build
-        shell: bash
         run: |
-          tag=$(git describe --tags --abbrev=0)
-          release_name="simple-rdbms-rest-api-$tag-${{ matrix.target }}"
-
-          # Build everything
-          dotnet publish src/SimpleRDBMSRestfulAPI/SimpleRDBMSRestfulAPI.csproj --runtime "${{ matrix.target }}" -c Release -o "$release_name"
-
-          # Pack files
-          if [ "${{ matrix.target }}" == "win-x64" ]; then
-            # Pack to zip for Windows
-            7z a -tzip "${release_name}.zip" "./${release_name}/*"
-          else
-            tar czvf "${release_name}.tar.gz" "$release_name"
-          fi
-
-          # Delete output directory
-          rm -r "$release_name"
-
-      - name: List files for release
-        run: ls -l
-
-      - name: Debugging info
-        run: |
-          echo "Tag: $tag"
-          echo "Release name: $release_name"
-          echo "Files to publish:"
-          ls -l
+          npm ci
+          npm run build-only
 
       - name: Publish
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then tag="${GITHUB_REF#refs/tags/}"; else tag="pr-${GITHUB_SHA::7}"; fi
+          release_name="simple-rdbms-rest-api-$tag-${{ matrix.target }}"
+          echo "RELEASE_NAME=$release_name" >> "$GITHUB_ENV"
+          dotnet publish src/SimpleRDBMSRestfulAPI/SimpleRDBMSRestfulAPI.csproj \
+            --runtime "${{ matrix.target }}" --self-contained true -c Release -o "$release_name"
+          test -f "$release_name/wwwroot/dashboard/dist/index.html" || { echo "::error::dashboard missing from publish output"; exit 1; }
+          cp LICENSE README.MD "$release_name/"
+
+      - name: Pack (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path "$env:RELEASE_NAME/*" -DestinationPath "$env:RELEASE_NAME.zip"
+
+      - name: Pack (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: tar czf "$RELEASE_NAME.tar.gz" "$RELEASE_NAME"
+
+      - name: Upload to GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: "simple-rdbms-rest-api-*"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          files: simple-rdbms-rest-api-*.*

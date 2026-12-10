@@ -1,17 +1,14 @@
-﻿using hexasync.domain.managers;
+
 using SimpleRDBMSRestfulAPI.Constants;
 using SimpleRDBMSRestfulAPI.Libs;
 using SimpleRDBMSRestfulAPI;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
-using hexasync.infrastructure.dotnetenv;
 using System.Threading;
 using System.Threading.Tasks;
-using hexasync.common;
 using Microsoft.Extensions.Logging;
-using hexasync.domain.profile.models;
-using hexasync.domain.cluster_management.DTO;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace SimpleRDBMSRestfulAPI.Settings;
 
@@ -19,14 +16,17 @@ namespace SimpleRDBMSRestfulAPI.Settings;
 // so we also need custom connector in Gateway, Worker. 
 // We also need to treat HexaSync SSO as a CONNECTOR.
 
-public class AppSettings(IDbFactory dbFactory, IEnvReader envReader) : IAppSettings
+public class AppSettings(IServiceProvider serviceProvider, IEnvReader envReader) : IAppSettings
 {
     private readonly string _credentialsPath = Path.Join(Directory.GetCurrentDirectory(), "credentials.enc");
     private static IEnumerable<ConnectionInfoDTO> _connectionInfos = new List<ConnectionInfoDTO>();
     private readonly IEnvReader _envReader = envReader;
-    private readonly IDbFactory _dbFactory = dbFactory;
     public string RunningMode => _envReader.Read("RUNNING_MODE") ?? "ON_PREM";
-    public string EncryptionKey => _envReader.Read("RDBMS_API_SERVICE_SECRET");
+    public string EncryptionKey => _envReader.Read("RDBMS_API_SERVICE_SECRET")
+        ?? throw new InvalidOperationException("RDBMS_API_SERVICE_SECRET must be set in MULTITENANT mode.");
+
+    private ApplicationDbContext CreateMetadataDbContext() =>
+        serviceProvider.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext();
 
     public ConnectionInfoDTO? GetConnectionInfo(Guid connectionId)
     {
@@ -49,7 +49,7 @@ public class AppSettings(IDbFactory dbFactory, IEnvReader envReader) : IAppSetti
 
         if (RunningMode == "MULTITENANT")
         {
-            await using var db = _dbFactory.CreateDbContext<ApplicationDbContext>(DatabaseQueryType.DML_WRITE);
+            await using var db = CreateMetadataDbContext();
             var connectionInfo = new ConnectionInfoModel
             {
 
@@ -89,7 +89,7 @@ public class AppSettings(IDbFactory dbFactory, IEnvReader envReader) : IAppSetti
     public IEnumerable<ConnectionInfoDTO> GetAllMultitenantConnectionInfos()
     {
         // Tạo DbContext với quyền đọc
-        using var db = _dbFactory.CreateDbContext<ApplicationDbContext>(DatabaseQueryType.DML_READ);
+        using var db = CreateMetadataDbContext();
         var connectionInfos = db.ConnectionInfo.ToList();
         if (connectionInfos == null || !connectionInfos.Any())
         {

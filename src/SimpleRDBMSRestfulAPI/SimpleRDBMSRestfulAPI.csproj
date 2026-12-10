@@ -7,7 +7,7 @@
     <NoWarn>$(NoWarn);CS8785</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Dapper" Version="2.1.66" />
+    <PackageReference Include="Dapper" Version="2.1.100" />
     <PackageReference Include="DotNetEnv" Version="3.1.1" />
     <PackageReference Include="MessagePack" Version="3.1.12" />
     <PackageReference Include="MessagePack.AspNetCoreMvcFormatter" Version="3.1.12" />

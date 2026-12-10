@@ -6,7 +6,7 @@ RUN npm ci
 COPY src/SimpleRDBMSRestfulAPI/wwwroot/dashboard/ ./
 RUN npm run build
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /build
 COPY global.json ./
 COPY src/SimpleRDBMSRestfulAPI/SimpleRDBMSRestfulAPI.csproj src/SimpleRDBMSRestfulAPI/nuget.config ./

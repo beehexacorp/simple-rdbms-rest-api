@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:22-bookworm-slim AS dashboard
+FROM node:25-bookworm-slim AS dashboard
 WORKDIR /build/dashboard
 COPY src/SimpleRDBMSRestfulAPI/wwwroot/dashboard/package*.json ./
 RUN npm ci

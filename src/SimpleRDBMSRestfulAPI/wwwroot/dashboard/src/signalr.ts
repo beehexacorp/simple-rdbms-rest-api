@@ -1,12 +1,14 @@
 import * as signalR from '@microsoft/signalr'
+import { apiKey } from './utils/apiKey'
 
 const notificationHubUrl =
-  process.env.NODE_ENV !== 'production' && import.meta.env.VITE_NOTIFICATION_HUB_URL
+  import.meta.env.DEV && import.meta.env.VITE_NOTIFICATION_HUB_URL
     ? `${import.meta.env.VITE_NOTIFICATION_HUB_URL}/notification-hub`
     : '/notification-hub'
 
 const connection = new signalR.HubConnectionBuilder()
-  .withUrl(notificationHubUrl) // Ensure this matches the backend SignalR endpoint
+  // Browsers cannot set headers on WebSockets, so the key goes in access_token (accepted for the hub only)
+  .withUrl(notificationHubUrl, { accessTokenFactory: () => apiKey.value ?? '' })
   .withAutomaticReconnect()
   .configureLogging(signalR.LogLevel.Information)
   .build()

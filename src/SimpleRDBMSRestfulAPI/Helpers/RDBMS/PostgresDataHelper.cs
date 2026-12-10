@@ -1,4 +1,6 @@
 ﻿using System.Data;
+using System.Data.Common;
+using SimpleRDBMSRestfulAPI.Security;
 using System.Text.Json;
 using Dapper;
 using Npgsql;
@@ -27,32 +29,38 @@ public class PostgresDataHelper : BaseDataHelper
         Dictionary<string, object> @params = request.@params ?? new Dictionary<string, object>();
         if (!@params.ContainsKey("limit"))
         {
-            throw new ArgumentNullException("The @limit param is required");
+            throw new ArgumentException("The @limit param is required");
         }
         if (!@params.ContainsKey("offset"))
         {
-            throw new ArgumentNullException("The @offset param is required");
+            throw new ArgumentException("The @offset param is required");
         }
-        var fields =
-            request.Fields != null && request.Fields.Any()
-                ? string.Join(", ", request.Fields)
-                : "*";
-        var conditions =
-            request.Conditions != null && request.Conditions.Any()
-                ? string.Join("AND ", request.Conditions)
-                : "";
-        conditions = !string.IsNullOrWhiteSpace(conditions) ? $"where {conditions}" : "";
-        request.OrderBy = !string.IsNullOrWhiteSpace(request.OrderBy)
-            ? $"order by {request.OrderBy}"
+        @params["limit"] = SqlIdentifier.EnsureNonNegativeInt(@params["limit"], "limit");
+        @params["offset"] = SqlIdentifier.EnsureNonNegativeInt(@params["offset"], "offset");
+
+        var table = SqlIdentifier.EnsureQualifiedName(request.TableName, "tableName");
+        var orderBy = SqlIdentifier.EnsureOrderBy(request.OrderBy);
+        var fields = request.Fields != null && request.Fields.Any() ? string.Join(", ", request.Fields) : "*";
+        var conditions = request.Conditions != null && request.Conditions.Any()
+            ? "WHERE " + string.Join(" AND ", request.Conditions.Select(c => $"({c})"))
             : "";
-        var query =
-            $@"SELECT {fields} 
-FROM {request.TableName} 
-{conditions} 
-{request.OrderBy} 
-LIMIT @limit 
+
+        var query = $@"SELECT {fields}
+FROM {table}
+{conditions}
+{(orderBy != null ? "ORDER BY " + orderBy : "")}
+LIMIT @limit
 OFFSET @offset";
         return (query: query.Trim(), parameters: @params);
+    }
+
+    protected override async Task<DbTransaction?> BeginReadOnlyTransactionAsync(DbConnection connection, QueryLimits limits)
+    {
+        var transaction = await connection.BeginTransactionAsync();
+        await connection.ExecuteAsync(
+            $"SET TRANSACTION READ ONLY; SET LOCAL statement_timeout = {limits.CommandTimeoutSeconds * 1000}",
+            transaction: transaction);
+        return transaction;
     }
 
     public override async Task ConnectAsync(string connectionString)

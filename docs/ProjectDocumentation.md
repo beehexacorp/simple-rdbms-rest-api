@@ -1,42 +1,44 @@
-# Simple RDBMS RESTful API – Project Documentation
+# Simple RDBMS REST API Project Documentation
+
+This repository reference keeps the existing section links and points to the documents that own each capability. Use the [documentation index](README.md) to find current tasks and contracts.
 
 ## 1. Introduction & Purpose
-Simple RDBMS REST API is a secure, scalable, multi-tenant RESTful service for interacting with RDBMS systems. It uses standard HTTP methods and a HexaSync-defined Query DSL to enable safe, expressive database operations for SaaS vendors, enterprise IT, and integration partners.
+
+The service connects internal applications to existing relational databases. Start with the [project README](../README.MD) for the operating boundary and first local run.
 
 ## 2. Current Implementation
 
 ### Supported RDBMS Systems
-- **PostgreSQL**: Implemented in `Helpers/RDBMS/PostgresDataHelper.cs`
-- **SQLAnywhere**: Implemented in `Helpers/RDBMS/SQLAnywhereDataHelper.cs`
-- **Planned/Stubbed**: MySQL (`Helpers/RDBMS/MySQLDataHelper.cs`), Oracle (`Helpers/RDBMS/OracleDataHelper.cs`), SQL Server (`Helpers/RDBMS/SQLServerDataHelper.cs`)
+
+Use [Database Compatibility](DatabaseCompatibility.md) to check each adapter against the operation you need.
 
 ### API Features
-- **CRUD Endpoints**: Controllers for connection (`ConnectionController.cs`), entity (`EntityController.cs`), SQL (`SqlController.cs`), and history (`HistoryController.cs`)
-- **Query DSL**: HexaSync DSL parsing and validation (see `SqlInjectionHelper.cs`)
-- **Multi-Tenancy**: Tenant isolation and connection info managed via DTOs and ViewModels (`Settings/ConnectionInfoDTO.cs`, `Settings/ConnectionInfoViewModel.cs`)
-- **Security**:
-  - Authentication/Authorization: Interfaces and stubs present, extensible for JWT/OAuth2/API keys
-  - SQL Injection Prevention: `SqlInjectionHelper.cs` and DSL enforcement
-  - Data Encryption: AES encryption utilities (`Libs/AESEncryptorExtensions.cs`, `Libs/MachineAESEncryptor.cs`)
-- **Scalability & Performance**:
-  - Concurrency: ASP.NET Core controllers, stateless design
-  - Connection pooling: Supported via Dapper and native drivers
-  - Caching: Not yet implemented
-- **Configuration & Extensibility**:
-  - Logging: Pluggable via Serilog and SignalR (`Libs/SignalRLoggerConfigurationExtensions.cs`, `Libs/SignalRSink.cs`, `Libs/NotificationHub.cs`)
-  - Settings: `appsettings.json`, `appsettings.Development.json`, environment-based config
-  - RDBMS Extensibility: Adapter pattern in `BaseDataHelper.cs` and derived helpers
-- **Error Handling & Auditing**:
-  - Standardized error responses in controllers
-  - Logging middleware (`Middleware/RequestResponseLoggingMiddleware.cs`)
-  - Audit trails: Not yet fully implemented
-- **Documentation & Developer Experience**:
-  - API documentation: Not yet auto-generated (Swagger/OpenAPI recommended)
-  - Frontend dashboard: Vue-based SPA in `wwwroot/dashboard/`
-  - Quickstart and onboarding: Not yet present
-  - Support channels: Not yet integrated
+
+[Database Access](DatabaseAccess.md) owns connection management, table discovery, entity queries, record operations, and raw SQL request contracts.
+
+### Security
+
+See the [security boundary](../README.MD#security-considerations) for trusted deployment and target-database privileges. The current connection storage modes are documented under [Service Operations](ServiceOperations.md#deployment-and-configuration).
+
+### Scalability & Performance
+
+Evaluate workload behavior on the target engine, provider, and operation. The [capability matrix](DatabaseCompatibility.md) records source coverage. Server and driver qualification for future analyzer releases belongs to [Next Plans](NextPlans.md#sql-analysis).
+
+### Configuration & Extensibility
+
+[Service configuration](ServiceOperations.md#deployment-and-configuration) covers metadata startup and connection storage. The [adapter directory](../src/SimpleRDBMSRestfulAPI/Helpers/RDBMS) contains the current engine helpers and shared executor.
+
+### Error Handling & Auditing
+
+Use [Dashboard and Request History](ServiceOperations.md#dashboard-and-request-history) for current diagnostics. Earlier auditing proposals are listed under [Historical Proposals](NextPlans.md#historical-proposals).
+
+### Documentation & Developer Experience
+
+The API registers Swagger/OpenAPI. Follow the [local startup guide](ServiceOperations.md#run-locally) to access the running service's Swagger UI.
 
 ## 3. Roadmap & Future Enhancements
+
+The list below records the earlier roadmap. Its release labels reflect that draft. Current plans and their dependencies are maintained in [Next Plans](NextPlans.md).
 
 ### Short-Term (Next Release)
 - Complete CRUD support for all planned RDBMS (MySQL, Oracle, SQL Server)
@@ -61,17 +63,15 @@ Simple RDBMS REST API is a secure, scalable, multi-tenant RESTful service for in
 - Enterprise features: SSO, RBAC, compliance modules
 
 ## 4. File Structure Overview
-- `src/SimpleRDBMSRestfulAPI/Controllers/`: API endpoints
-- `src/SimpleRDBMSRestfulAPI/Helpers/RDBMS/`: RDBMS adapters
-- `src/SimpleRDBMSRestfulAPI/Libs/`: Encryption, logging, SignalR
-- `src/SimpleRDBMSRestfulAPI/Middleware/`: Logging and request/response middleware
-- `src/SimpleRDBMSRestfulAPI/Settings/`: Configuration, DTOs, ViewModels
-- `src/SimpleRDBMSRestfulAPI/wwwroot/dashboard/`: Frontend SPA (Vue)
-- `src/SimpleRDBMSRestfulAPI/appsettings*.json`: Application configuration
+
+| Source area | Responsibility |
+|---|---|
+| [Controllers](../src/SimpleRDBMSRestfulAPI/Controllers) | HTTP entry points for connections, data, and request history |
+| [RDBMS helpers](../src/SimpleRDBMSRestfulAPI/Helpers/RDBMS) | Database-specific connections, query construction, and supported operations |
+| [Settings](../src/SimpleRDBMSRestfulAPI/Settings) | Connection registry and runtime settings |
+| [Startup fixtures](../src/SimpleRDBMSRestfulAPI/Fixtures) | Metadata database initialization |
+| [Dashboard](../src/SimpleRDBMSRestfulAPI/wwwroot/dashboard) | Vue operator interface |
 
 ## 5. Key Gaps & Recommendations
-- **Documentation**: Add Swagger/OpenAPI and developer guides
-- **Security**: Implement full authentication/authorization flows
-- **Auditing**: Expand incident logging and audit trail support
-- **Extensibility**: Document adapter/plugin architecture for new RDBMS
-- **Developer Experience**: Add onboarding, quickstart, and sandbox features
+
+Read the [operation gaps](DatabaseCompatibility.md), [service security boundary](../README.MD#security-considerations), and [next implementation plans](NextPlans.md) for the current handoff.

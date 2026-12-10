@@ -1,7 +1,9 @@
 # MSSQL Integration Brainstorm
 
+> Historical SQL Server design material. See the [current database operations](../DatabaseCompatibility.md) and [planning status](../NextPlans.md#historical-proposals).
+
 ## 1. Strategic Context & Purpose
-Integrating Microsoft SQL Server (MSSQL) into the Simple RDBMS RESTful API will expand the platform's reach to enterprise users and legacy systems, supporting broader SaaS adoption and hybrid cloud scenarios. MSSQL is a critical RDBMS for many organizations, and robust support will enhance the API's value proposition.
+Integrating Microsoft SQL Server (MSSQL) into the Simple RDBMS RESTful API will expand the platform's reach to enterprise users and legacy systems, supporting broader SaaS adoption and hybrid cloud scenarios. MSSQL is a critical RDBMS for many organizations, and MSSQL support will enhance the API's value proposition.
 
 ## 2. Current State (from Codebase)
 - `SQLServerDataHelper.cs` exists as a stub for MSSQL-specific logic.

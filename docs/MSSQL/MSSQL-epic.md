@@ -1,7 +1,9 @@
 # Epic: MSSQL Integration for Simple RDBMS RESTful API
 
+> Historical SQL Server design material. See the [current database operations](../DatabaseCompatibility.md) and [planning status](../NextPlans.md#historical-proposals).
+
 ## Epic Summary
-Enable robust Microsoft SQL Server (MSSQL) support in the Simple RDBMS RESTful API, delivering secure, scalable CRUD operations, multi-tenancy, and extensibility for enterprise and hybrid cloud scenarios.
+Enable Microsoft SQL Server (MSSQL) support in the Simple RDBMS RESTful API, delivering secure, scalable CRUD operations, multi-tenancy, and extensibility for enterprise and hybrid cloud scenarios.
 
 ## Goals
 - Provide full CRUD support for MSSQL via REST endpoints and HexaSync Query DSL

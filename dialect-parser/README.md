@@ -1,0 +1,22 @@
+# SQL analysis library: specification and research
+
+Status: **research draft**, 2026-12-10. This is an implementation contract proposal, not a released library or evidence that any attack is blocked. The user-specified [CRUD security profile](crud-security-profile.md) defines mandatory rejection conditions and suspect reporting. The bounded context is **SQL Analysis**: it describes statements and evidence; execution authorization belongs to a separate context. This specification applies to every adapter.
+
+| Capability | Canonical specification |
+|---|---|
+| Use the common interface and report | [API contract](api-contract.md) |
+| Build the compiler and reusable adapter | [Compiler design](compiler-design.md) · [Front end algorithm](frontend-algorithm.md) |
+| Analyze a dialect-specific statement, classify effects, conditions and pagination | [Analysis contract and algorithm](analysis-contract.md) |
+| Assess injection evidence and evaluate cases | [Injection research and corpus](../sql-injections/README.md) |
+| Apply the user-specified CRUD and security rules | [CRUD security profile](crud-security-profile.md) |
+| Review the initial parser evaluation | [Historical research](research-and-qualification.md) |
+| Choose a parser for the five repository database types | [Compiler research](compiler-research.md) |
+| Inspect offline parser evidence | [Parser probe](parser-probe.md) |
+| Review primary research and design implications | [Deep research findings](research-findings.md) |
+| Implement an initial dialect | [PostgreSQL 18.6](postgresql-profile-v1.md) · [SAP SQL Anywhere 17.0 SP01](sql-anywhere-profile-v1.md) |
+| Measure parser coverage with profile SQL | [Fixture sources](../corpus/README.md) |
+| Verify adapters against the shared contract | [Adapter conformance](adapter-conformance.md) · [PostgreSQL gates](postgresql-semantic-gates-v1.md) · [SQL Anywhere gates](sql-anywhere-semantic-gates-v1.md) |
+
+User request: standalone, consistently callable `beehexa.sql_secure.dialect.*` packages, accepting SQL and returning detailed facts, with no execution decision in libraries. Initial language is an assumption: .NET is a plausible first binding because the existing API is .NET; package identities and public casing remain proposals, not registered packages. The first implementation tranche includes PostgreSQL and SAP SQL Anywhere. Each has a separate release qualification gate. Follow the same contract and conformance tests for every dialect.
+
+The [current API security considerations](../README.MD#security-considerations) describe the existing service boundary. These adapter specifications cover standalone analysis and its offline qualification.

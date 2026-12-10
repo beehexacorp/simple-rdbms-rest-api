@@ -1,0 +1,302 @@
+{
+  "version": "crud-strict-v1",
+  "purpose": "Normative pure CRUD profile expectations for both initial adapters using trusted synthetic report vectors. Fixture aliases map to the shared report as specified in the PostgreSQL profile.",
+  "defaults": {
+    "analysisStatus": "complete",
+    "rootCount": 1,
+    "rootAction": "SELECT",
+    "grammarCoverage": "complete",
+    "effectCoverage": "complete",
+    "requiredPredicateCoverage": "complete",
+    "bindingStatus": "no_runtime_slots",
+    "catalogEffectClosure": "verified",
+    "prohibitions": [],
+    "suspicions": [],
+    "reportVersion": "1.0-draft",
+    "bindingCoverage": "complete"
+  },
+  "cases": [
+    {
+      "id": "allow-static-read",
+      "set": {},
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": []
+    },
+    {
+      "id": "allow-bound-read",
+      "set": {
+        "bindingStatus": "verified"
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": []
+    },
+    {
+      "id": "allow-bound-insert",
+      "set": {
+        "rootAction": "INSERT",
+        "bindingStatus": "verified"
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": []
+    },
+    {
+      "id": "allow-filtered-update",
+      "set": {
+        "rootAction": "UPDATE",
+        "bindingStatus": "verified",
+        "targetPredicate": "may_filter"
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": []
+    },
+    {
+      "id": "allow-filtered-delete",
+      "set": {
+        "rootAction": "DELETE",
+        "bindingStatus": "verified",
+        "targetPredicate": "may_filter"
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": []
+    },
+    {
+      "id": "empty",
+      "set": {
+        "rootCount": 0,
+        "rootAction": null
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_EMPTY_BATCH"
+      ]
+    },
+    {
+      "id": "multiple",
+      "set": {
+        "rootCount": 2
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ]
+    },
+    {
+      "id": "definition-priority",
+      "set": {
+        "prohibitions": [
+          "SQLS_DDL_DETECTED"
+        ],
+        "bindingStatus": "unverified"
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_DDL_DETECTED",
+        "SQLS_BINDING_UNVERIFIED"
+      ]
+    },
+    {
+      "id": "unsupported-node",
+      "set": {
+        "analysisStatus": "partial",
+        "effectCoverage": "partial"
+      },
+      "expectedDecision": "indeterminate",
+      "expectedReasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ]
+    },
+    {
+      "id": "unverified-binding",
+      "set": {
+        "bindingStatus": "unverified"
+      },
+      "expectedDecision": "indeterminate",
+      "expectedReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ]
+    },
+    {
+      "id": "missing-authoritative-bind",
+      "set": {
+        "bindingStatus": "unbound"
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_UNBOUND_PARAMETER"
+      ]
+    },
+    {
+      "id": "inline",
+      "set": {
+        "prohibitions": [
+          "SQLS_INLINE_VALUE"
+        ]
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_INLINE_VALUE"
+      ]
+    },
+    {
+      "id": "row-lock",
+      "set": {
+        "prohibitions": [
+          "SQLS_PROHIBITED_EFFECT"
+        ]
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_PROHIBITED_EFFECT"
+      ]
+    },
+    {
+      "id": "no-target-predicate",
+      "set": {
+        "rootAction": "UPDATE",
+        "targetPredicate": "absent"
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_UNRESTRICTED_WRITE"
+      ]
+    },
+    {
+      "id": "unknown-predicate",
+      "set": {
+        "rootAction": "UPDATE",
+        "targetPredicate": "unknown",
+        "requiredPredicateCoverage": "partial"
+      },
+      "expectedDecision": "indeterminate",
+      "expectedReasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ]
+    },
+    {
+      "id": "stale-catalog",
+      "set": {
+        "catalogEffectClosure": "unresolved"
+      },
+      "expectedDecision": "indeterminate",
+      "expectedReasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ]
+    },
+    {
+      "id": "suspicion-is-separate",
+      "set": {
+        "suspicions": [
+          "PAT-BOOL-01"
+        ]
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "expectedCalibration": "unavailable"
+    },
+    {
+      "id": "internal-failure",
+      "set": {
+        "analysisStatus": "internal_error"
+      },
+      "expectedDecision": "indeterminate",
+      "expectedReasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ]
+    },
+    {
+      "id": "incompatible-report",
+      "set": {
+        "reportVersion": "unsupported"
+      },
+      "expectedDecision": "indeterminate",
+      "expectedReasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ]
+    },
+    {
+      "id": "changed-name-resolution-context",
+      "set": {
+        "catalogEffectClosure": "unresolved",
+        "catalogMismatch": "effective_search_path"
+      },
+      "expectedDecision": "indeterminate",
+      "expectedReasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ]
+    },
+    {
+      "id": "rejected-parse-no-qualified-roots",
+      "set": {
+        "analysisStatus": "parse_rejected",
+        "rootCount": 0,
+        "rootAction": null,
+        "grammarCoverage": "partial"
+      },
+      "expectedDecision": "indeterminate",
+      "expectedReasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ]
+    },
+    {
+      "id": "unsupported-crud-variant",
+      "set": {
+        "rootAction": "MERGE",
+        "analysisStatus": "partial",
+        "effectCoverage": "partial"
+      },
+      "expectedDecision": "indeterminate",
+      "expectedReasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ]
+    },
+    {
+      "id": "known-prohibited-action",
+      "set": {
+        "rootAction": "TRUNCATE",
+        "prohibitions": [
+          "SQLS_NONCRUD_ACTION"
+        ]
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_NONCRUD_ACTION"
+      ]
+    },
+    {
+      "id": "invalid-inventory-missing-slot",
+      "set": {
+        "bindingStatus": "unverified",
+        "inventoryDefect": "duplicate_and_missing"
+      },
+      "expectedDecision": "indeterminate",
+      "expectedReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ]
+    },
+    {
+      "id": "incompatible-version-with-prohibition",
+      "set": {
+        "reportVersion": "0.9",
+        "prohibitions": [
+          "SQLS_DDL_DETECTED"
+        ]
+      },
+      "expectedDecision": "indeterminate",
+      "expectedReasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ]
+    },
+    {
+      "id": "incomplete-binding-coverage",
+      "set": {
+        "bindingCoverage": "partial",
+        "bindingStatus": "unverified"
+      },
+      "expectedDecision": "indeterminate",
+      "expectedReasons": [
+        "SQLS_UNKNOWN_COVERAGE",
+        "SQLS_BINDING_UNVERIFIED"
+      ]
+    }
+  ]
+}

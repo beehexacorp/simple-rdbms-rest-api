@@ -1,16 +1,11 @@
-﻿using hexasync.domain.managers;
 using SimpleRDBMSRestfulAPI.Constants;
 using SimpleRDBMSRestfulAPI.Libs;
 using SimpleRDBMSRestfulAPI;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
-using hexasync.infrastructure.dotnetenv;
 using System.Threading;
 using System.Threading.Tasks;
-using hexasync.common;
 using Microsoft.Extensions.Logging;
-using hexasync.domain.profile.models;
-using hexasync.domain.cluster_management.DTO;
 using Microsoft.EntityFrameworkCore;
 
 namespace SimpleRDBMSRestfulAPI.Settings;
@@ -19,14 +14,14 @@ namespace SimpleRDBMSRestfulAPI.Settings;
 // so we also need custom connector in Gateway, Worker. 
 // We also need to treat HexaSync SSO as a CONNECTOR.
 
-public class AppSettings(IDbFactory dbFactory, IEnvReader envReader) : IAppSettings
+public class AppSettings(DbFactory dbFactory, IEnvReader envReader) : IAppSettings
 {
     private readonly string _credentialsPath = Path.Join(Directory.GetCurrentDirectory(), "credentials.enc");
     private static IEnumerable<ConnectionInfoDTO> _connectionInfos = new List<ConnectionInfoDTO>();
     private readonly IEnvReader _envReader = envReader;
-    private readonly IDbFactory _dbFactory = dbFactory;
     public string RunningMode => _envReader.Read("RUNNING_MODE") ?? "ON_PREM";
-    public string EncryptionKey => _envReader.Read("RDBMS_API_SERVICE_SECRET");
+    public string EncryptionKey => _envReader.Read("RDBMS_API_SERVICE_SECRET")
+        ?? throw new InvalidOperationException("Set RDBMS_API_SERVICE_SECRET to store or read MULTITENANT connection credentials.");
 
     public ConnectionInfoDTO? GetConnectionInfo(Guid connectionId)
     {
@@ -49,7 +44,7 @@ public class AppSettings(IDbFactory dbFactory, IEnvReader envReader) : IAppSetti
 
         if (RunningMode == "MULTITENANT")
         {
-            await using var db = _dbFactory.CreateDbContext<ApplicationDbContext>(DatabaseQueryType.DML_WRITE);
+            await using var db = dbFactory.CreateMetadataContext();
             var connectionInfo = new ConnectionInfoModel
             {
 
@@ -89,7 +84,7 @@ public class AppSettings(IDbFactory dbFactory, IEnvReader envReader) : IAppSetti
     public IEnumerable<ConnectionInfoDTO> GetAllMultitenantConnectionInfos()
     {
         // Create a database context for read operations.
-        using var db = _dbFactory.CreateDbContext<ApplicationDbContext>(DatabaseQueryType.DML_READ);
+        using var db = dbFactory.CreateMetadataContext(read: true);
         var connectionInfos = db.ConnectionInfo.ToList();
         if (connectionInfos == null || !connectionInfos.Any())
         {
@@ -122,7 +117,7 @@ public class AppSettings(IDbFactory dbFactory, IEnvReader envReader) : IAppSetti
             byte[] fileBytes = new byte[fileStream.Length];
 
             // Read the data into the buffer
-            fileStream.Read(fileBytes, 0, fileBytes.Length);
+            fileStream.ReadExactly(fileBytes);
 
             // Optionally, convert bytes to string for demonstration
             credentialContent = System.Text.Encoding.UTF8.GetString(fileBytes);

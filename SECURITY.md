@@ -1,21 +1,17 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Maintainers triage reports against the latest [published release](https://github.com/beehexacorp/simple-rdbms-rest-api/releases) and the current default branch. Release notes identify any older versions that receive separate updates. When reporting a problem, include the exact release tag or commit so maintainers can establish which versions are affected.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Reporting a vulnerability
 
-## Reporting a Vulnerability
+Submit sensitive findings using [GitHub private vulnerability reporting](https://github.com/beehexacorp/simple-rdbms-rest-api/security/advisories/new). Include the release or commit, the affected endpoint or component, the engine and driver versions where applicable, and the observed impact. Use a disposable database and redact credentials, connection strings, and customer data.
 
-Use this section to tell people how to report a vulnerability.
+Maintainers triage the report through the private advisory and coordinate publication with the reporter. Use public GitHub issues for regular bugs and feature requests.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+## Deployment boundary
+
+Deploy Simple RDBMS REST API on a private network for trusted operators using a VPN or tunnel. Control access to the API, Swagger, dashboard, SignalR hub, and logs at the network boundary. Use dedicated database principals with the minimum required privileges. Keep metadata provisioning credentials separate from target database credentials.
+
+The API currently relies on this private access boundary. Its SQL filter provides limited validation, and the [standalone SQL analyzer](docs/NextPlans.md#sql-analysis) is planned. Request and response logs may contain sensitive data in current builds. Restrict access to log files and viewers, set a retention policy, and redact logs before sharing them. See [Service Operations](docs/ServiceOperations.md) for configuration details.

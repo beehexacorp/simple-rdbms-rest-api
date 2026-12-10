@@ -6,7 +6,7 @@ Simple RDBMS REST API lets internal integration and operations teams connect app
 
 ## Security Considerations
 
-Run the service on a private network for trusted operators. Restrict access through your organization's VPN, tunnel, or network controls. The current API has no built-in application authentication, and its SQL filter does not reliably enforce a CRUD-only boundary. Give each target database connection the minimum permissions it needs. Treat request logs and the dashboard as sensitive because logs can contain request and response data, including credentials.
+Run the service on a private network for trusted operators. See the [security policy](SECURITY.md) for deployment guidance and private vulnerability reporting. Restrict access through your organization's VPN, tunnel, or network controls. The current API has no built-in application authentication, and its SQL filter does not reliably enforce a CRUD-only boundary. Give each target database connection the minimum permissions it needs. Treat request logs and the dashboard as sensitive because logs can contain request and response data, including credentials.
 
 <a id="pre-requisites"></a>
 <a id="installation"></a>
@@ -15,25 +15,16 @@ Run the service on a private network for trusted operators. Restrict access thro
 
 ## Quick Start
 
-From a source checkout, use the .NET 8 SDK, Node.js with npm, access to the NuGet sources required by the project, and a disposable PostgreSQL instance for service metadata. Configure the metadata connection before starting. Startup applies extensions and migrations even in `ON_PREM` mode. See the [local setup steps](docs/ServiceOperations.md#run-locally) for required settings and privileges.
-
-From the repository root:
+Use the [PostgreSQL demo](examples/postgresql/README.md) to run the API and a disposable database on your machine. From the repository root:
 
 ```sh
-cd src/SimpleRDBMSRestfulAPI
-(cd wwwroot/dashboard && npm ci && npm run build)
-dotnet restore --configfile nuget.config
-dotnet build --no-restore
-dotnet run --no-build --no-launch-profile -- --urls http://127.0.0.1:5080
+docker compose -f examples/postgresql/compose.yaml up --build -d
+python3 examples/postgresql/smoke.py
 ```
 
-Keep the service running and open `http://127.0.0.1:5080/swagger`, or use another terminal:
+The smoke check loads the dashboard, saves a target connection, and reads a sample record. Explore the API at `http://127.0.0.1:5080/swagger`.
 
-```sh
-curl --fail --silent --show-error http://127.0.0.1:5080/api/connection/db-type
-```
-
-A JSON object listing engine identifiers confirms the API is responding. This endpoint does not test a target database connection. To make your first data request, [register and test a target connection](docs/DatabaseAccess.md#connection-management).
+For a contributor setup, follow [Run from Source](docs/ServiceOperations.md#run-from-source). For packaged builds, see [GitHub Releases](https://github.com/beehexacorp/simple-rdbms-rest-api/releases) and the [deployment guide](docs/ServiceOperations.md#deployment-and-configuration).
 
 <a id="key-features"></a>
 <a id="api-endpoints"></a>
@@ -64,7 +55,7 @@ The proposed standalone SQL analyzer starts with **PostgreSQL 18.6** and **SAP S
 
 ## Contributing
 
-Open a pull request with the user-facing change, affected engine or capability, and verification evidence. Write source comments, user-facing text, and documentation in English. Follow the [code of conduct](CODE_OF_CONDUCT.md).
+Read the [contribution guide](CONTRIBUTING.md) for setup, test commands, and what to include in a pull request. Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

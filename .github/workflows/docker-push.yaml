@@ -52,8 +52,8 @@ jobs:
       uses: docker/login-action@v2
       with:
         registry: docker.io
-        username: deannguyen220
-        password: ^_-.-ek4_9#4JF^
+        username: ${{ secrets.DOCKERHUB_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
     
     - name: Extract metadata
       id: meta

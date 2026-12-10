@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -17,7 +17,7 @@ namespace SimpleRDBMSRestfulAPI.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class EntityController(IAppSettings appSettings, IServiceProvider serviceProvider, ISqlInjectionHelper sqlInjectionHelper) : ControllerBase
+public class EntityController(IAppSettings appSettings, IServiceProvider serviceProvider) : ControllerBase
 {
     [HttpGet("{connectionId}/tables")]
     public async Task<IActionResult> GetTables(
@@ -68,29 +68,12 @@ public class EntityController(IAppSettings appSettings, IServiceProvider service
 
     // /api/sql/query
     [HttpPost("{connectionId}/query")]
-    public async Task<IActionResult> GetData(
+    public IActionResult GetData(
         [FromRoute] Guid connectionId,
-        [FromBody, Required] EntityRequestMetadata entityRequest
-    )
+        [FromBody, Required] EntityRequestMetadata entityRequest)
     {
-        if (!ModelState.IsValid)
-        {
-            return UnprocessableEntity(ModelState);
-        }
-
-        var connectionInfo = appSettings.GetConnectionInfo(connectionId);
-        if (connectionInfo?.ConnectionString == null)
-        {
-            throw new Exception("Please ask the API Owner to configure the database connection.");
-        }
-        var dbHelper = serviceProvider.GetRequiredKeyedService<IDataHelper>(connectionInfo.DbType);
-        var queryData = dbHelper.BuildQuery(entityRequest);
-
-        queryData.query = HttpUtility.UrlDecode(queryData.query);
-        await sqlInjectionHelper.EnsureValid(queryData.query);
-
-        var result = await dbHelper.GetData(connectionInfo, queryData);
-        return Ok(result);
+        return StatusCode(StatusCodes.Status503ServiceUnavailable,
+            "Entity query execution is disabled until a database-enforced read-only policy is available.");
     }
 
     // -----------------------------

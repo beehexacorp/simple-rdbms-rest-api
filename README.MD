@@ -64,7 +64,7 @@ The proposed standalone SQL analyzer starts with **PostgreSQL 18.6** and **SAP S
 
 ## Contributing
 
-Open a pull request with the user-facing change, affected engine or capability, and verification evidence. Follow the [code of conduct](CODE_OF_CONDUCT.md).
+Open a pull request with the user-facing change, affected engine or capability, and verification evidence. Write source comments, user-facing text, and documentation in English. Follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

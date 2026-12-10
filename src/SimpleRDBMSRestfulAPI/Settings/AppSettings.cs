@@ -88,7 +88,7 @@ public class AppSettings(IDbFactory dbFactory, IEnvReader envReader) : IAppSetti
 
     public IEnumerable<ConnectionInfoDTO> GetAllMultitenantConnectionInfos()
     {
-        // Tạo DbContext với quyền đọc
+        // Create a database context for read operations.
         using var db = _dbFactory.CreateDbContext<ApplicationDbContext>(DatabaseQueryType.DML_READ);
         var connectionInfos = db.ConnectionInfo.ToList();
         if (connectionInfos == null || !connectionInfos.Any())

@@ -2,6 +2,11 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <Version>0.1.0</Version>
+    <Authors>Beehexa</Authors>
+    <Copyright>Copyright (c) 2024-2026 Beehexa</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/beehexacorp/simple-rdbms-rest-api</RepositoryUrl>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- MessagePack's source generator does not support this project shape; the runtime ContractlessStandardResolver is used instead -->
     <NoWarn>$(NoWarn);CS8785</NoWarn>

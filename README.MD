@@ -169,3 +169,5 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 ## About and contact
 
 Developed by [Beehexa](https://www.beehexa.com/). Questions and feedback: [hello@beehexa.com](mailto:hello@beehexa.com).
+
+Docs and more open-source projects: [Simple RDBMS REST API on beehexa.com](https://www.beehexa.com/resources/open-source/simple-rdbms-rest-api/).

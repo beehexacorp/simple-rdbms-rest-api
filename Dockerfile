@@ -15,7 +15,7 @@ COPY src/SimpleRDBMSRestfulAPI/ ./
 COPY --from=dashboard /build/dashboard/dist/ ./wwwroot/dashboard/dist/
 RUN dotnet publish --no-restore -c Release -o /publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 USER root
 RUN apt-get update \
     && apt-get install -y --no-install-recommends unixodbc \

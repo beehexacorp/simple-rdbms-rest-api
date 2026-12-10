@@ -9,7 +9,7 @@
   <ItemGroup>
     <PackageReference Include="Dapper" Version="2.1.66" />
     <PackageReference Include="DotNetEnv" Version="3.1.1" />
-    <PackageReference Include="MessagePack" Version="3.1.12" />
+    <PackageReference Include="MessagePack" Version="4.1.1" />
     <PackageReference Include="MessagePack.AspNetCoreMvcFormatter" Version="3.1.12" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.2" />
     <!-- pin: SqlClient 6.1.2 pulls System.Security.Cryptography.Pkcs 9.0.4 (GHSA-846f-f764-76mx) -->

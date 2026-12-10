@@ -85,7 +85,7 @@ Before you can run the Simple RDBMS RESTful API, ensure the following are instal
 
 **Method**: `POST /api/entity/{connectionId}/query`
 
-This endpoint is temporarily disabled and returns HTTP 503. You can specify the `connectionId`, which corresponds to a database connection set up in the Dashboard. You can also specify the following parameters:
+This endpoint accepts entity query parameters. You can specify the `connectionId`, which corresponds to a database connection set up in the Dashboard. You can also specify the following parameters:
 
 - **tableName**: The name of the table to query.
 - **fields**: A comma-separated list of fields to retrieve.
@@ -107,13 +107,13 @@ This endpoint is temporarily disabled and returns HTTP 503. You can specify the 
 
 **Controller**: `EntityController.cs`
 
-The entity query endpoint is temporarily disabled and returns HTTP 503 pending a database-enforced read-only design.
+The entity query endpoint builds SQL from request fields. Its current validation does not reliably prevent SQL injection.
 
 ### 2. SQL Query
 
 **Method**: `POST /api/sql/{connectionId}/query`
 
-This endpoint is temporarily disabled and returns HTTP 503 pending a database-enforced read-only design.
+This endpoint executes raw SQL against the configured database.
 
 - **query**: A raw SQL query string.
 
@@ -129,7 +129,7 @@ This endpoint is temporarily disabled and returns HTTP 503 pending a database-en
 
 **Controller**: `SqlController.cs`
 
-The `SqlController` does not currently execute raw SQL queries.
+The `SqlController` executes raw SQL queries. Its current filter does not reliably block destructive commands or SQL injection.
 
 ### 3. Dashboard
 
@@ -148,7 +148,7 @@ This controller handles the logic for displaying the dashboard, reading logs, an
 
 ## Security Considerations
 
-**Do not expose this API to untrusted networks.** It has no authentication. Its CRUD endpoints can insert, update and delete rows, and its logs can contain connection strings and other sensitive data. The query endpoints are disabled as a temporary mitigation; other endpoints have not been established as safe against SQL injection. Use network access controls and database credentials with the least privileges required, including a read-only database account where writes are unnecessary.
+**Do not expose this API to untrusted networks.** It has no authentication. Its CRUD endpoints can insert, update and delete rows, and its logs can contain connection strings and other sensitive data. The SQL filter does not reliably block destructive commands or SQL injection, including through the query endpoints. Use network access controls and database credentials with the least privileges required, including a read-only database account where writes are unnecessary.
 
 ## Contributing
 

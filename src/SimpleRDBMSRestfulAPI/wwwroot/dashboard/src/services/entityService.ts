@@ -1,6 +1,6 @@
 import type { CursorBasedResult } from '@/utils/CursorBasedResult'
 import { useServiceEndpoint } from '@/utils/serviceEndpoint'
-import msgpack from 'msgpack-lite'
+import { decode as msgpackDecode } from '@msgpack/msgpack'
 
 const serviceEndpointHandler = useServiceEndpoint()
 
@@ -50,7 +50,7 @@ export const getTables = async (
 
   // Decode the msgpack response
   const responseData = await response.arrayBuffer()
-  return msgpack.decode(new Uint8Array(responseData))
+  return msgpackDecode(new Uint8Array(responseData)) as CursorBasedResult
 }
 
 /**
@@ -75,7 +75,7 @@ export const getTableDetails = async (connectionId: string,detailEncoded: string
 
   // Decode the msgpack response
   const responseData = await response.arrayBuffer()
-  return msgpack.decode(new Uint8Array(responseData))
+  return msgpackDecode(new Uint8Array(responseData))
 }
 
 /**

@@ -9,6 +9,7 @@ using SimpleRDBMSRestfulAPI.Constants;
 using SimpleRDBMSRestfulAPI.Libs;
 using SimpleRDBMSRestfulAPI.Helpers;
 using SimpleRDBMSRestfulAPI.Models;
+using SimpleRDBMSRestfulAPI.Security;
 using SimpleRDBMSRestfulAPI.Settings;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -17,7 +18,11 @@ namespace SimpleRDBMSRestfulAPI.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class EntityController(IAppSettings appSettings, IServiceProvider serviceProvider, ISqlInjectionHelper sqlInjectionHelper) : ControllerBase
+public class EntityController(
+    IAppSettings appSettings,
+    IServiceProvider serviceProvider,
+    IReadOnlySqlValidator sqlValidator,
+    ApiOptions apiOptions) : ControllerBase
 {
     [HttpGet("{connectionId}/tables")]
     public async Task<IActionResult> GetTables(
@@ -28,12 +33,10 @@ public class EntityController(IAppSettings appSettings, IServiceProvider service
         [FromQuery] int limit = 100,
         [FromQuery] int offset = 0)
     {
-        var connectionInfo = appSettings.GetConnectionInfo(connectionId);
-        if (connectionInfo?.ConnectionString == null)
-        {
-            throw new Exception("Please ask the API Owner to configure the database connection.");
-        }
+        var connectionInfo = appSettings.GetRequiredConnectionInfo(connectionId);
         var dbHelper = serviceProvider.GetRequiredKeyedService<IDataHelper>(connectionInfo.DbType);
+        limit = Math.Clamp(limit, 1, 1000);
+        offset = Math.Max(offset, 0);
         var results = await dbHelper.GetTables(connectionInfo, query, rel, cursor, limit, offset);
         return Ok(results);
     }
@@ -54,11 +57,7 @@ public class EntityController(IAppSettings appSettings, IServiceProvider service
         // Deserialize into a dictionary
         var data = JsonSerializer.Deserialize<IDictionary<string, object>>(jsonString);
 
-        var connectionInfo = appSettings.GetConnectionInfo(connectionId);
-        if (connectionInfo?.ConnectionString == null)
-        {
-            throw new Exception("Please ask the API Owner to configure the database connection.");
-        }
+        var connectionInfo = appSettings.GetRequiredConnectionInfo(connectionId);
 
         var dbHelper = serviceProvider.GetRequiredKeyedService<IDataHelper>(connectionInfo.DbType);
         var results = await dbHelper.GetTableFields(connectionInfo, data);
@@ -78,19 +77,15 @@ public class EntityController(IAppSettings appSettings, IServiceProvider service
             return UnprocessableEntity(ModelState);
         }
 
-        var connectionInfo = appSettings.GetConnectionInfo(connectionId);
-        if (connectionInfo?.ConnectionString == null)
-        {
-            throw new Exception("Please ask the API Owner to configure the database connection.");
-        }
+        var connectionInfo = appSettings.GetRequiredConnectionInfo(connectionId);
         var dbHelper = serviceProvider.GetRequiredKeyedService<IDataHelper>(connectionInfo.DbType);
         var queryData = dbHelper.BuildQuery(entityRequest);
 
         queryData.query = HttpUtility.UrlDecode(queryData.query);
-        await sqlInjectionHelper.EnsureValid(queryData.query);
+        sqlValidator.EnsureReadOnly(queryData.query, connectionInfo.DbType);
 
-        var result = await dbHelper.GetData(connectionInfo, queryData);
-        return Ok(result);
+        var result = await dbHelper.GetData(connectionInfo, queryData, apiOptions.Limits());
+        return this.Rows(result);
     }
 
     // -----------------------------
@@ -101,9 +96,7 @@ public class EntityController(IAppSettings appSettings, IServiceProvider service
     [FromRoute] Guid connectionId,
     [FromRoute] string tableName)
     {
-        var connInfo = appSettings.GetConnectionInfo(connectionId);
-        if (connInfo?.ConnectionString == null)
-            throw new Exception("Database not configured.");
+        var connInfo = appSettings.GetRequiredConnectionInfo(connectionId);
 
         // Parse query string to Dictionary<string, object>
         var filters = HttpContext.Request.Query
@@ -125,12 +118,11 @@ public class EntityController(IAppSettings appSettings, IServiceProvider service
         [FromRoute] string tableName,
         [FromBody] Dictionary<string, object> body)
     {
+        EnsureWritesEnabled();
         if (body == null || body.Count == 0)
             return BadRequest("Request body cannot be empty.");
 
-        var connInfo = appSettings.GetConnectionInfo(connectionId);
-        if (connInfo?.ConnectionString == null)
-            throw new Exception("Please ask the API Owner to configure the database connection.");
+        var connInfo = appSettings.GetRequiredConnectionInfo(connectionId);
 
         var dbHelper = serviceProvider.GetRequiredKeyedService<IDataHelper>(connInfo.DbType);
 
@@ -147,12 +139,11 @@ public class EntityController(IAppSettings appSettings, IServiceProvider service
     [FromRoute] string tableName,
     [FromBody] Dictionary<string, object> body)
     {
+        EnsureWritesEnabled();
         if (body == null || body.Count == 0)
             return BadRequest("Request body cannot be empty.");
 
-        var connInfo = appSettings.GetConnectionInfo(connectionId);
-        if (connInfo?.ConnectionString == null)
-            throw new Exception("Please ask the API Owner to configure the database connection.");
+        var connInfo = appSettings.GetRequiredConnectionInfo(connectionId);
 
         var dbHelper = serviceProvider.GetRequiredKeyedService<IDataHelper>(connInfo.DbType);
 
@@ -178,9 +169,8 @@ public class EntityController(IAppSettings appSettings, IServiceProvider service
     [FromRoute] Guid connectionId,
     [FromRoute] string tableName)
     {
-        var connInfo = appSettings.GetConnectionInfo(connectionId);
-        if (connInfo?.ConnectionString == null)
-            throw new Exception("Please ask the API Owner to configure the database connection.");
+        EnsureWritesEnabled();
+        var connInfo = appSettings.GetRequiredConnectionInfo(connectionId);
 
         var dbHelper = serviceProvider.GetRequiredKeyedService<IDataHelper>(connInfo.DbType);
         var filters = HttpContext.Request.Query
@@ -194,5 +184,13 @@ public class EntityController(IAppSettings appSettings, IServiceProvider service
     );
 
         return Ok((IDictionary<string, object>)deletedRecord);
+    }
+
+    private void EnsureWritesEnabled()
+    {
+        if (!apiOptions.EnableWrites)
+        {
+            throw new WritesDisabledException();
+        }
     }
 }

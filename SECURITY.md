@@ -1,21 +1,34 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Only the latest release receives security fixes. Please upgrade before reporting an issue.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Reporting a vulnerability
 
-## Reporting a Vulnerability
+**Please do not open a public issue for security problems.**
 
-Use this section to tell people how to report a vulnerability.
+Report privately through GitHub: go to the repository's **Security** tab and choose
+**Report a vulnerability** (private vulnerability reporting). If you cannot use GitHub, email
+**hello@beehexa.com** with the subject `SECURITY: simple-rdbms-rest-api`.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Please include:
+
+- the version or commit you tested,
+- the database engine and version,
+- steps to reproduce, and the impact you expect.
+
+What to expect:
+
+- acknowledgement within **3 business days**,
+- an initial assessment within **10 business days**,
+- a fix or mitigation plan for confirmed issues, coordinated with you before public disclosure,
+- credit in the release notes if you want it.
+
+## Deployment guidance
+
+This service runs SQL against your database. Its safety depends on how you deploy it:
+
+- connect with a **read-only database user** that can only read the tables you intend to expose,
+- do not expose it directly to the internet; put it behind an authenticated tunnel or reverse proxy,
+- keep the application folder (logs, `credentials.enc`) readable only by the service account.

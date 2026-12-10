@@ -28,7 +28,7 @@ Legacy systems often rely on RDBMS databases with no internet connectivity or AP
 - Exposing databases directly to the internet can lead to security risks.
 - Legacy apps without built-in APIs can still interact with databases using this API.
 - Complex database configurations or OS security settings often make database connections challenging.
-- Exposing raw database commands like `DROP DATABASE` or `ALTER TABLE` can be risky, and this API prevents such operations.
+- Exposing raw database commands like `DROP DATABASE` or `ALTER TABLE` is risky, so the API should always connect with a **read-only database user** (see [Security Considerations](#security-considerations)).
 
 ## Pre-requisites
 
@@ -148,7 +148,16 @@ This controller handles the logic for displaying the dashboard, reading logs, an
 
 ## Security Considerations
 
-**Do not expose this API to untrusted networks.** It has no authentication. Its CRUD endpoints can insert, update and delete rows, and its logs can contain connection strings and other sensitive data. The SQL filter does not reliably block destructive commands or SQL injection, including through the query endpoints. Use network access controls and database credentials with the least privileges required, including a read-only database account where writes are unnecessary.
+> [!WARNING]
+> This API gives its callers the same power over the database as the database user in the connection string. The keyword filter in this version is **not** a security boundary and can be bypassed (stacked statements, comments, `DELETE`, `TRUNCATE`, `UPDATE`, writable CTEs, dynamic SQL and more).
+
+Until the hardening work tracked in the issues is released:
+
+1. **Always connect with a read-only database user** that can only `SELECT` the tables you want to expose (for example `db_datareader` on SQL Server, a role with only `SELECT` grants on PostgreSQL/MySQL). Never use `sa`, `postgres`, `root` or an owner account.
+2. **Never expose the port to the internet or an untrusted network.** The API and dashboard have no built-in authentication in this version. Bind it to `localhost` and publish it only through an authenticated tunnel or reverse proxy (for example [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/) with Cloudflare Access in front).
+3. Request and response bodies are written to the log files in the application folder; protect that folder.
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Contributing
 

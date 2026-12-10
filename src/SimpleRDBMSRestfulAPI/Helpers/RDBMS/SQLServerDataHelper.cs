@@ -1,6 +1,6 @@
-using System.Data.SqlClient;
 using Microsoft.Data.SqlClient;
 using Dapper;
+using SimpleRDBMSRestfulAPI.Security;
 using SimpleRDBMSRestfulAPI.Constants;
 using SimpleRDBMSRestfulAPI.Libs;
 using SimpleRDBMSRestfulAPI.Models;
@@ -27,31 +27,25 @@ public class SqlServerDataHelper : BaseDataHelper
     public override (string query, IDictionary<string, object> parameters) BuildQuery(EntityRequestMetadata request)
     {
         var parameters = request.@params ?? new Dictionary<string, object>();
-        var fields = (request.Fields != null && request.Fields.Any())
-            ? string.Join(", ", request.Fields)
-            : "*";
-        var conditions = (request.Conditions != null && request.Conditions.Any())
-            ? string.Join(" AND ", request.Conditions)
-            : "";
-        conditions = !string.IsNullOrWhiteSpace(conditions) ? $"WHERE {conditions}" : "";
-
-        // MSSQL uses TOP for limiting results
-        string top = parameters.ContainsKey("limit") ? $"TOP {parameters["limit"]}" : "";
-
-        // Order by clause
-        var orderBy = !string.IsNullOrWhiteSpace(request.OrderBy)
-            ? $"ORDER BY {request.OrderBy}"
+        var table = SqlIdentifier.EnsureQualifiedName(request.TableName, "tableName");
+        var orderBy = SqlIdentifier.EnsureOrderBy(request.OrderBy);
+        var fields = request.Fields != null && request.Fields.Any() ? string.Join(", ", request.Fields) : "*";
+        var conditions = request.Conditions != null && request.Conditions.Any()
+            ? "WHERE " + string.Join(" AND ", request.Conditions.Select(c => $"({c})"))
             : "";
 
-        // Build query
+        // MSSQL uses TOP for limiting results; the value is inlined, so it must be an integer
+        var top = "";
+        if (parameters.TryGetValue("limit", out var limit))
+        {
+            top = $"TOP ({SqlIdentifier.EnsureNonNegativeInt(limit, "limit")})";
+            parameters.Remove("limit");
+        }
+
         var query = $@"SELECT {top} {fields}
-FROM {request.TableName}
+FROM {table}
 {conditions}
-{orderBy}";
-
-        // Remove limit from parameters since it's used in TOP
-        parameters.Remove("limit");
-
+{(orderBy != null ? "ORDER BY " + orderBy : "")}";
         return (query: query.Trim(), parameters: parameters);
     }
 
@@ -215,7 +209,7 @@ FROM {request.TableName}
             throw new ArgumentException("Data dictionary cannot be empty.", nameof(data));
         ValidateTableName(tableName);
 
-        var keys = data.Keys.ToList();
+        var keys = data.Keys.Select(k => SqlIdentifier.EnsureSimpleName(k, "column")).ToList();
         var columns = string.Join(", ", keys.Select(k => $"[{k}]"));
         var paramNames = string.Join(", ", keys.Select(k => "@" + k));
 
@@ -271,7 +265,7 @@ FROM {request.TableName}
         var parameters = PrepareParams(data);
         var whereClause = BuildWhereClause(filters, parameters);
 
-        var setClause = string.Join(", ", data.Keys.Select(k => $"[{k}] = @{k}"));
+        var setClause = string.Join(", ", data.Keys.Select(k => SqlIdentifier.EnsureSimpleName(k, "column")).Select(k => $"[{k}] = @{k}"));
         var query = $@"
         UPDATE [{tableName}]
         SET {setClause}
@@ -348,7 +342,7 @@ FROM {request.TableName}
 
         foreach (var kv in filters)
         {
-            var name = kv.Key;
+            var name = SqlIdentifier.EnsureSimpleName(kv.Key, "filter column");
 
             if (kv.Value == null)
             {
@@ -356,8 +350,9 @@ FROM {request.TableName}
             }
             else
             {
-                whereClauses.Add($"[{name}] = @{name}");
-                dynamicParams.Add($"@{name}", kv.Value);
+                // separate parameter namespace so a column can be both updated and filtered on
+                whereClauses.Add($"[{name}] = @w_{name}");
+                dynamicParams.Add($"w_{name}", kv.Value);
             }
         }
 

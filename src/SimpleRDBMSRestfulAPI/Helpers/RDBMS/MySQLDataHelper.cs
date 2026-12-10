@@ -1,6 +1,6 @@
-using System.Data.SqlClient;
+using System.Data.Common;
 using Dapper;
-using MySql.Data.MySqlClient;
+using MySqlConnector;
 using SimpleRDBMSRestfulAPI.Constants;
 using SimpleRDBMSRestfulAPI.Libs;
 using SimpleRDBMSRestfulAPI.Models;
@@ -26,6 +26,9 @@ public class MySqlDataHelper : BaseDataHelper
         throw new NotImplementedException();
     }
 
+    protected override async Task<DbTransaction?> BeginReadOnlyTransactionAsync(DbConnection connection, QueryLimits limits) =>
+        await ((MySqlConnection)connection).BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, isReadOnly: true);
+
     public override async Task ConnectAsync(string connectionString)
     {
         using var conn = CreateConnection(connectionString);
@@ -46,23 +49,23 @@ public class MySqlDataHelper : BaseDataHelper
 
     public override string GetDatabase(byte[] encryptedConnectionString)
     {
-        return new MySql.Data.MySqlClient.MySqlConnectionStringBuilder(encryptedConnectionString.DecryptAES()).Database;
+        return new MySqlConnectionStringBuilder(encryptedConnectionString.DecryptAES()).Database;
     }
 
     public override string GetHost(byte[] encryptedConnectionString)
     {
 
-        return new MySql.Data.MySqlClient.MySqlConnectionStringBuilder(encryptedConnectionString.DecryptAES()).Server;
+        return new MySqlConnectionStringBuilder(encryptedConnectionString.DecryptAES()).Server;
     }
 
     public override string GetPort(byte[] encryptedConnectionString)
     {
-        return new MySql.Data.MySqlClient.MySqlConnectionStringBuilder(encryptedConnectionString.DecryptAES()).Port.ToString();
+        return new MySqlConnectionStringBuilder(encryptedConnectionString.DecryptAES()).Port.ToString();
     }
 
     public override string GetUser(byte[] encryptedConnectionString)
     {
-        return new MySql.Data.MySqlClient.MySqlConnectionStringBuilder(encryptedConnectionString.DecryptAES()).UserID;
+        return new MySqlConnectionStringBuilder(encryptedConnectionString.DecryptAES()).UserID;
     }
 
     public override Task<IEnumerable<IDictionary<string, object>>> GetTableFields(

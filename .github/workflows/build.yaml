@@ -1,0 +1,66 @@
+name: Build and test
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      # Used by integration tests that need a real PostgreSQL; they are skipped when unset.
+      TEST_POSTGRES_CONNECTION: Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore
+        run: dotnet restore src/SimpleRDBMSRestfulAPI.sln
+      - name: Build
+        run: dotnet build src/SimpleRDBMSRestfulAPI.sln --no-restore -c Release
+      - name: Test
+        run: dotnet test src/SimpleRDBMSRestfulAPI.sln --no-build -c Release --collect:"XPlat Code Coverage" --results-directory ./coverage
+      - name: Vulnerable packages
+        run: |
+          dotnet list src/SimpleRDBMSRestfulAPI.sln package --vulnerable --include-transitive | tee vuln.txt
+          if grep -qE "Critical|High" vuln.txt; then echo "::error::High or critical vulnerable NuGet packages"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/SimpleRDBMSRestfulAPI/wwwroot/dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/SimpleRDBMSRestfulAPI/wwwroot/dashboard/package-lock.json
+      - run: npm ci
+      - run: npm run type-check
+      - run: npx vitest run
+      - run: npm run build-only
+      - name: npm audit
+        run: npm audit --audit-level=high
+      - name: License check (production dependencies)
+        run: npx --yes license-checker --production --excludePrivatePackages --onlyAllow 'MIT;BSD-2-Clause;BSD-3-Clause;Apache-2.0;ISC;Unlicense;0BSD;BlueOak-1.0.0;CC0-1.0'

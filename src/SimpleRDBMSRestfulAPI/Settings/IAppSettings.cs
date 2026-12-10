@@ -1,14 +1,15 @@
-﻿using SimpleRDBMSRestfulAPI.Constants;
+using SimpleRDBMSRestfulAPI.Constants;
 
 namespace SimpleRDBMSRestfulAPI.Settings;
 
 public interface IAppSettings
 {
-    public ConnectionInfoDTO? GetConnectionInfo(Guid connectionId);
-    public IEnumerable<ConnectionInfoDTO> GetConnectionInfos();
-    public IEnumerable<ConnectionInfoDTO> GetAllMultitenantConnectionInfos();
+    ConnectionInfoDTO? GetConnectionInfo(Guid connectionId);
+    ConnectionInfoDTO GetRequiredConnectionInfo(Guid connectionId);
+    IEnumerable<ConnectionInfoDTO> GetConnectionInfos();
+    IEnumerable<ConnectionInfoDTO> GetAllMultitenantConnectionInfos();
     Task<string?> GetConnectionString(Guid connectionId);
     Task<ConnectionInfoDTO> SaveConnectionAsync(DbType dbType, string connectionString);
+    Task<int> ReencryptLegacyAsync();
     string RunningMode { get; }
-    string EncryptionKey { get; }
 }

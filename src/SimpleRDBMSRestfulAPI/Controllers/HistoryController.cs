@@ -3,12 +3,19 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using SimpleRDBMSRestfulAPI.Security;
 
 namespace SimpleRDBMSRestfulAPI.Controllers;
 [Route("api/[controller]")]
 [ApiController]
-public class HistoryController(ILogger<HistoryController> logger) : ControllerBase
+public partial class HistoryController(ILogger<HistoryController> logger, ApiOptions apiOptions) : ControllerBase
 {
+    [System.Text.RegularExpressions.GeneratedRegex(@"^log[0-9]{0,12}\.txt$")]
+    private static partial System.Text.RegularExpressions.Regex LogFileName();
+
+    private string? ResolveLogFile(string fileName) =>
+        LogFileName().IsMatch(fileName) ? Path.Join(apiOptions.DataDirectory, fileName) : null;
+
     [HttpGet("logs")]
     public IActionResult GetHistoryLogs([FromQuery(Name = "ts")] long unixTimestamp)
     {
@@ -17,8 +24,7 @@ public class HistoryController(ILogger<HistoryController> logger) : ControllerBa
 
         // Get the current application folder
         // Get all files in the application directory matching the log file pattern
-        var matchingFiles = Directory.EnumerateFiles(Directory.GetCurrentDirectory(), "log*.txt")
-            .Union(Directory.EnumerateFiles(AppContext.BaseDirectory, "log*.txt"))
+        var matchingFiles = Directory.EnumerateFiles(apiOptions.DataDirectory, "log*.txt")
             .Where(file => IsFileDateMatch(file, date))
             .Select(file => Path.GetFileName(file)) // Return only the file name
             .ToList();
@@ -32,17 +38,11 @@ public class HistoryController(ILogger<HistoryController> logger) : ControllerBa
     [HttpGet("log-detail")]
     public IActionResult GetLogFileContent([FromQuery(Name = "fn")][Required] string fileName)
     {
-        var illegalPathSegments = new List<string> { "..", "/", "\\" };
-        if (string.IsNullOrWhiteSpace(fileName) || illegalPathSegments.Any(s => fileName.Contains(s)))
+        var filePath = string.IsNullOrWhiteSpace(fileName) ? null : ResolveLogFile(fileName);
+        if (filePath == null)
         {
-            return BadRequest($"Invalid filename (fileName).");
+            return BadRequest("Invalid file name.");
         }
-
-        // Get the current working directory
-        var appDirectory = Directory.GetCurrentDirectory();
-
-        // Construct the full path to the file
-        var filePath = Path.Join(appDirectory, fileName);
 
         // Check if the file exists
         if (!System.IO.File.Exists(filePath))
@@ -58,17 +58,11 @@ public class HistoryController(ILogger<HistoryController> logger) : ControllerBa
     [HttpGet("download")]
     public IActionResult Download([FromQuery(Name = "fn")][Required] string fileName)
     {
-        var illegalPathSegments = new List<string> { "..", "/", "\\" };
-        if (string.IsNullOrWhiteSpace(fileName) || illegalPathSegments.Any(s => fileName.Contains(s)))
+        var filePath = string.IsNullOrWhiteSpace(fileName) ? null : ResolveLogFile(fileName);
+        if (filePath == null)
         {
-            return BadRequest($"Invalid filename (fileName).");
+            return BadRequest("Invalid file name.");
         }
-
-        // Get the current working directory
-        var appDirectory = Directory.GetCurrentDirectory();
-
-        // Construct the full path to the file
-        var filePath = Path.Join(appDirectory, fileName);
 
         // Check if the file exists
         if (!System.IO.File.Exists(filePath))
@@ -105,7 +99,7 @@ public class HistoryController(ILogger<HistoryController> logger) : ControllerBa
 
         // Match the filename pattern "logYYYYMMDDhh"
         var datePart = fileName.Substring(3); // "2024072410"
-        if (datePart.Length != 10)
+        if (datePart.Length != 10 || !datePart.All(char.IsDigit))
         {
             return false;
         }
@@ -117,7 +111,6 @@ public class HistoryController(ILogger<HistoryController> logger) : ControllerBa
 
         // Compare the file's date with the target date
         var fileDate = new DateTime(year, month, day);
-        logger.LogInformation($@"File date: {fileDate}, Target Date: {targetDate}");
         return fileDate.Date == targetDate.Date;
     }
 }

@@ -1,11 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 using System.Web;
-using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using SimpleRDBMSRestfulAPI.Constants;
 using SimpleRDBMSRestfulAPI.Helpers;
 using SimpleRDBMSRestfulAPI.Models;
+using SimpleRDBMSRestfulAPI.Mapping;
 using SimpleRDBMSRestfulAPI.Settings;
 
 namespace SimpleRDBMSRestfulAPI.Controllers;
@@ -18,7 +18,7 @@ public class ConnectionInfoRequest
 
 [Route("api/[controller]")]
 [ApiController]
-public class ConnectionController(IMapper autoMapper, IAppSettings appSettings, IServiceProvider serviceProvider) : ControllerBase
+public class ConnectionController(IAppSettings appSettings, IServiceProvider serviceProvider) : ControllerBase
 {
 
     [HttpGet("db-type")]
@@ -32,9 +32,9 @@ public class ConnectionController(IMapper autoMapper, IAppSettings appSettings, 
     {
         var connections = appSettings.RunningMode == "MULTITENANT"
             ? appSettings.GetAllMultitenantConnectionInfos()
-            : appSettings.GetConnectionInfos() ?? Enumerable.Empty<ConnectionInfoDTO>();
+            : appSettings.GetConnectionInfos();
 
-        var result = connections.Select(ci => autoMapper.Map<ConnectionInfoViewModel>(ci));
+        var result = connections.Select(ci => ci.ToViewModel(serviceProvider));
         return Ok(result);
     }
 
@@ -42,7 +42,11 @@ public class ConnectionController(IMapper autoMapper, IAppSettings appSettings, 
     public async Task<IActionResult> GetConnection(Guid connectionId)
     {
         var connectionInfo = appSettings.GetConnectionInfo(connectionId);
-        return Ok(await Task.FromResult(autoMapper.Map<ConnectionInfoViewModel>(connectionInfo)));
+        if (connectionInfo == null)
+        {
+            return NotFound();
+        }
+        return Ok(await Task.FromResult(connectionInfo.ToViewModel(serviceProvider)));
     }
 
     [HttpPost("connect")]
@@ -68,11 +72,7 @@ public class ConnectionController(IMapper autoMapper, IAppSettings appSettings, 
             return UnprocessableEntity(ModelState);
         }
 
-        var connectionConfig = appSettings.GetConnectionInfo(connectionId);
-        if (connectionConfig == null)
-        {
-            throw new Exception($"The connection {connectionId} does not exist.");
-        }
+        var connectionConfig = appSettings.GetRequiredConnectionInfo(connectionId);
         var dbHelper = serviceProvider.GetRequiredKeyedService<IDataHelper>(connectionConfig.DbType);
         await dbHelper.ConnectAsync(connectionConfig.GetConnectionString()!);
         return Ok();
@@ -92,6 +92,6 @@ public class ConnectionController(IMapper autoMapper, IAppSettings appSettings, 
         await dbHelper.ConnectAsync(req.ConnectionString);
 
         var savedConnection = await appSettings.SaveConnectionAsync(req.DbType, req.ConnectionString);
-        return Ok(savedConnection);
+        return Ok(savedConnection.ToViewModel(serviceProvider));
     }
 }

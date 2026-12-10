@@ -1,22 +1,14 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterView } from 'vue-router'
+import ApiKeyLogin from '@/components/ApiKeyLogin.vue'
+import { apiKey } from '@/utils/apiKey'
 
 import 'ant-design-vue/dist/reset.css';
 </script>
 
 <template>
-  <RouterView />
-  <!-- <div class="app">
-    <header>
-      <div class="wrapper">
-        <nav>
-          <RouterLink to="/">Home</RouterLink>
-        </nav>
-      </div>
-    </header>
-
-    
-  </div> -->
+  <RouterView v-if="apiKey" />
+  <ApiKeyLogin v-else />
 </template>
 
 <style scoped></style>

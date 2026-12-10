@@ -5,7 +5,10 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 
 import App from './App.vue'
+import { installApiKeyFetch } from './utils/apiKey'
 import router from './router'
+
+installApiKeyFetch()
 
 const app = createApp(App)
 

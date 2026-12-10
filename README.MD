@@ -83,9 +83,9 @@ Before you can run the Simple RDBMS RESTful API, ensure the following are instal
 
 ### 1. Entity Query
 
-**Method**: `POST /api/{connectionId}/entity`
+**Method**: `POST /api/entity/{connectionId}/query`
 
-This endpoint allows users to query data from a specific table in the RDBMS. You can specify the `connectionId`, which corresponds to a database connection set up in the Dashboard. You can also specify the following parameters:
+This endpoint accepts entity query parameters. You can specify the `connectionId`, which corresponds to a database connection set up in the Dashboard. You can also specify the following parameters:
 
 - **tableName**: The name of the table to query.
 - **fields**: A comma-separated list of fields to retrieve.
@@ -107,13 +107,13 @@ This endpoint allows users to query data from a specific table in the RDBMS. You
 
 **Controller**: `EntityController.cs`
 
-This controller handles all entity-related queries. It validates the user inputs, sanitizes the query to prevent SQL injections, and executes the database query to return the result in a structured format.
+The entity query endpoint builds SQL from request fields. Its current validation does not reliably prevent SQL injection.
 
 ### 2. SQL Query
 
-**Method**: `POST /api/{connectionId}/sql`
+**Method**: `POST /api/sql/{connectionId}/query`
 
-This endpoint allows users to execute raw SQL queries against the database. It is useful when more complex queries are required that cannot be achieved using the entity query endpoint.
+This endpoint executes raw SQL against the configured database.
 
 - **query**: A raw SQL query string.
 
@@ -129,7 +129,7 @@ This endpoint allows users to execute raw SQL queries against the database. It i
 
 **Controller**: `SqlController.cs`
 
-The `SqlController` is responsible for handling raw SQL queries. It also performs security checks to prevent SQL injection attacks. This endpoint gives users the flexibility to run custom queries directly against the database.
+The `SqlController` executes raw SQL queries. Its current filter does not reliably block destructive commands or SQL injection.
 
 ### 3. Dashboard
 
@@ -148,9 +148,7 @@ This controller handles the logic for displaying the dashboard, reading logs, an
 
 ## Security Considerations
 
-This API has basic security checks for SQL injections, but it is not robust enough to be exposed directly to the internet. We recommend using a tunneling service (such as [Cloudflared Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/)) to secure the API endpoint and only share it with trusted parties who are aware of the risks involved.
-
-Please note that certain database operations like `DROP DATABASE`, `DROP TABLE`, and `ALTER TABLE` are intentionally restricted to prevent accidental data loss.
+**Do not expose this API to untrusted networks.** It has no authentication. Its CRUD endpoints can insert, update and delete rows, and its logs can contain connection strings and other sensitive data. The SQL filter does not reliably block destructive commands or SQL injection, including through the query endpoints. Use network access controls and database credentials with the least privileges required, including a read-only database account where writes are unnecessary.
 
 ## Contributing
 

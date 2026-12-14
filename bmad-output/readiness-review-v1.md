@@ -1,6 +1,6 @@
 # SQL Safety implementation readiness review v1
 
-> Deferred and ignored (user decision 2026-12-14, P4). Not scheduled.
+> Separate plan for the legacy SQL endpoints, outside the data gateway plan (user decision 2026-12-14, Decision Z1; supersedes the P4 deferral). Not scheduled yet.
 
 Reviewed 2026-12-10. The PostgreSQL 18.6 and SAP SQL Anywhere 17.0 SP01 profiles are technically ready for the scoped standalone implementation. Exact-build release qualification follows adapter delivery. The SAP runtime gate requires authorized server media and a matching ODBC client.
 

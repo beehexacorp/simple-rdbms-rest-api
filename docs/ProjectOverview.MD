@@ -16,7 +16,7 @@ See [Database Access](DatabaseAccess.md) for connection management, schema disco
 
 ## 4. Security
 
-The [security boundary](../README.MD#security-considerations) describes how the current service is intended to be deployed and accessed. [Next Plans](NextPlans.md) records the planned SQL Analysis work and earlier access-control ideas.
+The [security boundary](../README.MD#security-considerations) describes how the current service is intended to be deployed and accessed. [Product Roadmap](ProductRoadmap.md) records the planned SQL Analysis work and earlier access-control ideas.
 
 ## 5. Scalability & Performance
 
@@ -28,7 +28,7 @@ Use the [compatibility matrix](DatabaseCompatibility.md) to establish operation 
 
 ## 7. Error Handling & Auditing
 
-The [dashboard and request history](ServiceOperations.md#dashboard-and-request-history) expose current logs. See [Historical Proposals](NextPlans.md#historical-proposals) for earlier auditing and logging ideas.
+The [dashboard and request history](ServiceOperations.md#dashboard-and-request-history) expose current logs. See [Historical Proposals](ProductRoadmap.md#historical-proposals) for earlier auditing and logging ideas.
 
 ## 8. Documentation & Developer Experience
 
@@ -36,4 +36,4 @@ Follow the [Quick Start](../README.MD#quick-start) and use the running service's
 
 ## 9. Roadmap & Future Enhancements
 
-See the [current plan and historical proposals](NextPlans.md).
+See the [current plan and historical proposals](ProductRoadmap.md).

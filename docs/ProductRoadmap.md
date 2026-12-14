@@ -1,6 +1,17 @@
-# Next Plans
+# Product Roadmap
 
-Use this page to find work with an active specification and older proposals that provide context. The [capability index](README.md) describes current service behavior.
+**Answer first.** The repository has two products. The **data gateway** standardizes database access through GraphQL and OData endpoints. The **SQL endpoints** of the Simple RDBMS REST API stay supported because many legacy systems send SQL text directly. Each product has its own plan. The SQL endpoints plan adds controls so that an administrator can decide which SQL runs. Until those controls ship, follow the [SQL Endpoint Usage Policy](SqlEndpointUsagePolicy.md). The [capability index](README.md) describes current service behavior.
+
+| Track | Purpose | Status |
+|---|---|---|
+| [Data Gateway](#data-gateway) | Standard GraphQL and OData endpoints for single-table reads and writes | Designed, priority 1 |
+| [SQL Analysis](#sql-analysis) | Translate SQL text into an AST with a dialect lexer and parser, so that security rules can inspect each statement | Specified, separate plan |
+| [SQL Allowlist Management](#sql-allowlist-management) | Execute only the SQL that an administrator or owner has accepted | Proposed |
+| [Query Blocking and Suspension](#query-blocking-and-suspension) | Block or suspend specific queries | Proposed |
+| [Rate Limiting](#rate-limiting) | Limit request rates | Proposed |
+| [Query Telemetry](#query-telemetry) | Record which queries run, how often and how long they take | Proposed |
+| [Monitoring](#monitoring) | Watch service and query health | Proposed |
+| [Beehexa IAM Integration](#beehexa-iam-integration) | Authenticate and authorize callers through Beehexa IAM | Proposed |
 
 ## Data Gateway
 
@@ -13,9 +24,15 @@ Use this page to find work with an active specification and older proposals that
 | Dialects | Order: Firebird → SAP SQL Anywhere → PostgreSQL → MySQL → MariaDB → SQL Server 2012 and later → SQL Server 2008 / 2008 R2 (last). Oracle is set aside for now. Firebird is the reference dialect. SQL Server 2008 is built from the specification; only its real-database claims wait for a DevOps-provided database. |
 | GraphQL and OData execution | Verify generated parameterized SQL per dialect with golden tests (mocked drivers). Test databases are prepared by DevOps; a real-database test runs only when one is provided and the test is designated, and it removes everything it created. |
 
-## SQL Analysis (deferred)
+## SQL Endpoints
 
-**Status — deferred and ignored (user decision 2026-12-14). Not scheduled.** The rest of this section is kept for reference only. The draft defines standalone .NET 8 dialect adapters with one public report contract and an optional, pure CRUD evaluator. Dialect priority (2026-12-14): Firebird, SAP SQL Anywhere, PostgreSQL, MySQL, MariaDB, SQL Server 2012 and later, SQL Server 2008; Oracle is set aside for now. PostgreSQL 18.6 and SQL Server 2008–2022 (ScriptDom TSql100–TSql160) are specified. Firebird for SQL Account is under research. SAP SQL Anywhere is in the plan: offline work first, with engine qualification when DevOps provides a test database and the test is designated. Offline proofs of concept on 2026-12-11 matched the strict profile decisions for PostgreSQL (18 of 18 conformance cases) and SQL Server (50 of 50 authored cases). Each adapter analyzes SQL offline and reports evidence. A later integration can use the report before making its own execution decision. [SQL Analysis specification review](https://github.com/beehexacorp/simple-rdbms-rest-api/pull/23)
+The SQL endpoints (`POST /api/sql/{connectionId}/query`) accept SQL text from the caller. Many legacy systems integrate through them, so they remain supported beside the data gateway. Their current SQL filter does not reliably enforce a CRUD-only boundary ([Security Considerations](../README.MD#security-considerations)). The items below give the administrator control over the SQL that reaches each target database.
+
+<a id="sql-analysis-deferred"></a>
+
+### SQL Analysis
+
+**Status — specified; a separate plan from the data gateway (user decision 2026-12-14).** The data gateway generates its own SQL from GraphQL and OData requests, so it does not need this analysis. The SQL endpoints receive SQL text, so they need a dialect lexer, parser and compiler that turn the SQL string into an AST. Security rules then inspect the AST instead of the raw text. The draft defines standalone .NET 8 dialect adapters with one public report contract and an optional, pure CRUD evaluator. Dialect priority (2026-12-14): Firebird, SAP SQL Anywhere, PostgreSQL, MySQL, MariaDB, SQL Server 2012 and later, SQL Server 2008; Oracle is set aside for now. PostgreSQL 18.6 and SQL Server 2008–2022 (ScriptDom TSql100–TSql160) are specified. Firebird for SQL Account is under research. SAP SQL Anywhere is in the plan: offline work first, with engine qualification when DevOps provides a test database and the test is designated. Offline proofs of concept on 2026-12-11 matched the strict profile decisions for PostgreSQL (18 of 18 conformance cases) and SQL Server (50 of 50 authored cases). Each adapter analyzes SQL offline and reports evidence. The REST API then uses the report to make its own execution decision. [SQL Analysis specification review](https://github.com/beehexacorp/simple-rdbms-rest-api/pull/23)
 
 | Work | Next verification step |
 |---|---|
@@ -26,7 +43,35 @@ Use this page to find work with an active specification and older proposals that
 | Evaluate SQL evidence | Verify the report shape, typed coverage gaps, binding evidence, and decision reasons against the shared contract. [API contract](https://github.com/beehexacorp/simple-rdbms-rest-api/blob/2482db3976da7e9e475c04fda435a75ba514497a/dialect-parser/api-contract.md) · [CRUD evaluation](https://github.com/beehexacorp/simple-rdbms-rest-api/blob/2482db3976da7e9e475c04fda435a75ba514497a/dialect-parser/crud-security-profile.md) |
 | Adopt analysis in the REST API | The REST API would use the analysis report and its own policy to decide whether to execute each SQL request. It depends on the qualified library and the integration's own execution policy. The analysis must use the exact final command text, because Dapper replaces `{=name}` tokens with literal values before execution. [Conformance and release boundary](https://github.com/beehexacorp/simple-rdbms-rest-api/blob/2482db3976da7e9e475c04fda435a75ba514497a/dialect-parser/adapter-conformance.md) |
 
-MySQL, MariaDB and other dialect parsers need their own implementation and qualification plans (Oracle is set aside for now); MariaDB needs its own grammar and SQL modes. The existing runtime driver matrix is documented separately. [Compiler research](https://github.com/beehexacorp/simple-rdbms-rest-api/blob/2482db3976da7e9e475c04fda435a75ba514497a/dialect-parser/compiler-research.md) · [Runtime compatibility](DatabaseCompatibility.md)
+MySQL, MariaDB and other dialect parsers for SQL Analysis need their own implementation and qualification plans (Oracle is set aside for now); MariaDB needs its own grammar and SQL modes. The existing runtime driver matrix is documented separately. [Compiler research](https://github.com/beehexacorp/simple-rdbms-rest-api/blob/2482db3976da7e9e475c04fda435a75ba514497a/dialect-parser/compiler-research.md) · [Runtime compatibility](DatabaseCompatibility.md)
+
+### SQL Allowlist Management
+
+**Status — proposed; no specification yet.** An administrator or owner who installs the product manages a list of accepted SQL queries: create, review, update and remove each acceptance. The SQL endpoints execute only a query that is on the list for that connection; any other query is rejected before it reaches the target database. Because every executed query was reviewed against its business purpose, the owner controls the SQL that reaches the database. To specify: how a request is matched to an accepted query, how parameters are bound, and who may approve an acceptance.
+
+### Query Blocking and Suspension
+
+**Status — proposed; no specification yet.** An administrator blocks a query (blacklist) or suspends it for a period. The SQL endpoints then reject that query even if it was accepted before. Use it to stop a harmful or misbehaving query without redeploying the product.
+
+## Shared Capabilities
+
+These capabilities are proposed for the SQL endpoints. The [data gateway](gateway/README.md) lists telemetry, rate limiting, blacklist and IAM as not in its first release.
+
+### Rate Limiting
+
+**Status — proposed; no specification yet.** Limit how many requests a caller, connection or query can send in a time window, so that one consumer cannot overload a target database.
+
+### Query Telemetry
+
+**Status — proposed; no specification yet.** Record each query that runs and report per query: how often it runs, and its average, highest (peak) and lowest execution time. Administrators use this to find slow or unexpected queries and to review allowlist entries.
+
+### Monitoring
+
+**Status — proposed; no specification yet.** Show the health of the service, its target connections and its queries, so that operators see failures and slowdowns as they happen.
+
+### Beehexa IAM Integration
+
+**Status — proposed; no specification yet.** Authenticate callers and authorize their requests through Beehexa IAM. Today neither product has built-in authentication; both rely on a private network ([SQL Endpoint Usage Policy](SqlEndpointUsagePolicy.md)).
 
 ## Historical Proposals
 

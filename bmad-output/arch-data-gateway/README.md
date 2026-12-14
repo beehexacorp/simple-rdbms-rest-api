@@ -1,10 +1,10 @@
 # Simple RDBMS data gateway — architecture
 
-**Answer first.** This folder holds the architecture for the new `beehexa.rdbms.gateway` and its `rdbms-console`. Start with the spine. Then open the detail file that matches your task. The legacy Simple RDBMS REST API is out of scope and stays untouched. The SQL Safety plan is deferred and ignored (user decision 2026-12-14, Decision P4).
+**Answer first.** This folder holds the architecture for the new `beehexa.rdbms.gateway` and its `rdbms-console`. Start with the spine. Then open the detail file that matches your task. The legacy Simple RDBMS REST API is out of scope and stays untouched. The SQL Safety plan is a separate plan for the legacy SQL endpoints, outside the data gateway plan (Decision Z1, user, 2026-12-14; supersedes the P4 deferral).
 
 | Reader need | File |
 |---|---|
-| Overall design, decisions AD-1..AD-28 and the decisions log A–M, N1–N5, O1–O3, P1–P6, Q1–Q4 and Y1–Y18 (2026-12-14, r14), contract index and capability map, risks, delivery slices (core pipeline, R1–R7) and dialect pack epics, testing policy | [arch-data-gateway.md](arch-data-gateway.md) |
+| Overall design, decisions AD-1..AD-28 and the decisions log A–M, N1–N5, O1–O3, P1–P6, Q1–Q4, Y1–Y18 and Z1 (2026-12-14, r14), contract index and capability map, risks, delivery slices (core pipeline, R1–R7) and dialect pack epics, testing policy | [arch-data-gateway.md](arch-data-gateway.md) |
 | How the gateway starts, the authoritative system-store data model and settings catalog, the data-plane read cache, how secrets are machine-bound, how to switch store (restart-only), what happens on a key mismatch | [detail-design/00-system-store-and-bootstrap.md](detail-design/00-system-store-and-bootstrap.md) |
 | Add, test and manage target connections; connection environment (sandbox/production); connection-string parsing and redaction; drivers per dialect in Decision O1 order incl. SQL Anywhere and SQL Server 2008 | [detail-design/01-connections.md](detail-design/01-connections.md) |
 | QueryIR, validator, dialect registry, normalized type map, upsert contract (the `IDialect` compiler contract is superseded by the dialect pack of [13](detail-design/13-core-pipeline-and-dialect-packs.md), Decision P1) | [detail-design/02-query-ir-and-dialects.md](detail-design/02-query-ir-and-dialects.md) |
@@ -29,7 +29,7 @@
 | Brainstorm and decisions D1–D13 (D9 superseded) | [../brainstorm-data-gateway/ideas.md](../brainstorm-data-gateway/ideas.md) |
 | Codebase recon | [../research-data-gateway/digests/codebase-r1-1.md](../research-data-gateway/digests/codebase-r1-1.md) |
 | Web research | [web-r1-1.md](../research-data-gateway/digests/web-r1-1.md), [web-r2-1.md](../research-data-gateway/digests/web-r2-1.md), [dab-and-keyset-r3-1.md](../research-data-gateway/digests/dab-and-keyset-r3-1.md) (DAB algorithms, per-dialect seek) |
-| SQL Safety (deferred and ignored, Decision P4; not scheduled) | [../research-sql-safety/research-sql-safety.md](../research-sql-safety/research-sql-safety.md), [../architecture-v1.md](../architecture-v1.md) |
+| SQL Safety (separate plan for the SQL endpoints, Decision Z1; not scheduled yet) | [../research-sql-safety/research-sql-safety.md](../research-sql-safety/research-sql-safety.md), [../architecture-v1.md](../architecture-v1.md) |
 
 ## Delivery order
 

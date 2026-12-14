@@ -31,6 +31,11 @@ Simple RDBMS REST API lets internal integration and operations teams connect app
 
 Run the service on a private network for trusted operators. See the [security policy](SECURITY.md) for deployment guidance and private vulnerability reporting. Restrict access through your organization's VPN, tunnel, or network controls. The current API has no built-in application authentication, and its SQL filter does not reliably enforce a CRUD-only boundary. Give each target database connection the minimum permissions it needs. Treat request logs and the dashboard as sensitive because logs can contain request and response data, including credentials.
 
+**Using the SQL endpoints.** Follow the [SQL Endpoint Usage Policy](docs/SqlEndpointUsagePolicy.md):
+
+1. Use the product only privately, with trust: an internal team, or an owner who exposes a connection to a third party they trust.
+2. Control the queries: do not let any caller run any SQL, and have a person review each query against its purpose before it is used in production.
+
 <a id="pre-requisites"></a>
 <a id="installation"></a>
 <a id="windows-iis-or-windows-service"></a>
@@ -72,9 +77,9 @@ The service registers PostgreSQL, SQL Server, SAP SQL Anywhere, MySQL, and Oracl
 
 Start with the [documentation index](docs/README.md) to find API entry points, deployment settings, compatibility, and implementation references.
 
-### Next Plans
+### Product Roadmap
 
-The **Simple RDBMS data gateway** is priority 1; the dialect order is Firebird → SAP SQL Anywhere → PostgreSQL → MySQL → MariaDB → SQL Server 2012 and later → SQL Server 2008. SQL Analysis is deferred (2026-12-14) and kept for reference only. See [Next Plans](docs/NextPlans.md).
+The **data gateway** (GraphQL and OData) is priority 1; the dialect order is Firebird → SAP SQL Anywhere → PostgreSQL → MySQL → MariaDB → SQL Server 2012 and later → SQL Server 2008. The **SQL endpoints** stay supported for legacy systems and have their own plan: SQL Analysis (SQL text to AST for security rules), SQL allowlist management, query blocking and suspension, rate limiting, query telemetry, monitoring and Beehexa IAM integration. See the [Product Roadmap](docs/ProductRoadmap.md).
 
 ## Contributing
 

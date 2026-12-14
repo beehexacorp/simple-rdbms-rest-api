@@ -15,7 +15,7 @@ claims_unverified: 2
 
 # Technical research: SQL Analysis capability, algorithms and POC
 
-> Deferred and ignored (user decision 2026-12-14, P4). Not scheduled.
+> Separate plan for the legacy SQL endpoints, outside the data gateway plan (user decision 2026-12-14, Decision Z1; supersedes the P4 deferral). Not scheduled yet.
 
 **Decision this research serves:** which parser, analysis algorithm and policy boundary the SQL Analysis adapters use, and which measured facts the PostgreSQL, SQL Server and SAP SQL Anywhere epics must carry as acceptance criteria.
 

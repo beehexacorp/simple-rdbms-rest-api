@@ -38,7 +38,7 @@ simple-rdbms-rest-api/
 ├── README.MD                         functional overview + docs index (no legacy content removed)
 ├── docs/                             see "Documentation layout" below
 ├── src/SimpleRDBMSRestfulAPI/        LEGACY .NET 8 service — untouched
-├── dialect-parser/, sql-injections/  SQL Safety (deferred and ignored, Decision P4) — untouched by this plan
+├── dialect-parser/, sql-injections/  SQL Safety (separate plan for the SQL endpoints, Decision Z1) — untouched by this plan
 ├── gateway/
 │   ├── Beehexa.Rdbms.Gateway.slnx
 │   ├── Directory.Build.props         net10.0, nullable, warnings as errors
@@ -149,7 +149,7 @@ The repository docs follow the Beehexa route **README landing index → context 
 README.MD                                 What the product does + table index
 docs/README.md                            Landing index: Data gateway contexts, then Legacy
 docs/gateway/README.md                    Data gateway: one section per bounded context, capability tables, status
-docs/DatabaseAccess.md, ServiceOperations.md, DatabaseCompatibility.md, NextPlans.md,
+docs/DatabaseAccess.md, ServiceOperations.md, DatabaseCompatibility.md, ProductRoadmap.md,
 docs/ProjectDocumentation.md, ProjectOverview.MD, MSSQL/, Logging/, RBAC/   Legacy (paths unchanged)
 ```
 

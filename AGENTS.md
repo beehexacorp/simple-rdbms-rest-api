@@ -36,7 +36,7 @@ Work on dialects in this order (user decision 2026-12-14):
 8. SQL Server 2008 (last supported: no real environment exists for it)
 9. Oracle — ignored for now: kept in the plan as a placeholder, not refined or scheduled until the user brings it back.
 
-SQL Safety analyzers are deferred and ignored (user decision 2026-12-14); do not plan or build them.
+SQL Analysis (the SQL Safety analyzers) is a separate plan for the legacy SQL endpoints, not part of the data gateway plan (user decision 2026-12-14, revised the same day: it is not deferred). Keep it out of the gateway epics. Its plan is in [docs/ProductRoadmap.md](docs/ProductRoadmap.md#sql-endpoints); owners follow [docs/SqlEndpointUsagePolicy.md](docs/SqlEndpointUsagePolicy.md) until its controls ship.
 
 ## Repository boundaries
 

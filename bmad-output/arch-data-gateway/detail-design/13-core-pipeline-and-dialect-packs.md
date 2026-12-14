@@ -293,7 +293,7 @@ Decision: 2026-12-14 (Decision P4, user). Changes owned by core stories 1, 2 and
 | Executor: for update, delete and upsert, the normalized affected-row count above `Limits.MaxWriteRows` → rollback, then `write-limit-exceeded`, extensions `limit` and `affected` (P5) | The count is known only inside the transaction; rollback keeps the database unchanged | 7 |
 | `Capabilities.IdentityZeroGenerates` and the V5 zero check removed | A supplied `0` on MySQL and MariaDB follows the server's native behaviour; the generated key is returned as usual | 1, 2 |
 | `WriteForm.SuppliedKeyQuery` (default null; accepted by Decision P5 item 2): with `ReselectByKey`, a per-row `CaptureKeys` bound to the supplied single-column identity key, then a key-bound `ReadBack` | A read-back by the supplied value misses the row when the engine generated a key for it (MySQL and MariaDB `0`) | 1, 6 |
-| `ICompiledSqlInspector` removed from the pipeline | It served only the SQL Safety plan, which is deferred and ignored | 7 |
+| `ICompiledSqlInspector` removed from the pipeline | It served only the SQL Safety plan, which is a separate plan for the legacy SQL endpoints (Decision Z1) | 7 |
 
 Decision: 2026-12-14 (Decision P5, user; supersedes P4 item 1). Changes owned by core stories 1, 2, 6 and 7:
 

@@ -14,7 +14,7 @@ sources:
 
 # Simple RDBMS data gateway — product brief
 
-Status: approved for delivery planning on 2026-12-12. Priority 1. Updated on 2026-12-14 to apply the user decisions N1, O1, P1, P4 and P5 from the [decisions log](../arch-data-gateway/arch-data-gateway.md#decisions-log). The SQL Safety plan is deferred and ignored (Decision P4).
+Status: approved for delivery planning on 2026-12-12. Priority 1. Updated on 2026-12-14 to apply the user decisions N1, O1, P1, P4 and P5 from the [decisions log](../arch-data-gateway/arch-data-gateway.md#decisions-log). The SQL Safety plan is a separate plan for the legacy SQL endpoints (Decision Z1).
 
 **Answer first.** Integration developers and AI agents need a safe, uniform way to read and write customer relational databases without sending raw SQL. The data gateway is a new .NET 10 service with a Vue console, shipped from the `simple-rdbms-rest-api` repository beside the legacy API. It stores connections encrypted on the machine, learns each schema, and accepts only single-table GraphQL and OData requests that it compiles into parameterized SQL with cursor pages. AI agents use the same pipeline through MCP and can execute only where the system mode allows.
 

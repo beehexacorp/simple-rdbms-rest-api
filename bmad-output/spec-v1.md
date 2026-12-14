@@ -1,6 +1,6 @@
 # SQL Safety specification index v1
 
-> Deferred and ignored (user decision 2026-12-14, P4). Not scheduled.
+> Separate plan for the legacy SQL endpoints, outside the data gateway plan (user decision 2026-12-14, Decision Z1; supersedes the P4 deferral). Not scheduled yet.
 
 The SQL Analysis bounded context owns the meaning of analyzer requests, reports and evidence. The implementation repository holds each canonical capability contract. This index connects them to product requirements. Enforcement and execution belong to the consumer boundary.
 

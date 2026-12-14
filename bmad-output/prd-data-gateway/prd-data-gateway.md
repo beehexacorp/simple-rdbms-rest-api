@@ -110,7 +110,7 @@ Source of the minimums: [01 Connections, error-code row `server-version-unsuppor
 
 **Out of scope for this initiative**
 
-- SQL Safety: the SQL Safety analyzers and any SQL inspector hook in the gateway (deferred and ignored, Decision P4).
+- SQL Safety: the SQL Safety analyzers and any SQL inspector hook in the gateway (a separate plan for the legacy SQL endpoints, Decision Z1).
 - PII and data sensitivity: the `sensitivity` annotation, masking of MCP results and PII ordering rules (Decision P4). The `hidden` annotation stays.
 - Database environment setup: the plan holds no task to install, download, start or administer database servers, containers or VMs (Decision O2). DevOps prepares each environment.
 

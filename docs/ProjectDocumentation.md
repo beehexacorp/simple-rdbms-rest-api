@@ -22,7 +22,7 @@ See the [security boundary](../README.MD#security-considerations) for trusted de
 
 ### Scalability & Performance
 
-Evaluate workload behavior on the target engine, provider, and operation. The [capability matrix](DatabaseCompatibility.md) records source coverage. Server and driver qualification for future analyzer releases belongs to [Next Plans](NextPlans.md#sql-analysis-deferred).
+Evaluate workload behavior on the target engine, provider, and operation. The [capability matrix](DatabaseCompatibility.md) records source coverage. Server and driver qualification for future analyzer releases belongs to [Product Roadmap](ProductRoadmap.md#sql-analysis).
 
 ### Configuration & Extensibility
 
@@ -30,7 +30,7 @@ Evaluate workload behavior on the target engine, provider, and operation. The [c
 
 ### Error Handling & Auditing
 
-Use [Dashboard and Request History](ServiceOperations.md#dashboard-and-request-history) for current diagnostics. Earlier auditing proposals are listed under [Historical Proposals](NextPlans.md#historical-proposals).
+Use [Dashboard and Request History](ServiceOperations.md#dashboard-and-request-history) for current diagnostics. Earlier auditing proposals are listed under [Historical Proposals](ProductRoadmap.md#historical-proposals).
 
 ### Documentation & Developer Experience
 
@@ -38,7 +38,7 @@ The API registers Swagger/OpenAPI. Follow the [local startup guide](ServiceOpera
 
 ## 3. Roadmap & Future Enhancements
 
-The list below records the earlier roadmap. Its release labels reflect that draft. Current plans and their dependencies are maintained in [Next Plans](NextPlans.md).
+The list below records the earlier roadmap. Its release labels reflect that draft. Current plans and their dependencies are maintained in [Product Roadmap](ProductRoadmap.md).
 
 ### Short-Term (Next Release)
 - Complete CRUD support for all planned RDBMS (MySQL, Oracle, SQL Server)
@@ -74,4 +74,4 @@ The list below records the earlier roadmap. Its release labels reflect that draf
 
 ## 5. Key Gaps & Recommendations
 
-Read the [operation gaps](DatabaseCompatibility.md), [service security boundary](../README.MD#security-considerations), and [next implementation plans](NextPlans.md) for the current handoff.
+Read the [operation gaps](DatabaseCompatibility.md), [service security boundary](../README.MD#security-considerations), and [next implementation plans](ProductRoadmap.md) for the current handoff.

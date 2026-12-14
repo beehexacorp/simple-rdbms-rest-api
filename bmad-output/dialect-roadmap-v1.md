@@ -1,6 +1,6 @@
 # SQL Safety dialect qualification roadmap v1
 
-> Deferred and ignored (user decision 2026-12-14, P4). Not scheduled.
+> Separate plan for the legacy SQL endpoints, outside the data gateway plan (user decision 2026-12-14, Decision Z1; supersedes the P4 deferral). Not scheduled yet.
 
 Each adapter enters implementation only after its intended profile identifies the engine and session, offline parser, platform, token/span model and minimum semantic coverage. The PostgreSQL profile is the reference contract. Backend qualification and calibrated confidence have separate acceptance gates.
 

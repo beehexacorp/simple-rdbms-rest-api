@@ -30,6 +30,7 @@ A **target database** is a relational system a caller wants to inspect or query.
   - [Schema Discovery](DatabaseAccess.md#schema-discovery) lists tables and retrieves field metadata.
   - [Entity Query and CRUD](DatabaseAccess.md#entity-query-and-crud) describes server-built queries and dedicated record operations.
   - [Raw SQL Query](DatabaseAccess.md#raw-sql-query) describes the request fields and execution boundary for caller-supplied SQL.
+    - [SQL Endpoint Usage Policy](SqlEndpointUsagePolicy.md) states who may use the SQL endpoints and how owners control and review their queries.
 - [Database Compatibility](DatabaseCompatibility.md) maps each operation to engine adapters and driver requirements.
 
 ### Service Operations
@@ -43,10 +44,12 @@ A **metadata database** is the PostgreSQL database used by the service at startu
   - [Security Policy](../SECURITY.md) covers the deployment boundary and private reporting.
 - [Dashboard and Request History](ServiceOperations.md#dashboard-and-request-history) links the operator UI to its history routes and data-handling constraints.
 
-### Next Plans
+### Product Roadmap
 
-- [SQL Analysis](NextPlans.md#sql-analysis-deferred) records the proposed standalone analyzers; this work is deferred and ignored (user decision 2026-12-14).
-- [Historical Proposals](NextPlans.md#historical-proposals) preserves the SQL Server, role-based access, logging, and earlier roadmap references with their recorded status.
+- [Data Gateway](ProductRoadmap.md#data-gateway) tracks the GraphQL and OData gateway delivery order.
+- [SQL Endpoints](ProductRoadmap.md#sql-endpoints) tracks the controls for the legacy SQL endpoints: SQL Analysis, SQL allowlist management, and query blocking and suspension.
+- [Shared Capabilities](ProductRoadmap.md#shared-capabilities) tracks rate limiting, query telemetry, monitoring and Beehexa IAM integration.
+- [Historical Proposals](ProductRoadmap.md#historical-proposals) preserves the SQL Server, role-based access, logging, and earlier roadmap references with their recorded status.
 
 ### Project References
 

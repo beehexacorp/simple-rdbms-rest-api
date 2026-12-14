@@ -1,6 +1,6 @@
 # Story Drafts: MSSQL Integration for Simple RDBMS RESTful API
 
-> Historical SQL Server design material. See the [current database operations](../DatabaseCompatibility.md) and [planning status](../NextPlans.md#historical-proposals).
+> Historical SQL Server design material. See the [current database operations](../DatabaseCompatibility.md) and [planning status](../ProductRoadmap.md#historical-proposals).
 
 ---
 ## Story 1: CRUD Operations for MSSQL via REST Endpoints

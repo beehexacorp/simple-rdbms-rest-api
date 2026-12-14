@@ -1,6 +1,6 @@
 # SQL Safety architecture v1
 
-> Deferred and ignored (user decision 2026-12-14, P4). Not scheduled.
+> Separate plan for the legacy SQL endpoints, outside the data gateway plan (user decision 2026-12-14, Decision Z1; supersedes the P4 deferral). Not scheduled yet.
 
 Status: proposed, updated 2026-12-11 from the [deepened research](research-sql-safety/research-sql-safety.md). SQL Analysis owns a synchronous, offline API for structured reports. Each standalone package supplies a parser and dialect semantic mapping. The common core supplies the report contract, portable analyses and the versioned function allowlist format. A pure CRUD evaluator reads the report. The consumer controls execution.
 

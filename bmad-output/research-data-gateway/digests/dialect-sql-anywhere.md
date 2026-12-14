@@ -10,7 +10,7 @@
 
 Four findings change the plan. The .NET Core provider is documented for Windows only, so Linux hosts use ODBC. `SACommand.CommandTimeout` is not supported, so the statement timeout relies on cancellation. A documented `RETURNING`-like form exists (`SELECT … FROM (DML) REFERENCING (FINAL AS …)`); it is recorded, not adopted. A LIKE pattern is documented as limited to 126 bytes.
 
-It feeds the [SAP SQL Anywhere dialect design](../../arch-data-gateway/detail-design/dialects/sql-anywhere.md) and the [dialect epic](../../initiative-data-gateway/tickets/epic-gw-dialect-sql-anywhere/epic-gw-dialect-sql-anywhere.md).
+It feeds the [SAP SQL Anywhere dialect design](../../arch-data-gateway/detail-design/dialects/sql-anywhere.md) and the [dialect epic](../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-anywhere/epic-gw-dialect-sql-anywhere.md).
 
 ## Sources read
 

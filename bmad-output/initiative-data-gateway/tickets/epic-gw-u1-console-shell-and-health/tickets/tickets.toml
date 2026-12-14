@@ -1,0 +1,31 @@
+# Console shell and gateway health (U1): table order is build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Operators open the console through the BFF and see gateway health"
+description = "An operator starts the gateway and the console, opens the console through the BFF and sees on the home page whether the gateway is reachable, with its version. Every later slice renders in this frame and reaches the gateway through this proxy."
+verify = "Start the gateway and the BFF with no environment variables and open the console through the BFF: the home page shows ✅ Gateway reachable with the version; stop the gateway and it shows ❌ Gateway unreachable with Retry; `GET /api/v1/does-not-exist` returns `route-not-found`."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-04", "E01-REQ-05"]
+okrs = ["OKR-1"]
+invariants = ["INV-20", "INV-23", "INV-24", "INV-25"]
+after = []
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/09-structure-fsd-ddd.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Operators navigate every planned page of the console"
+description = "An operator clicks through the navigation to every planned console page: Setup, Connections, Schema, Playground, Background jobs and Settings. Each page not shipped yet says which slice brings it."
+verify = "Open the console through the BFF and click every navigation entry: each page opens, and each page not shipped yet says \"Arrives in U<n> — <page>\", for example \"Arrives in U3 — Connections\"."
+covers = ["E01-REQ-03"]
+okrs = []
+invariants = ["INV-24"]
+after = [1]
+hitl = false
+risk = "low"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/09-structure-fsd-ddd.md"]
+refine = true

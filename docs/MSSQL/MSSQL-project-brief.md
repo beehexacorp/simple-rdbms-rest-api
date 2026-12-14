@@ -1,6 +1,6 @@
 # Project Brief: MSSQL Integration for Simple RDBMS RESTful API
 
-> Historical SQL Server design material. See the [current database operations](../DatabaseCompatibility.md) and [planning status](../NextPlans.md#historical-proposals).
+> Historical SQL Server design material. See the [current database operations](../DatabaseCompatibility.md) and [planning status](../ProductRoadmap.md#historical-proposals).
 
 ## 1. Project Summary
 Integrate Microsoft SQL Server (MSSQL) support into the Simple RDBMS RESTful API, enabling enterprise-grade CRUD operations, security, and multi-tenancy. This enhancement will expand the platform's reach to organizations relying on MSSQL, supporting hybrid cloud and legacy scenarios.

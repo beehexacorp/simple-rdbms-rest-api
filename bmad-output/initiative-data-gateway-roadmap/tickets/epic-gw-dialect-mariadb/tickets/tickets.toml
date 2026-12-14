@@ -1,0 +1,65 @@
+next_id = 9
+
+[[entry]]
+id = 6
+type = "story"
+title = "Connect to MariaDB"
+description = "A developer picks MariaDB in the console, tests and saves a MariaDB 10.5+ connection and sees its version and MariaDB capabilities; a MySQL server or an older MariaDB is refused with a clear code."
+verify = "POST /api/v1/connect with `dialect=mariadb` against a mocked driver returning `12.3.2-MariaDB-ubu2404` returns MariaDB capabilities, and a MySQL version string returns `server-dialect-mismatch`."
+covers = ["REQ-01", "REQ-05", "REQ-06", "REQ-07", "REQ-08", "REQ-09"]
+okrs = []
+invariants = ["INV-7", "INV-19", "INV-20", "INV-26", "INV-27"]
+after = ["12.6"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/mariadb.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/mysql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-mariadb.md"]
+refine = true
+unknown = "On the product roadmap, not in release 1 (Decisions Z2 and Z3, 2026-12-14); does the user bring it back into a plan?"
+
+[[entry]]
+id = 1
+type = "story"
+title = "Analyze MariaDB"
+description = "A developer analyzes a MariaDB connection and gets a snapshot where system-versioned tables are tables, sequences are absent, and JSON and UUID columns have their own types; every other rule is the MySQL one."
+verify = "Golden tests fix the MariaDB catalog SQL deltas, the native-type map with JSON and UUID, and the SDL and CSDL fragments of the fixture; analyzing the fixture through a mocked driver gives the expected raw catalog and summary."
+covers = ["REQ-02", "REQ-10", "REQ-11", "REQ-12", "REQ-13"]
+okrs = []
+invariants = ["INV-26", "INV-27"]
+after = [6, "12.1"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/mariadb.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/mysql.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-mariadb.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/12-background-jobs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md"]
+refine = true
+unknown = "On the product roadmap, not in release 1 (Decisions Z2 and Z3, 2026-12-14); does the user bring it back into a plan?"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Read SQL for MariaDB"
+description = "An integrator pages a MariaDB table through GraphQL or OData and gets the same SQL and rows as on MySQL, with `uuid` keys paging like any other key; the pack picks the right variant for 10.5–12.x and 13.0+."
+verify = "The MySQL read and protocol goldens pass unchanged through the MariaDB pack, the uuid golden binds Guid parameters, and `SyntaxFor` returns the update-returning variant only for 13.0+ capabilities."
+covers = ["REQ-03", "REQ-14", "REQ-15", "REQ-16"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-2", "INV-4", "INV-6", "INV-19", "INV-26", "INV-27"]
+after = [1, "12.7"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/mariadb.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/mysql.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-mariadb.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true
+unknown = "On the product roadmap, not in release 1 (Decisions Z2 and Z3, 2026-12-14); does the user bring it back into a plan?"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Write SQL and errors for MariaDB"
+description = "An integrator creates, updates, deletes and upserts MariaDB rows through GraphQL or OData and gets the written rows back straight from the write where MariaDB supports `RETURNING`; a failing write returns a registry error code."
+verify = "Golden tests fix the MariaDB DML for insert, update, delete and upsert with `RETURNING` where supported, each GraphQL mutation and its OData key write give the same DML, and mocked errors 4025 and 1969 map to `check-violation` and `statement-timeout`."
+covers = ["REQ-04", "REQ-17", "REQ-18", "REQ-19", "REQ-20", "REQ-21", "REQ-22", "REQ-23"]
+okrs = []
+invariants = ["INV-1", "INV-4", "INV-12", "INV-13", "INV-20", "INV-26", "INV-27"]
+after = [7, "12.8"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/mariadb.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/mysql.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-mariadb.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md"]
+refine = true
+unknown = "On the product roadmap, not in release 1 (Decisions Z2 and Z3, 2026-12-14); does the user bring it back into a plan?"

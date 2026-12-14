@@ -75,4 +75,6 @@ Example body for the same PostgreSQL test table:
 }
 ```
 
-[SQL controller](../src/SimpleRDBMSRestfulAPI/Controllers/SqlController.cs) · [Request model](../src/SimpleRDBMSRestfulAPI/Models/QueryRequestMetadata.cs) · [Security boundary](../README.MD#security-considerations)
+Use this endpoint only as the [SQL Endpoint Usage Policy](SqlEndpointUsagePolicy.md) allows: privately, for trusted parties, with every production query reviewed against its purpose.
+
+[SQL controller](../src/SimpleRDBMSRestfulAPI/Controllers/SqlController.cs) · [Request model](../src/SimpleRDBMSRestfulAPI/Models/QueryRequestMetadata.cs) · [Security boundary](../README.MD#security-considerations) · [Usage policy](SqlEndpointUsagePolicy.md)

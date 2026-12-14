@@ -2,6 +2,8 @@
 
 **Answer first.** This file is the canonical detail design of the `postgresql` dialect pack (Decision P1, [13](../13-core-pipeline-and-dialect-packs.md#dialect-pack-the-only-per-dialect-code)). The pack connects through Npgsql 10.0.4. It reads the catalog from `pg_catalog` and maps each native type to a snapshot `ScalarType`. It gives the core base generator its syntax pieces: `"x"` quoting, `@p0` markers, `LIMIT n`, explicit `NULLS FIRST/LAST`, a row-value seek and `RETURNING`. Upsert is `INSERT … ON CONFLICT (pk) DO UPDATE`, a supplied `GENERATED ALWAYS` identity value gets `OVERRIDING SYSTEM VALUE` (Decision P3), and SQLSTATEs map to registry codes. One syntax variant serves PostgreSQL 12 to 19; 19 is the first acceptance target (Decision P3). The dialect-neutral pipeline is in [02](../02-query-ir-and-dialects.md) and [13](../13-core-pipeline-and-dialect-packs.md). Plan slot 3 of Firebird (1) → SAP SQL Anywhere (2) → PostgreSQL (3) → MySQL (4) → MariaDB (5) → SQL Server 2012+ (6) → other Linux-installable engines in the PRD list (7, none today) → SQL Server 2008 / 2008 R2 (8); Oracle (9) ignored for now (Decision O1).
 
+Plan position: **the reference dialect pack of release 1** (Decision Z3, user, 2026-12-14; supersedes the slot-3 position of Decision O1). It is first in every UI-visible slice (Decision Z4): Connect in U3, Analyze in U4, Read SQL in U5 (dry run) and U6 (real reads and pages), Write SQL and errors in U7. It waits on no other dialect pack; the core pipeline parts it needs are built in the same slices. Firebird, the second release-1 pack, follows each part in U9. Slice list: [spine delivery slices](../../arch-data-gateway.md#delivery-slices).
+
 Status: **Refined 2026-12-14** against the PostgreSQL 12–18 documentation and Npgsql 10.0.4 (evidence in the [research digest](../../../research-data-gateway/digests/dialect-postgresql.md), claim IDs `PG-nn` and `NP-nn`), and rechecked against the PostgreSQL 19 release notes and `INSERT` reference (accessed 2026-12-14). The core changes this design needed are provided by the core pipeline (Decision: 2026-12-14, P1 consolidation; see [Open items](#open-items)).
 
 | Item | Value |
@@ -13,7 +15,7 @@ Status: **Refined 2026-12-14** against the PostgreSQL 12–18 documentation and 
 | Pack classes | `PostgreSqlDialectPack : IDialectPack`, `PostgreSqlConnectionProvider`, `PostgreSqlSyntax`, `PostgreSqlSchemaReader`, `PostgreSqlTypeMapper`, `PostgreSqlErrorMapper`, `PostgreSqlCatalogSql` (static SQL text) |
 | `Parts` | `Connect` (story 6), `+ Analyze` (story 1), `+ Read` (story 7), `+ Write` (story 8) |
 | Delivery epic (dialect pack) | [epic-gw-dialect-postgresql](../../../initiative-data-gateway/tickets/epic-gw-dialect-postgresql/epic-gw-dialect-postgresql.md) |
-| Connect story | [Connect to PostgreSQL](../../../initiative-data-gateway/tickets/epic-gw-dialect-postgresql/tickets/story-connect-postgresql.md) |
+| Connect story | [Connect to PostgreSQL](../../../initiative-data-gateway/tickets/epic-gw-u3-connect-to-postgresql/tickets/story-developers-test-a-postgresql-connection-string-from-the-connect-sheet.md) |
 | Research digest | [dialect-postgresql](../../../research-data-gateway/digests/dialect-postgresql.md) |
 
 ## Sources to read
@@ -25,7 +27,7 @@ Status: **Refined 2026-12-14** against the PostgreSQL 12–18 documentation and 
 
 ## Connect — parse, forced settings and detection
 
-Moved 2026-12-14 from the [Connect to PostgreSQL](../../../initiative-data-gateway/tickets/epic-gw-dialect-postgresql/tickets/story-connect-postgresql.md) story (content unchanged); this section is canonical. `PostgreSqlConnectionProvider` implements `IConnectionProvider.Factory`, `Parse`, `DetectAsync` and `ClearPool`, and `PostgreSqlErrorMapper.Map` classifies connect failures ([Errors](#errors)), behind the neutral `/api/v1/connect` endpoint of R3 ([01](../01-connections.md#parsing-and-redaction-per-driver)). `Parse` and `DetectAsync` report failures by throwing `GatewayException` with a registry code. `/api/v1/connect` saves nothing and starts nothing.
+Moved 2026-12-14 from the [Connect to PostgreSQL](../../../initiative-data-gateway/tickets/epic-gw-u3-connect-to-postgresql/tickets/story-developers-test-a-postgresql-connection-string-from-the-connect-sheet.md) story (content unchanged); this section is canonical. `PostgreSqlConnectionProvider` implements `IConnectionProvider.Factory`, `Parse`, `DetectAsync` and `ClearPool`, and `PostgreSqlErrorMapper.Map` classifies connect failures ([Errors](#errors)), behind the neutral `/api/v1/connect` endpoint of R3 ([01](../01-connections.md#parsing-and-redaction-per-driver)). `Parse` and `DetectAsync` report failures by throwing `GatewayException` with a registry code. `/api/v1/connect` saves nothing and starts nothing.
 
 | Step | Rule | Evidence |
 |---|---|---|
@@ -329,7 +331,7 @@ With a `GENERATED ALWAYS` identity `id` supplied by the caller (Decision P3):
 INSERT INTO "sales"."orders" ("id", "customer_id", "status", "total", "created_at") OVERRIDING SYSTEM VALUE VALUES (@p0, @p1, @p2, @p3, @p4) RETURNING "id", "customer_id", "status", "total", "created_at", "shipped_at"
 ```
 
-The complete golden sets are in the [Read SQL](../../../initiative-data-gateway/tickets/epic-gw-dialect-postgresql/tickets/story-read-sql-postgresql.md) and [Write SQL and errors](../../../initiative-data-gateway/tickets/epic-gw-dialect-postgresql/tickets/story-write-sql-postgresql.md) stories.
+The complete golden sets are in the [Read SQL](../../../initiative-data-gateway/tickets/epic-gw-u5-preview-postgresql-sql/tickets/story-read-sql-postgresql.md) and [Write SQL and errors](../../../initiative-data-gateway/tickets/epic-gw-u7-write-postgresql-rows/tickets/story-write-sql-postgresql.md) stories.
 
 ## Open questions
 
@@ -346,7 +348,7 @@ All four questions of the skeleton are answered; the evidence is in the [digest]
 
 | Item | Owner | Effect until resolved |
 |---|---|---|
-| Upsert on a table whose primary key is `DEFERRABLE` fails (PG-08) | [Write SQL and errors — PostgreSQL](../../../initiative-data-gateway/tickets/epic-gw-dialect-postgresql/tickets/story-write-sql-postgresql.md) | `database-error` |
+| Upsert on a table whose primary key is `DEFERRABLE` fails (PG-08) | [Write SQL and errors — PostgreSQL](../../../initiative-data-gateway/tickets/epic-gw-u7-write-postgresql-rows/tickets/story-write-sql-postgresql.md) | `database-error` |
 | `42883` (undefined function or operator) is not mapped to `schema-drift`: besides a changed column type, it is also the answer to a `Like` filter on an enum column, which is not drift | — | `database-error` |
 
 Resolved 2026-12-14 (P1 consolidation): the core now provides an empty `EscapeClause` with no trailing space (core story 5), `ITypeMapper.PrepareCommand` (core stories 1 and 7), `ITypeMapper.Supports` (core story 1, R4 story 3), `RawTable.Comment`, `RawTable.RowEstimate` and `RawColumn.Comment`, `ServerInfo` in `ISchemaReader`, `SchemaScopeMatcher`, `CatalogFingerprint.Fold` and the `ErrorCodes` constants. `42804` (datatype mismatch: the column type changed under the snapshot) maps to `schema-drift`, following the registry decision that a column type change is drift and analyze is the remedy ([10](../10-minimal-api-catalog.md#error-code-registry)).
@@ -355,7 +357,7 @@ Resolved 2026-12-14 (Decision P3): the `GENERATED ALWAYS` identity primary key c
 
 ## Testing
 
-Golden tests from QueryIR through the base SQL generator with this dialect pack to the exact PostgreSQL SQL and parameters, with mocked drivers, are the CI gate; protocol → QueryIR is tested once in the core translators ([13](../13-core-pipeline-and-dialect-packs.md#testing-at-the-seams), Decision P1). Goldens live in `gateway/tests/goldens/postgresql/` and run through `PostgreSqlGoldens : GoldenSuite<PostgreSqlDialectPack>` (core story 8); golden `snapshot` paths are relative to `gateway/tests/goldens/`. The golden `server` is PostgreSQL 19.0, with 18.7 and 12.22 variant goldens (Decision P3). Real-DB claims run on PostgreSQL 19 first, then on 18 and 12 when provided (Decision P3). A designated real-DB test (opt-in `[Trait("Category","RealDb")]`, runs only when the user provides a DevOps environment and designates the test) checks the claims listed in each story and in the [Real-DB claims list](../../../initiative-data-gateway/tickets/epic-gw-r7-mcp-and-remaining/tickets/spike-real-db-verification.md); every resource the test created in that database (rows, tables, views, schemas, users) is removed afterwards and the removal is reported ([testing policy](../../arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
+Golden tests from QueryIR through the base SQL generator with this dialect pack to the exact PostgreSQL SQL and parameters, with mocked drivers, are the CI gate; protocol → QueryIR is tested once in the core translators ([13](../13-core-pipeline-and-dialect-packs.md#testing-at-the-seams), Decision P1). Goldens live in `gateway/tests/goldens/postgresql/` and run through `PostgreSqlGoldens : GoldenSuite<PostgreSqlDialectPack>` (core story 8); golden `snapshot` paths are relative to `gateway/tests/goldens/`. The golden `server` is PostgreSQL 19.0, with 18.7 and 12.22 variant goldens (Decision P3). Real-DB claims run on PostgreSQL 19 first, then on 18 and 12 when provided (Decision P3). A designated real-DB test (opt-in `[Trait("Category","RealDb")]`, runs only when the user provides a DevOps environment and designates the test) checks the claims listed in each story and in the [Real-DB claims list](../../../initiative-data-gateway/tickets/epic-gw-u9-firebird-end-to-end/tickets/spike-real-db-verification.md); every resource the test created in that database (rows, tables, views, schemas, users) is removed afterwards and the removal is reported ([testing policy](../../arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
 
 ### Golden-file layout and test doubles
 
@@ -373,3 +375,7 @@ Moved 2026-12-14 from the four PostgreSQL pack stories (content unchanged). Path
 | `errors/map-execution.json` | Error-mapper goldens E1–E10 | Write SQL (8) |
 
 Test doubles: the schema reader runs on core story 7 `FakeDbConnection` scripts, one per catalog query; driver failures use the public `PostgresException` and `NpgsqlException` constructors (NP-11); binding and reading use `new NpgsqlParameter()` and `new NpgsqlCommand()` without a connection (NP-09); executor cases use the core story 7 scripted ADO.NET doubles, `FakeTimeProvider` and `FakeLogger`. The SDL and CSDL fragment goldens use the R4 snapshot builder and generators.
+
+## Notes
+
+- Decision: 2026-12-14 (Decisions Z2–Z5, user; architect r15). PostgreSQL is the reference dialect pack of release 1 (Decision Z3), first in every slice: Connect in U3, Analyze in U4, Read SQL in U5–U6, Write SQL and errors in U7 (Decision Z4). The plan-position line was added; the pack design, goldens, version targets (19 first, 12 minimum, Decision P3) and claims are unchanged. Its stories no longer wait on another pack's same part (the former `after` on the SAP SQL Anywhere pack, E10, is dropped by the product owner).

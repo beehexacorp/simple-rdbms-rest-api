@@ -21,11 +21,14 @@ companions:
   - simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md
   - simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md
 after: []
+status: dropped
 refined: true
 risk: high
 ---
 
 # Developers see the analyzed schema, its GraphQL and OData contracts and live connection health
+
+> **Dropped 2026-12-14 (Decision Z4).** Superseded by the release-1 slices U1–U9; see the [initiative](../../initiative-data-gateway.md) and the Notes below. Kept as history.
 
 ## Description
 
@@ -50,7 +53,7 @@ A developer analyzes, browses and annotates a connection's schema and reads its 
 
 ## Requirements
 
-PRD trace: CAP-5, CAP-6 (health monitor, Connect stepper analyze step), CAP-7, CAP-8, CAP-1 (console pages), CAP-10 (dry run); INV-1, INV-2, INV-4, INV-7, INV-15, INV-17, INV-18, INV-19, INV-21, INV-24; testing policy INV-26, INV-27 (former FR-08 monitor part, FR-11, FR-12, FR-13, FR-14, FR-24, FR-25 dry run part, FR-27 analyze step, FR-28–FR-31, NFR-01, NFR-02, NFR-04, NFR-12, NFR-14; [PRD](../../../prd-data-gateway/prd-data-gateway.md#e05-schema-and-monitoring-r4), [id map](../../../prd-data-gateway/requirement-id-map.md)). Each line is detailed in its story.
+PRD trace: CAP-5, CAP-6 (health monitor, Connect stepper analyze step), CAP-7, CAP-8, CAP-1 (console pages), CAP-10 (dry run); INV-1, INV-2, INV-4, INV-7, INV-15, INV-17, INV-18, INV-19, INV-21, INV-24; testing policy INV-26, INV-27 (former FR-08 monitor part, FR-11, FR-12, FR-13, FR-14, FR-24, FR-25 dry run part, FR-27 analyze step, FR-28–FR-31, NFR-01, NFR-02, NFR-04, NFR-12, NFR-14; [PRD](../../../prd-data-gateway/prd-data-gateway.md#epic-map), [id map](../../../prd-data-gateway/requirement-id-map.md)). Each line is detailed in its story.
 
 - **REQ-02 — SDL and CSDL:** WHEN a connection has a current snapshot, the gateway shall serve its GraphQL SDL and OData CSDL generated from the snapshot and annotations.
 - **REQ-02 — Endpoint wiring:** The gateway shall route `/graphql` and `/odata` requests through the core translators, validator and SQL generators.
@@ -83,21 +86,21 @@ Build order 3, 5, 4, 2, 6, 7, 8, 9 ([tickets.toml](tickets/tickets.toml)).
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **3** [Developers analyze a connection from the Connect stepper](tickets/story-developers-analyze-a-connection-from-the-connect-stepper.md) | Analyze runs and snapshots + stepper step 3, Retry analyze, Analyze runs tab | REQ-03, REQ-05, REQ-06 | INV-7, INV-17, INV-18, INV-19, INV-24 | none |
-| **5** [Developers browse the analyzed schema in the Schema explorer](tickets/story-developers-browse-the-analyzed-schema-in-the-schema-explorer.md) | Schema read, snapshot list + tree, columns, diff summary, `not-analyzed` state | REQ-05, REQ-06 | INV-24 | none |
-| **4** [Developers annotate tables and columns in the Schema explorer](tickets/story-developers-annotate-tables-and-columns-in-the-schema-explorer.md) | Annotation API, history, revert + inline edit, history popover, orphan marker | REQ-04, REQ-05, REQ-06 | INV-2, INV-24 | none |
-| **2** [Developers read the generated GraphQL SDL and OData $metadata](tickets/story-developers-read-the-generated-graphql-sdl-and-odata-metadata.md) | Projection, SDL, CSDL, `/graphql` and `/odata` wiring, dry run + SDL and `$metadata` tabs | REQ-02, REQ-06 | INV-1, INV-2, INV-4, INV-15, INV-19, INV-24 | none |
-| **6** [Operators see the background jobs run on schedule](tickets/story-operators-see-the-background-jobs-run-on-schedule.md) | Quartz engine, reconciler, caps, retention + read-only Background jobs page | REQ-07 | INV-21, INV-24 | none |
-| **7** [Operators edit, enable, disable and run background jobs now](tickets/story-operators-edit-enable-disable-and-run-background-jobs-now.md) | Jobs management API + edit drawer, switch, Run now | REQ-08 | INV-19, INV-24 | none |
-| **8** [Operators watch connection health on the Connections monitor](tickets/story-operators-watch-connection-health-on-the-connections-monitor.md) | Health-check job, overrides + monitor columns, Checks tab | REQ-09 | INV-17, INV-19, INV-21, INV-24 | none |
-| **9** [Operators see schema drift and stalled analyze runs](tickets/story-operators-see-schema-drift-and-stalled-analyze-runs.md) | Drift job, stall reaper, retention rules + monitor badges | REQ-10 | INV-24 | none |
+| **3** [Developers analyze a connection from the Connect stepper](../epic-gw-u4-analyze-and-annotate-postgresql/tickets/story-developers-analyze-a-connection-from-the-connect-stepper.md) | Analyze runs and snapshots + stepper step 3, Retry analyze, Analyze runs tab | REQ-03, REQ-05, REQ-06 | INV-7, INV-17, INV-18, INV-19, INV-24 | none |
+| **5** [Developers browse the analyzed schema in the Schema explorer](../epic-gw-u4-analyze-and-annotate-postgresql/tickets/story-developers-browse-the-analyzed-schema-in-the-schema-explorer.md) | Schema read, snapshot list + tree, columns, diff summary, `not-analyzed` state | REQ-05, REQ-06 | INV-24 | none |
+| **4** [Developers annotate tables and columns in the Schema explorer](../epic-gw-u4-analyze-and-annotate-postgresql/tickets/story-developers-annotate-tables-and-columns-in-the-schema-explorer.md) | Annotation API, history, revert + inline edit, history popover, orphan marker | REQ-04, REQ-05, REQ-06 | INV-2, INV-24 | none |
+| **2** [Developers read the generated GraphQL SDL and OData $metadata](../epic-gw-u5-preview-postgresql-sql/tickets/story-developers-read-the-generated-graphql-sdl-and-odata-metadata.md) | Projection, SDL, CSDL, `/graphql` and `/odata` wiring, dry run + SDL and `$metadata` tabs | REQ-02, REQ-06 | INV-1, INV-2, INV-4, INV-15, INV-19, INV-24 | none |
+| **6** [Operators see the background jobs run on schedule](../epic-gw-u8-monitor-connections-and-jobs/tickets/story-operators-see-the-background-jobs-run-on-schedule.md) | Quartz engine, reconciler, caps, retention + read-only Background jobs page | REQ-07 | INV-21, INV-24 | none |
+| **7** [Operators edit, enable, disable and run background jobs now](../epic-gw-u8-monitor-connections-and-jobs/tickets/story-operators-edit-enable-disable-and-run-background-jobs-now.md) | Jobs management API + edit drawer, switch, Run now | REQ-08 | INV-19, INV-24 | none |
+| **8** [Operators watch connection health on the Connections monitor](../epic-gw-u8-monitor-connections-and-jobs/tickets/story-operators-watch-connection-health-on-the-connections-monitor.md) | Health-check job, overrides + monitor columns, Checks tab | REQ-09 | INV-17, INV-19, INV-21, INV-24 | none |
+| **9** [Operators see schema drift and stalled analyze runs](../epic-gw-u8-monitor-connections-and-jobs/tickets/story-operators-see-schema-drift-and-stalled-analyze-runs.md) | Drift job, stall reaper, retention rules + monitor badges | REQ-10 | INV-24 | none |
 
 ## Done when
 
 - Every story's Verify line passes in CI on the fake schema reader and the fake dialect pack; analyze, annotate and the Background jobs page work without any database (PRD E05, INV-26).
 - The Schema explorer, the SDL and `$metadata` tabs, the Connections monitor and the Background jobs page are clickable end to end on Firebird once the Firebird pack's Connect and Analyze stories ship (mocked driver in CI); this check never blocks an R4 story.
 - The background load bound holds on a fake clock and a mocked driver over 100 connections (INV-21, story 8).
-- Every claim that still needs a real database is listed in the [Real-DB claims list](../epic-gw-r7-mcp-and-remaining/tickets/spike-real-db-verification.md) (INV-27).
+- Every claim that still needs a real database is listed in the [Real-DB claims list](../epic-gw-u9-firebird-end-to-end/tickets/spike-real-db-verification.md) (INV-27).
 - No change under `src/SimpleRDBMSRestfulAPI` (INV-25), proven by the E01 story 1 architecture test.
 
 ## Boundaries
@@ -127,7 +130,7 @@ Build order 3, 5, 4, 2, 6, 7, 8, 9 ([tickets.toml](tickets/tickets.toml)).
 - Decision: 2026-12-14 (Decision N3). Replaces former epic S2 (`epic-gw-s2-schema-catalog`, stories 1–4 → stories 3, 4, 5, 9), takes former S0 stories 7–8 (jobs → stories 6, 7), former S1 story 6 plus the monitor part of S1 story 2 (→ story 8) and former S3 story 2 merged with S4 story 1 (→ story 2). Job tables are in migration `R4_BackgroundJobs`, which seeds all four jobs. Superseded 2026-12-14: the remark "stories 1 and 2 are planned (`refined: false`)" (story 1 moved to the core by P1; every story is refined).
 - Decision: 2026-12-14 (Decision N3 re-slice, lead entry map). The stories are UI-first vertical journeys instead of the former layered split (API stories 3 and 4 before UI story 5; engine 6 before page 7). Build order is 3, 5, 4, 2, 6, 7, 8, 9; ids are kept. The former Schema explorer page content (story 5) is spread over stories 3 (stepper step 3, Retry analyze), 5 (tree, columns, diff, `not-analyzed`), 4 (inline edit, history, revert) and 2 (SDL and `$metadata` tabs); REQ-06 is split into one line per journey. Story 6 ships the read-only Background jobs page, so it has a user-visible outcome.
 - Decision: 2026-12-14 (user, UX basis). The console follows the dashboard-v2 FSD patterns and beehexa.design (INV-24), with screens and states from [08](../../../arch-data-gateway/detail-design/08-bff-and-client.md). No `DESIGN.md` or `EXPERIENCE.md` is planned for R4.
-- Decision: 2026-12-14 (Decisions N4 and O2, testing policy). Stories are accepted on unit, golden and API tests with fake readers, mocked drivers and a SQLite store; a real-database test is opt-in (`[Trait("Category","RealDb")]`), runs only on a DevOps environment the user designates, and removes everything it created. Open claims go to the [Real-DB claims list](../epic-gw-r7-mcp-and-remaining/tickets/spike-real-db-verification.md) and never block a story ([spine testing policy](../../../arch-data-gateway/arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
+- Decision: 2026-12-14 (Decisions N4 and O2, testing policy). Stories are accepted on unit, golden and API tests with fake readers, mocked drivers and a SQLite store; a real-database test is opt-in (`[Trait("Category","RealDb")]`), runs only on a DevOps environment the user designates, and removes everything it created. Open claims go to the [Real-DB claims list](../epic-gw-u9-firebird-end-to-end/tickets/spike-real-db-verification.md) and never block a story ([spine testing policy](../../../arch-data-gateway/arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
 - Decision: 2026-12-14 (Decisions O1 and O3). R4 keeps only dialect-neutral work: analyze orchestration, snapshot storage and diff, annotations, SDL and CSDL from the normalized snapshot, the explorer, jobs, health and drift orchestration. Catalog SQL, type maps, SDL/CSDL fragment goldens, health-check and fingerprint queries are in each dialect pack's Analyze story. Superseded 2026-12-14: "R4 keeps QueryIR, the validator and the `IDialect` contract" (moved to the core by Decision P1).
 - Decision: 2026-12-14 (Decision P1). Former story 1 moved to the [core pipeline epic](../epic-gw-core-pipeline/epic-gw-core-pipeline.md) with REQ-01; id 1 is not reused (`next_id = 10`). Story 3 uses the pack's `ISchemaReader` and `ITypeMapper`.
 - Decision: 2026-12-14 (P1 consolidation). Story 3 stores the detected server version and capabilities and the pack's `live_fingerprint`; story 9 compares the value of `ISchemaReader.FingerprintAsync` with it (the pack folds, R4 never folds); story 8 runs `ISchemaReader.HealthCheckSql`; story 2 registers `ProjectionEdmModelProvider` ([04](../../../arch-data-gateway/detail-design/04-odata.md#edmmodel-from-snapshot)).
@@ -137,3 +140,4 @@ Build order 3, 5, 4, 2, 6, 7, 8, 9 ([tickets.toml](tickets/tickets.toml)).
 - Applied 2026-12-14: the shared changes story 2 once requested (core story 4 EDM cache key, story 3 stores capabilities, [00](../../../arch-data-gateway/detail-design/00-system-store-and-bootstrap.md#data-plane-read-cache-nfr-13-decision-l) read-cache invalidation on annotation writes, the 03/07 dry-run parameter shape) are in core story 4, story 3, 00 and 03.
 - Waits on E04 story 2 (pinned `"4.2"` on story 3) because: analyze needs a saved connection and the Connect stepper's save step.
 - Waits on E02 story 1 (pinned `"2.1"` on story 6) because: the scheduler starts only on the store-ready event.
+- Dropped: 2026-12-14 (Decision Z4, user; Decisions Z2 and Z3). This epic is superseded by the UI-visible slices U1–U9 (initiative epics 17–25). Its stories moved with `tickets.py move` (old story → new ref): 3 → 20.1, 5 → 20.3, 4 → 20.4, 2 → 21.6, 6 → 24.1, 7 → 24.2, 8 → 24.3, 9 → 24.4; story 2 split into 21.6 (SDL, CSDL, endpoints and read dry run) and 23.6 (mutation dry run). The epic file is kept unchanged below as history; the requirements now live in the U-slice epics.

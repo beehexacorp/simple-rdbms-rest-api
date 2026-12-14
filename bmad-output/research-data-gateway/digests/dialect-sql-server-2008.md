@@ -17,7 +17,7 @@ The real risks are not syntax but transport and support:
 
 These claims wait for a DevOps-provided environment (RD-SS08-1 … RD-SS08-5).
 
-This digest lists only the differences from the [2012+ digest](dialect-sql-server.md), whose claims C1–C22 apply unless a row below says otherwise. It feeds the [SQL Server 2008 / 2008 R2 dialect design](../../arch-data-gateway/detail-design/dialects/sql-server-2008.md) and the [dialect epic](../../initiative-data-gateway/tickets/epic-gw-dialect-sql-server-2008/epic-gw-dialect-sql-server-2008.md). Access date for every source: 2026-12-14.
+This digest lists only the differences from the [2012+ digest](dialect-sql-server.md), whose claims C1–C22 apply unless a row below says otherwise. It feeds the [SQL Server 2008 / 2008 R2 dialect design](../../arch-data-gateway/detail-design/dialects/sql-server-2008.md) and the [dialect epic](../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-server-2008/epic-gw-dialect-sql-server-2008.md). Access date for every source: 2026-12-14.
 
 ## Sources
 

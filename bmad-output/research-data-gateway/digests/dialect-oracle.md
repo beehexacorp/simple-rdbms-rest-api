@@ -1,6 +1,6 @@
 # Research digest — Oracle dialect
 
-**Answer first.** Skeleton created on 2026-12-14 (Decision O3). This digest will hold the primary-source evidence for the `oracle` dialect: catalog SQL, type map, read and write SQL forms, error codes and driver behaviour. It feeds the [Oracle dialect design](../../arch-data-gateway/detail-design/dialects/oracle.md) and the [dialect epic](../../initiative-data-gateway/tickets/epic-gw-dialect-oracle/epic-gw-dialect-oracle.md). Content is filled in the refinement pass; nothing below is verified yet.
+**Answer first.** Skeleton created on 2026-12-14 (Decision O3). This digest will hold the primary-source evidence for the `oracle` dialect: catalog SQL, type map, read and write SQL forms, error codes and driver behaviour. It feeds the [Oracle dialect design](../../arch-data-gateway/detail-design/dialects/oracle.md) and the [dialect epic](../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-oracle/epic-gw-dialect-oracle.md). Content is filled in the refinement pass; nothing below is verified yet.
 
 ## Sources to read
 

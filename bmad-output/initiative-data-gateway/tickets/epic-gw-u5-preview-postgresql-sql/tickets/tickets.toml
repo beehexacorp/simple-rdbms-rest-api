@@ -1,0 +1,136 @@
+# Preview PostgreSQL SQL in the playground (U5): table order is build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Validate QueryIR against the snapshot, policy and capabilities"
+description = "One validator checks every query against the schema snapshot, the connection policy and the dialect's capabilities, and returns the exact registry error, including the write guards and the 1,000-row insert limit."
+verify = "In the console Playground GraphQL tab of the analyzed PostgreSQL connection `sales-pg` (mocked driver), with Dry run on, Run `orders(first: 1001)` and see `page-size-exceeded` in the errors panel (accepted through story 21.8)."
+covers = ["E05-REQ-01"]
+okrs = []
+invariants = ["INV-2", "INV-5", "INV-8", "INV-10", "INV-11", "INV-12", "INV-13", "INV-19"]
+after = ["19.1"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-contracts.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Translate GraphQL requests into QueryIR"
+description = "Every GraphQL query and mutation becomes the same neutral query the rest of the pipeline uses, or stops with the exact registry error."
+verify = "In the console Playground GraphQL tab of `sales-pg` with Dry run on, the 03 read example previews the story 21.7 R2 PostgreSQL SQL and two root fields show `one-root-field-only` (accepted through story 21.8)."
+covers = ["E05-REQ-02"]
+okrs = []
+invariants = ["INV-2", "INV-19"]
+after = ["19.1"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-contracts.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Translate OData requests into QueryIR"
+description = "Every OData read and key-addressed write becomes the same neutral query as the equivalent GraphQL request, or stops with the exact registry error."
+verify = "In the console Playground OData tab of `sales-pg` with Dry run on, the 04 example path previews the same PostgreSQL SQL as the GraphQL tab and `$skip=10` shows `skip-not-supported` (accepted through story 21.9)."
+covers = ["E05-REQ-03"]
+okrs = []
+invariants = ["INV-2", "INV-11", "INV-19"]
+after = ["19.1", 2]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-contracts.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Generate read SQL in the base SqlGenerator"
+description = "One base generator writes the read SQL for every dialect, including the NULL-aware keyset seek and the one-extra-row fetch, asking the pack only for the parts that differ."
+verify = "In the console Playground GraphQL tab of `sales-pg` with Dry run on, ordering by `shipped_at` then `id` previews `ORDER BY \"shipped_at\" NULLS LAST, \"id\" LIMIT 51` with the nullable-order warning (accepted through story 21.8)."
+covers = ["E05-REQ-04", "E05-REQ-05"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-4"]
+after = ["19.1", 1]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-contracts.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Compile GraphQL and OData requests through the golden harness and the dry-run pipeline"
+description = "One pipeline dry-runs GraphQL and OData requests to the same compiled command with no database call, and every dialect pack reuses the shared golden harness by adding a folder."
+verify = "In the console Playground of `sales-pg` with Dry run on, the GraphQL 03 example and the OData 04 path preview the same PostgreSQL SQL and parameter table, with no value shown and zero driver calls (accepted through story 21.8)."
+covers = ["E05-REQ-06"]
+okrs = []
+invariants = ["INV-1", "INV-4", "INV-15", "INV-19", "INV-26"]
+after = [1, 2, 3, 4]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-contracts.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Developers read the generated GraphQL SDL and OData $metadata"
+description = "A developer reads the GraphQL SDL and OData $metadata generated from a PostgreSQL connection's snapshot and annotations, golden fragments fix the PostgreSQL SDL and CSDL, and `/graphql` and `/odata` answer read dry runs without touching the database."
+verify = "In the console, open the GraphQL SDL and OData `$metadata` tabs of the analyzed PostgreSQL connection `sales-pg` and see the generated documents with working copy buttons, while a never-analyzed PostgreSQL connection shows `not-analyzed` with Run analyze."
+covers = ["E05-REQ-07", "E05-REQ-08", "E05-REQ-13"]
+okrs = []
+invariants = ["INV-1", "INV-2", "INV-4", "INV-15", "INV-19", "INV-24"]
+after = ["20.2", "20.4", 1, 2, 3, 4, 5]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md"]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Read SQL for PostgreSQL"
+description = "A developer sees the same exact, parameterized PostgreSQL SELECT for equivalent GraphQL and OData reads, with the keyset seek in PostgreSQL's best form, fixed by golden tests on PostgreSQL 19, 18 and 12."
+verify = "In the console Playground GraphQL tab of `sales-pg` with Dry run on, page size 2 and `X-Cursor-Columns: created_at,id`, the 03 read example previews exactly the golden R2 PostgreSQL SQL with its parameter table (accepted through story 21.8)."
+covers = ["E05-REQ-09", "E05-REQ-10"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-2", "INV-4", "INV-15", "INV-19"]
+after = ["19.4", 4, 5]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-postgresql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Developers preview a GraphQL read's PostgreSQL SQL in the playground"
+description = "A developer writes GraphQL with completion on the console Playground page, turns on the opt-in Dry run toggle (off by default) and sees the compiled PostgreSQL SQL, parameter table and warnings, or the validator's error code, with no database call."
+verify = "Open the playground on `sales-pg`: Dry run is off and the run bar shows the connection name and dialect; with Dry run on, Run the 03 read example to see the exact PostgreSQL SQL, the parameter table and no values, with zero driver calls."
+covers = ["E05-REQ-11"]
+okrs = []
+invariants = ["INV-15", "INV-19", "INV-24"]
+after = ["17.2", 6, 7]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "Developers preview an OData read's PostgreSQL SQL in the playground"
+description = "A developer switches the playground to an OData tab, types a path with completion from $metadata, and with Dry run on sees the compiled PostgreSQL SQL, parameter table and warnings, or the OData error, with no database call."
+verify = "In the console playground on `sales-pg`, switch to OData, turn Dry run on and Run `orders?$filter=status eq 'open'` to see the PostgreSQL SQL with the `@p0` parameter row and no value, with zero driver calls."
+covers = ["E05-REQ-12"]
+okrs = []
+invariants = ["INV-15", "INV-19", "INV-24"]
+after = [3, 8]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true

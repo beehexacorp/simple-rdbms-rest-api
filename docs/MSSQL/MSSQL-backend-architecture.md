@@ -1,6 +1,6 @@
 # MSSQL Backend Architecture for Simple RDBMS RESTful API
 
-> Historical SQL Server design material. See the [current database operations](../DatabaseCompatibility.md) and [planning status](../NextPlans.md#historical-proposals).
+> Historical SQL Server design material. See the [current database operations](../DatabaseCompatibility.md) and [planning status](../ProductRoadmap.md#historical-proposals).
 
 ## 1. Overview
 This document describes the backend architecture for integrating Microsoft SQL Server (MSSQL) into the Simple RDBMS RESTful API. It synthesizes current codebase structure and brainstormed design considerations to guide the MSSQL data access, scaling, and security design.

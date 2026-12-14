@@ -16,11 +16,14 @@ companions:
   - simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md
   - simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md
 after: []
+status: dropped
 refined: true
 risk: high
 ---
 
 # PostgreSQL dialect pack
+
+> **Dropped 2026-12-14 (Decision Z4).** Superseded by the release-1 slices U1–U9; see the [initiative](../../initiative-data-gateway.md) and the Notes below. Kept as history.
 
 ## Description
 
@@ -67,10 +70,10 @@ PRD trace per requirement: REQ-01 → CAP-13, INV-7, INV-19; REQ-02 → CAP-7, C
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **6** [Connect to PostgreSQL](tickets/story-connect-postgresql.md) | A developer tests a PostgreSQL connection string from the console Connect sheet; the server is recognized with its capabilities, or a categorized error returns | REQ-01 | INV-7, INV-19 | none |
-| **1** [Analyze PostgreSQL](tickets/story-analyze-postgresql.md) | A developer analyzes a PostgreSQL database into a snapshot with typed or unsupported columns; the drift check gets a stable fingerprint | REQ-02 | INV-1, INV-7, INV-19 | none |
-| **7** [Read SQL for PostgreSQL](tickets/story-read-sql-postgresql.md) | A developer reads and pages a PostgreSQL table through GraphQL or OData with the same golden `SELECT`, each row once | REQ-03, REQ-05 | INV-1, INV-2, INV-4, INV-6, INV-15, INV-19 | OKR-2 |
-| **8** [Write SQL and errors for PostgreSQL](tickets/story-write-sql-postgresql.md) | A developer creates, updates, deletes and upserts PostgreSQL rows through GraphQL or OData with the same golden DML; driver errors become registry codes | REQ-04, REQ-06 | INV-1, INV-4, INV-12, INV-13, INV-15, INV-19 | none |
+| **6** [Connect to PostgreSQL](../epic-gw-u3-connect-to-postgresql/tickets/story-developers-test-a-postgresql-connection-string-from-the-connect-sheet.md) | A developer tests a PostgreSQL connection string from the console Connect sheet; the server is recognized with its capabilities, or a categorized error returns | REQ-01 | INV-7, INV-19 | none |
+| **1** [Analyze PostgreSQL](../epic-gw-u4-analyze-and-annotate-postgresql/tickets/story-developers-analyze-a-postgresql-database-and-see-its-schema.md) | A developer analyzes a PostgreSQL database into a snapshot with typed or unsupported columns; the drift check gets a stable fingerprint | REQ-02 | INV-1, INV-7, INV-19 | none |
+| **7** [Read SQL for PostgreSQL](../epic-gw-u5-preview-postgresql-sql/tickets/story-read-sql-postgresql.md) | A developer reads and pages a PostgreSQL table through GraphQL or OData with the same golden `SELECT`, each row once | REQ-03, REQ-05 | INV-1, INV-2, INV-4, INV-6, INV-15, INV-19 | OKR-2 |
+| **8** [Write SQL and errors for PostgreSQL](../epic-gw-u7-write-postgresql-rows/tickets/story-write-sql-postgresql.md) | A developer creates, updates, deletes and upserts PostgreSQL rows through GraphQL or OData with the same golden DML; driver errors become registry codes | REQ-04, REQ-06 | INV-1, INV-4, INV-12, INV-13, INV-15, INV-19 | none |
 
 Rows are in build order; story numbers are permanent ids.
 
@@ -80,7 +83,7 @@ Rows are in build order; story numbers are permanent ids.
 - OKR-2: the PostgreSQL read goldens fix the row-value and OR-expanded seek SQL on 19, 18 and 12, and 120 mocked rows page with no repeat or gap (story 7).
 - Every generated PostgreSQL statement carries values only as parameters (INV-1) and equals its golden byte for byte (INV-4).
 - PostgreSQL writes obey the fixed 1,000-row write limit through the core rule (INV-8, INV-9; Decision P5), proven by core stories 2 and 7; the pack adds no limit.
-- The console journey on PostgreSQL (connect, analyze, browse the SDL and `$metadata` tabs, page in GraphQL and OData mode, write through the playground) is Real-DB claim `R7-CON-PG` in the [Real-DB claims list](../epic-gw-r7-mcp-and-remaining/tickets/spike-real-db-verification.md#3--postgresql); it runs only on a DevOps environment the user designates and does not block this epic (INV-27).
+- The console journey on PostgreSQL (connect, analyze, browse the SDL and `$metadata` tabs, page in GraphQL and OData mode, write through the playground) is Real-DB claim `R7-CON-PG` in the [Real-DB claims list](../epic-gw-u9-firebird-end-to-end/tickets/spike-real-db-verification.md#1--postgresql); it runs only on a DevOps environment the user designates and does not block this epic (INV-27).
 - No change under `src/SimpleRDBMSRestfulAPI` (INV-25), proven by the E01 story 1 architecture test.
 
 ## Boundaries
@@ -95,7 +98,7 @@ Rows are in build order; story numbers are permanent ids.
 ## References
 
 - parent — simple-rdbms-rest-api/bmad-output/initiative-data-gateway/initiative-data-gateway.md, sections Capabilities, Invariants ([initiative](../../initiative-data-gateway.md))
-- prd — simple-rdbms-rest-api/bmad-output/prd-data-gateway/prd-data-gateway.md, sections OKRs, Invariants, Capabilities Matrix, E11 ([PRD](../../../prd-data-gateway/prd-data-gateway.md#e11-postgresql-dialect-pack))
+- prd — simple-rdbms-rest-api/bmad-output/prd-data-gateway/prd-data-gateway.md, sections OKRs, Invariants, Capabilities Matrix, E11 ([PRD](../../../prd-data-gateway/prd-data-gateway.md#epic-map))
 - prd — simple-rdbms-rest-api/bmad-output/prd-data-gateway/requirement-id-map.md ([id map](../../../prd-data-gateway/requirement-id-map.md))
 - design — simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md ([PostgreSQL dialect design](../../../arch-data-gateway/detail-design/dialects/postgresql.md))
 - design — simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md, section [Dialect pack](../../../arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md#dialect-pack-the-only-per-dialect-code)
@@ -116,9 +119,10 @@ Rows are in build order; story numbers are permanent ids.
 - Waits on "3.6", "3.7" and "10.8" (story 8) because: Write SQL needs the core write generator and the executor with its error hook.
 - Decision: 2026-12-14 (research digest). The [digest](../../../research-data-gateway/digests/dialect-postgresql.md) holds the evidence (PostgreSQL 12–19 documentation, Npgsql 10.0.4 documentation, source and an API probe, all accessed 2026-12-14); `SyntaxFor` has one variant for 12–19; the design's four open questions are answered.
 - Decision: 2026-12-14 (P1 consolidation). The core changes stories 1, 7 and 8 requested are provided by the core pipeline (core stories 1, 5 and 7); `42804` maps to `schema-drift` and `42883` stays `database-error` ([design Errors](../../../arch-data-gateway/detail-design/dialects/postgresql.md#errors)).
-- Decision: 2026-12-14 (Decision P3, user; U1–U3). Identity keys: an omitted key is generated and a supplied key is used; the pack writes `OVERRIDING SYSTEM VALUE` for a supplied `GENERATED ALWAYS` key, in insert and upsert (story 8). PostgreSQL 19 is the first acceptance target for this pack and for the PostgreSQL system store ([R2 Switch the system store](../epic-gw-r2-system-store/tickets/story-switch-system-store.md)); 18 and 12 remain supported variants, and 12 stays the minimum although 12–14 are end of life upstream.
+- Decision: 2026-12-14 (Decision P3, user; U1–U3). Identity keys: an omitted key is generated and a supplied key is used; the pack writes `OVERRIDING SYSTEM VALUE` for a supplied `GENERATED ALWAYS` key, in insert and upsert (story 8). PostgreSQL 19 is the first acceptance target for this pack and for the PostgreSQL system store ([R2 Switch the system store](../epic-gw-u2-system-store-and-settings/tickets/story-switch-system-store.md)); 18 and 12 remain supported variants, and 12 stays the minimum although 12–14 are end of life upstream.
 - Decision: 2026-12-14 (Decision P5, user; supersedes P4 item 1). The fixed 1,000-row limit for every write is a core rule; the pack adds no limit.
 - Decision: 2026-12-14 (OKR-2). Story 7 owns this pack's OKR-2 measurement (REQ-05): golden seek SQL with mocked drivers.
 - Decision: 2026-12-14 (finding S4). The per-pack console end-to-end bullet of Done when is Real-DB claim `R7-CON-PG`, added to the claims list by the R7 owner; no story of this epic waits on R5 or R6 for it.
 - Decision: 2026-12-14 (user, UX basis). The only console part of this epic, the PostgreSQL entry of the Connect sheet (story 6), follows the dashboard-v2 FSD patterns and beehexa.design (INV-24), with screens and states from [08 BFF and client](../../../arch-data-gateway/detail-design/08-bff-and-client.md#connect-flow-client-side-orchestration).
-- Decision: 2026-12-14 (Decisions N4 and O2, testing policy). Implement from the engine's official specification; a missing test environment never blocks work. Unit tests mock drivers and assert generated SQL against golden SQL. A real-database test is opt-in (`[Trait("Category","RealDb")]`), runs only when the user provides a DevOps environment and designates the test, and removes and reports everything it created ([spine testing policy](../../../arch-data-gateway/arch-data-gateway.md#testing-policy-decisions-n4-and-o2)). Open claims are in the [Real-DB claims list](../epic-gw-r7-mcp-and-remaining/tickets/spike-real-db-verification.md#3--postgresql).
+- Decision: 2026-12-14 (Decisions N4 and O2, testing policy). Implement from the engine's official specification; a missing test environment never blocks work. Unit tests mock drivers and assert generated SQL against golden SQL. A real-database test is opt-in (`[Trait("Category","RealDb")]`), runs only when the user provides a DevOps environment and designates the test, and removes and reports everything it created ([spine testing policy](../../../arch-data-gateway/arch-data-gateway.md#testing-policy-decisions-n4-and-o2)). Open claims are in the [Real-DB claims list](../epic-gw-u9-firebird-end-to-end/tickets/spike-real-db-verification.md#1--postgresql).
+- Dropped: 2026-12-14 (Decision Z4, user; Decisions Z2 and Z3). This epic is superseded by the UI-visible slices U1–U9 (initiative epics 17–25). Its stories moved with `tickets.py move` (old story → new ref): 6 → 19.4, 1 → 20.2, 7 → 21.7, 8 → 23.3; story 1 split into 20.2 (analyze) and 21.6 (SDL and CSDL fragment goldens); story 7 split into 21.7 (golden SQL) and 22.2 (mocked-driver execution). The epic file is kept unchanged below as history; the requirements now live in the U-slice epics.

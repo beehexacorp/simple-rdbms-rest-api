@@ -63,18 +63,18 @@ These five `cursor-*` codes plus `cursor-order-mismatch` are the complete set, d
 
 ## Per-dialect seek form
 
-Each dialect compiles the same `CursorPosition` into its best supported form. Rows are in plan order (Decision O1, 2026-12-14; Firebird is the reference dialect; Oracle is ignored for now and kept for reference only); each dialect's final form is owned by its [dialect design](dialects/firebird.md) and the Read SQL story of its dialect pack (`ISqlSyntax`; the base generator builds the predicate, Decisions O3 and P1). Sources: [dab-and-keyset-r3-1.md](../../research-data-gateway/digests/dab-and-keyset-r3-1.md) K1–K10; MariaDB and SQL Anywhere rows from their SQL references, confirmed by golden tests (Decision N4).
+Each dialect compiles the same `CursorPosition` into its best supported form. Rows are in plan order (Decision Z3, 2026-12-14): PostgreSQL is the reference dialect and Firebird the second release-1 dialect; the roadmap dialects keep their designed forms in roadmap order, and Oracle is set aside and kept for reference only. Each dialect's final form is owned by its [dialect design](dialects/postgresql.md) and the Read SQL story of its dialect pack (`ISqlSyntax`; the base generator builds the predicate, Decisions O3 and P1). Sources: [dab-and-keyset-r3-1.md](../../research-data-gateway/digests/dab-and-keyset-r3-1.md) K1–K10; MariaDB and SQL Anywhere rows from their SQL references, confirmed by golden tests (Decision N4).
 
 | Dialect (minimum) | Seek predicate | Limit | Evidence |
 |---|---|---|---|
-| Firebird 3+ | OR-expanded + leading bound | `FETCH FIRST n ROWS ONLY` | Row values not documented (K10); FETCH accepts a parameter (K9) |
-| SAP SQL Anywhere 17 | OR-expanded + leading bound | `SELECT TOP n` (`START AT` never used) | Row-value range comparison is not documented as a search condition (Assumption) |
-| PostgreSQL | `(a, b, id) > (@p0, @p1, @p2)` when every column has the same direction (`<` for all DESC) and is NOT NULL; otherwise OR-expanded | `LIMIT n` | Row values are index-friendly (K1) |
-| MySQL 8.0.19 | OR-expanded + leading bound | `LIMIT n` | A row constructor gets no index access (K2, K3) |
-| MariaDB 10.5 | OR-expanded + leading bound | `LIMIT n` | Row constructors compare correctly but a row-constructor `>` gets no range scan (same optimizer limitation as MySQL) |
-| SQL Server 2012+ | OR-expanded + leading bound | `SELECT TOP (n)` | No row values (K4); OFFSET/FETCH is 2012+ and equivalent (K6) |
-| SQL Server 2008 | OR-expanded + leading bound | `SELECT TOP (n)` | `TOP (n)` exists since 2005; no `OFFSET/FETCH` (Decision N1) |
-| Oracle 12c+ (ignored for now, Decision O1) | OR-expanded + leading bound | `FETCH FIRST n ROWS ONLY` | ORA-01796 on row-value ranges (K4, K7) |
+| PostgreSQL (release 1, reference) | `(a, b, id) > (@p0, @p1, @p2)` when every column has the same direction (`<` for all DESC) and is NOT NULL; otherwise OR-expanded | `LIMIT n` | Row values are index-friendly (K1) |
+| Firebird 3+ (release 1) | OR-expanded + leading bound | `FETCH FIRST n ROWS ONLY` | Row values not documented (K10); FETCH accepts a parameter (K9) |
+| SAP SQL Anywhere 17 (roadmap 1) | OR-expanded + leading bound | `SELECT TOP n` (`START AT` never used) | Row-value range comparison is not documented as a search condition (Assumption) |
+| MySQL 8.0.19 (roadmap 2) | OR-expanded + leading bound | `LIMIT n` | A row constructor gets no index access (K2, K3) |
+| MariaDB 10.5 (roadmap 3) | OR-expanded + leading bound | `LIMIT n` | Row constructors compare correctly but a row-constructor `>` gets no range scan (same optimizer limitation as MySQL) |
+| SQL Server 2012+ (roadmap 4) | OR-expanded + leading bound | `SELECT TOP (n)` | No row values (K4); OFFSET/FETCH is 2012+ and equivalent (K6) |
+| SQL Server 2008 (roadmap 5) | OR-expanded + leading bound | `SELECT TOP (n)` | `TOP (n)` exists since 2005; no `OFFSET/FETCH` (Decision N1) |
+| Oracle 12c+ (set aside, Decisions O1 and Z3) | OR-expanded + leading bound | `FETCH FIRST n ROWS ONLY` | ORA-01796 on row-value ranges (K4, K7) |
 
 ### OR-expanded predicate (DAB algorithm)
 
@@ -90,7 +90,7 @@ A DESC column uses `<`. Each value is a typed parameter (r3-1 R8).
 
 ### Leading bound
 
-We add a redundant bound on the first column, `a >= x` (ASC) or `a <= x` (DESC), joined with `AND`. It lets the optimizer use an index range scan on `a` (r3-1 K5). DAB does not emit it. It is emitted only when the order has two or more columns and either `a` is NOT NULL, or `a` is nullable, DESC (NULLS FIRST) and `x` is not NULL (`a <= x`). For a nullable ASC column (NULLS LAST) `a >= x` would drop the NULL rows that sort after `x`, so no bound is emitted; with a NULL `x` it is never emitted. Corrected 2026-12-14 by [core story 5](../../initiative-data-gateway/tickets/epic-gw-core-pipeline/tickets/story-generate-read-sql.md), which holds the exact goldens.
+We add a redundant bound on the first column, `a >= x` (ASC) or `a <= x` (DESC), joined with `AND`. It lets the optimizer use an index range scan on `a` (r3-1 K5). DAB does not emit it. It is emitted only when the order has two or more columns and either `a` is NOT NULL, or `a` is nullable, DESC (NULLS FIRST) and `x` is not NULL (`a <= x`). For a nullable ASC column (NULLS LAST) `a >= x` would drop the NULL rows that sort after `x`, so no bound is emitted; with a NULL `x` it is never emitted. Corrected 2026-12-14 by [core story 5](../../initiative-data-gateway/tickets/epic-gw-u5-preview-postgresql-sql/tickets/story-generate-read-sql.md), which holds the exact goldens.
 
 ### Generated SQL per dialect
 
@@ -98,12 +98,12 @@ Order `(created_at ASC, id ASC)`, last key `('2026-12-01T00:00:00Z', 42)`, page 
 
 | Dialect | WHERE seek part | Tail |
 |---|---|---|
+| PostgreSQL (reference) | `("created_at", "id") > (@p0, @p1)` | `ORDER BY "created_at", "id" LIMIT 51` |
 | Firebird 3+ | `"created_at" >= @p0 AND ("created_at" > @p1 OR ("created_at" = @p2 AND "id" > @p3))` | `ORDER BY "created_at", "id" FETCH FIRST 51 ROWS ONLY` |
-| SQL Anywhere 17 | `"created_at" >= ? AND ("created_at" > ? OR ("created_at" = ? AND "id" > ?))` | `SELECT TOP 51 … ORDER BY "created_at", "id"` |
-| PostgreSQL | `("created_at", "id") > (@p0, @p1)` | `ORDER BY "created_at", "id" LIMIT 51` |
-| MySQL, MariaDB | `` `created_at` >= @p0 AND (`created_at` > @p1 OR (`created_at` = @p2 AND `id` > @p3)) `` | ``ORDER BY `created_at`, `id` LIMIT 51`` |
-| SQL Server 2012+ and 2008 | `[created_at] >= @p0 AND ([created_at] > @p1 OR ([created_at] = @p2 AND [id] > @p3))` | `SELECT TOP (51) … ORDER BY [created_at], [id]` |
-| Oracle 12c+ (ignored for now) | `"CREATED_AT" >= :p0 AND ("CREATED_AT" > :p1 OR ("CREATED_AT" = :p2 AND "ID" > :p3))` | `ORDER BY … FETCH FIRST 51 ROWS ONLY` |
+| SQL Anywhere 17 (roadmap) | `"created_at" >= ? AND ("created_at" > ? OR ("created_at" = ? AND "id" > ?))` | `SELECT TOP 51 … ORDER BY "created_at", "id"` |
+| MySQL, MariaDB (roadmap) | `` `created_at` >= @p0 AND (`created_at` > @p1 OR (`created_at` = @p2 AND `id` > @p3)) `` | ``ORDER BY `created_at`, `id` LIMIT 51`` |
+| SQL Server 2012+ and 2008 (roadmap) | `[created_at] >= @p0 AND ([created_at] > @p1 OR ([created_at] = @p2 AND [id] > @p3))` | `SELECT TOP (51) … ORDER BY [created_at], [id]` |
+| Oracle 12c+ (set aside) | `"CREATED_AT" >= :p0 AND ("CREATED_AT" > :p1 OR ("CREATED_AT" = :p2 AND "ID" > :p3))` | `ORDER BY … FETCH FIRST 51 ROWS ONLY` |
 
 Mixed directions, for example `(created_at DESC, id ASC)` on PostgreSQL, fall back to the OR-expanded form: `"created_at" <= @p0 AND ("created_at" < @p1 OR ("created_at" = @p2 AND "id" > @p3))`. Full statements are in [02](02-query-ir-and-dialects.md#generated-sql-examples).
 
@@ -177,7 +177,7 @@ The tie on `09:00` between rows 40 and 41 resolves through the `id` tie-breaker.
 | Test | Expectation |
 |---|---|
 | Ties on every cursor column | Every row appears once across pages |
-| Nullable cursor column, per dialect | Same row sequence on Firebird, SQL Anywhere, PostgreSQL, MySQL, MariaDB and SQL Server (goldens per dialect epic) |
+| Nullable cursor column, per dialect | Same row sequence on PostgreSQL and Firebird in release 1 (goldens per dialect epic); SQL Anywhere, MySQL, MariaDB and SQL Server add theirs when their roadmap packs return |
 | Tampered token (one byte) | 400 `cursor-invalid` |
 | Token with a direction flipped or a PK column removed (re-signed in a test) | 400 `cursor-invalid` |
 | `EXPLAIN` of page 2 per dialect | Index range scan on the leading cursor column (PG row value; others with the leading bound) |
@@ -187,3 +187,4 @@ The tie on `09:00` between rows 40 and 41 resolves through the `id` tie-breaker.
 ## Notes
 
 - Decision: 2026-12-14 (P1 consolidation). SAP SQL Anywhere sorts NULLs lowest in ascending order (SQL Anywhere pack). The tie-breaker skips unique keys with no columns (MySQL functional indexes), and LOB columns are named in rule 6 (`KeysetOrderResolver`, core story 1).
+- Decision: 2026-12-14 (Decisions Z2–Z5, user; architect r15). The per-dialect seek table lists PostgreSQL (reference) and Firebird as release 1 (Decision Z3), then the roadmap dialects in roadmap order (SAP SQL Anywhere, MySQL, MariaDB, SQL Server 2012+, SQL Server 2008 / 2008 R2) with Oracle set aside; the seek forms themselves are unchanged. The nullable-column test row covers the release-1 dialects.

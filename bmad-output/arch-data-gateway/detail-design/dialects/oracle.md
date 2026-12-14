@@ -1,16 +1,18 @@
 # Dialect — Oracle
 
+**Roadmap — not in this plan (Decision Z3, user, 2026-12-14).** Release 1 ships only the PostgreSQL (reference) and Firebird dialect packs. This design is kept for the Product Roadmap item [Further dialect adapters](../../../../docs/ProductRoadmap.md#further-dialect-adapters); Oracle is set aside: it has no roadmap position and returns only when the user brings it back. It binds no release-1 slice, and its sources, versions and decisions are rechecked before the pack returns to a plan.
+
 **Answer first.** This file is the canonical detail design of the `oracle` dialect: how the gateway connects, analyzes the catalog, maps native types to the normalized snapshot (and from there to GraphQL SDL and OData CSDL), and compiles QueryIR reads and writes into Oracle SQL with parameters only. The dialect-neutral pipeline (QueryIR, validator, translators, base SQL generator, executor) is in [02](../02-query-ir-and-dialects.md) and [13](../13-core-pipeline-and-dialect-packs.md); this dialect supplies only its dialect pack (`IConnectionProvider`, `ISqlSyntax`, `ISchemaReader`, `ITypeMapper`, `IErrorMapper`; Decision P1). Plan slot 9 of Firebird (1) → SAP SQL Anywhere (2) → PostgreSQL (3) → MySQL (4) → MariaDB (5) → SQL Server 2012+ (6) → other Linux-installable engines in the PRD list (7, none today) → SQL Server 2008 / 2008 R2 (8); Oracle (9) ignored for now (Decision O1).
 
-Status: Ignored for now by user decision O1 (2026-12-14); kept as a placeholder, not refined or scheduled until the user brings Oracle back.
+Status: Ignored for now by user decision O1 (2026-12-14), set aside by Decision Z3; kept as a placeholder, not refined or scheduled until the user brings Oracle back.
 
 | Item | Value |
 |---|---|
 | Dialect id | `oracle` |
 | Versions | Oracle AI Database 26ai first; 12c minimum (ignored for now, Decision O1) |
 | Driver | Oracle.ManagedDataAccess.Core 23.26.401 |
-| Connect story | [Connect to Oracle (placeholder)](../../../initiative-data-gateway/tickets/epic-gw-dialect-oracle/tickets/story-connect-oracle.md) (Decision P1) |
-| Delivery epic (dialect pack) | [epic-gw-dialect-oracle](../../../initiative-data-gateway/tickets/epic-gw-dialect-oracle/epic-gw-dialect-oracle.md) |
+| Connect story | [Connect to Oracle (placeholder)](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-oracle/tickets/story-connect-oracle.md) (Decision P1) |
+| Delivery epic (dialect pack) | [epic-gw-dialect-oracle](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-oracle/epic-gw-dialect-oracle.md) |
 | Research digest | [dialect-oracle](../../../research-data-gateway/digests/dialect-oracle.md) |
 
 ## Sources to read
@@ -111,4 +113,8 @@ Oracle binding by name requires `OracleCommand.BindByName = true` (Assumption: t
 
 ## Testing
 
-Golden tests from QueryIR through the base SQL generator with this dialect pack to the exact Oracle SQL and parameters, with mocked drivers, are the CI gate; protocol → QueryIR is tested once in the core translators ([13](../13-core-pipeline-and-dialect-packs.md#testing-at-the-seams), Decision P1). A designated real-DB test (opt-in `[Trait("Category","RealDb")]`, runs only when the user provides a DevOps environment and designates the test) checks the claims listed in the [Real-DB claims list](../../../initiative-data-gateway/tickets/epic-gw-r7-mcp-and-remaining/tickets/spike-real-db-verification.md); every resource the test created in that database (rows, tables, views, schemas, users) is removed afterwards and the removal is reported ([testing policy](../../arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
+Golden tests from QueryIR through the base SQL generator with this dialect pack to the exact Oracle SQL and parameters, with mocked drivers, are the CI gate; protocol → QueryIR is tested once in the core translators ([13](../13-core-pipeline-and-dialect-packs.md#testing-at-the-seams), Decision P1). A designated real-DB test (opt-in `[Trait("Category","RealDb")]`, runs only when the user provides a DevOps environment and designates the test) checks the claims listed in the [Real-DB claims list](../../../initiative-data-gateway/tickets/epic-gw-u9-firebird-end-to-end/tickets/spike-real-db-verification.md); every resource the test created in that database (rows, tables, views, schemas, users) is removed afterwards and the removal is reported ([testing policy](../../arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
+
+## Notes
+
+- Decision: 2026-12-14 (Decisions Z2–Z5, user; architect r15). Oracle stays set aside (Decisions O1 and Z3) with no roadmap position; a roadmap banner was added under the title. The design content is unchanged and binds no release-1 slice.

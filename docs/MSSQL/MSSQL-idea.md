@@ -1,6 +1,6 @@
 # MSSQL
 
-> Historical SQL Server design material. See the [current database operations](../DatabaseCompatibility.md) and [planning status](../NextPlans.md#historical-proposals).
+> Historical SQL Server design material. See the [current database operations](../DatabaseCompatibility.md) and [planning status](../ProductRoadmap.md#historical-proposals).
 
 ## Overview
 This document outlines the design ideas and considerations for integrating Microsoft SQL Server (MSSQL) support into the Simple RDBMS Restful API project. It covers key features, security measures, scalability aspects, configuration options, error handling, documentation, and a roadmap for future enhancements.

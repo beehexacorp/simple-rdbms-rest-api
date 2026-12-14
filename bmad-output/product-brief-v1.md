@@ -1,6 +1,6 @@
 # SQL Safety product brief v1
 
-> Deferred and ignored (user decision 2026-12-14, P4). Not scheduled.
+> Separate plan for the legacy SQL endpoints, outside the data gateway plan (user decision 2026-12-14, Decision Z1; supersedes the P4 deferral). Not scheduled yet.
 
 Internal developers and security operators need to inspect trusted-authored SQL before deciding whether to run it through Simple RDBMS REST API. A test PostgreSQL accepted destructive definition statements and broad writes. The SQL Analysis library gives the caller consistent facts about SQL in its actual dialect, including conditions, parameters and effects, before a later integration decides whether to execute.
 

@@ -1,0 +1,61 @@
+# Analyze and annotate a PostgreSQL schema (U4): table order is build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Developers analyze a connection from the Connect stepper"
+description = "After saving a connection, the developer sees the Connect stepper analyze its schema into a versioned snapshot, follows the run to the end, and retries only the analyze step when it fails. The connection's runs stay listed on its detail page."
+verify = "API and unit tests on a fake schema reader and a SQLite store show a run reaching `succeeded` with its summary, an unchanged schema creating no new version, and a second concurrent `POST /api/v1/analyze` answering 409 `analyze-already-running`. Accepted in the console through story 20.2 (Developers analyze a PostgreSQL database and see its schema): Connect a PostgreSQL connection (mocked Npgsql driver) and see step 3 Analyze with its elapsed time reach ✅ Done, or stop ❌ Failed on a catalog permission error and reach ✅ Done after Retry analyze, which re-runs only step 3."
+covers = ["E04-REQ-01", "E04-REQ-02", "E04-REQ-03"]
+okrs = []
+invariants = ["INV-7", "INV-17", "INV-18", "INV-19", "INV-24"]
+after = ["19.1", "19.5", "18.4"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Developers analyze a PostgreSQL database and see its schema"
+description = "A developer analyzes a PostgreSQL connection from the Connect stepper and sees its tables, views, columns, keys and normalized types in the Schema explorer, with every unsupported column marked. The background drift check gets a stable fingerprint of the same catalog."
+verify = "In the console, analyze a PostgreSQL connection (mocked Npgsql driver serving the fixture catalog) from the stepper and see its tables, columns and normalized types in the Schema explorer; a catalog permission error stops step 3 with `introspection-permission-denied` and Retry analyze completes it; golden tests fix the catalog SQL and the native-type map."
+covers = ["E04-REQ-04"]
+okrs = []
+invariants = ["INV-1", "INV-7", "INV-19"]
+after = ["19.4", 1]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-postgresql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/12-background-jobs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Developers browse the analyzed schema in the Schema explorer"
+description = "A developer opens the Schema explorer of an analyzed connection, finds tables in a searchable tree, reads their columns and sees what changed after a refresh. A connection that was never analyzed shows how to analyze it."
+verify = "In the console, open the Schema explorer of a PostgreSQL connection analyzed through the mocked Npgsql driver, search the tree, select a table and read its columns, then click Refresh (analyze) after the mocked catalog gains a table and see it listed as added in the diff dialog; a never-analyzed connection shows Run analyze."
+covers = ["E04-REQ-02", "E04-REQ-03"]
+okrs = []
+invariants = ["INV-24"]
+after = [2]
+hitl = false
+risk = "low"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Developers annotate tables and columns in the Schema explorer"
+description = "A developer adds notes, enum values and hidden flags to tables and columns inline in the Schema explorer, sees who changed each one in its history and reverts a version. Annotations are searchable, and annotations whose target disappears are flagged after the next analyze."
+verify = "In the console, on a PostgreSQL connection analyzed through the mocked Npgsql driver, edit a column note inline twice and revert it to the first version: the history popover shows three versions with author; `q` and the author filter on the annotations list return only the matching annotations."
+covers = ["E04-REQ-05", "E04-REQ-02", "E04-REQ-03"]
+okrs = []
+invariants = ["INV-2", "INV-24"]
+after = [3]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md"]
+refine = true

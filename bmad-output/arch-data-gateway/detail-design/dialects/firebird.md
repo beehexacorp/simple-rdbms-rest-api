@@ -16,7 +16,7 @@ The choices, each sourced in the [research digest](../../../research-data-gatewa
 | Returned rows | Firebird 5.0: `RETURNING` on update and delete. Firebird 3.0 and 4.0: `ReselectByKey` on update and delete |
 | Errors | Mapped by GDS number |
 
-Plan order: Firebird (1) → SAP SQL Anywhere (2) → PostgreSQL (3) → MySQL (4) → MariaDB (5) → SQL Server 2012+ (6) → other Linux-installable engines in the PRD list (7, none today) → SQL Server 2008 / 2008 R2 (8). Oracle (9) is ignored for now (Decision O1). Firebird is slot 1.
+Plan order (Decision Z3, 2026-12-14; supersedes Decision O1): PostgreSQL (1, the reference dialect) → Firebird (2). Firebird is the second release-1 dialect pack and ships in slice U9: each of its parts (Connect, Analyze, Read SQL, Write SQL and errors) follows the [PostgreSQL](postgresql.md) part of the same kind, on the same core contracts. SAP SQL Anywhere, MySQL, MariaDB, SQL Server 2012+ and SQL Server 2008 / 2008 R2 are on the [Product Roadmap](../../../../docs/ProductRoadmap.md#further-dialect-adapters); Oracle is set aside.
 
 Status: **Refined 2026-12-14.** Every row was confirmed against the Firebird 3.0, 4.0 and 5.0 Language References and the FirebirdClient 10.3.4 source (claim ids `FB-n` in the [digest](../../../research-data-gateway/digests/dialect-firebird.md)). Claims that only a live server can prove are listed under [Real-database claims](#real-database-claims).
 
@@ -26,10 +26,10 @@ Status: **Refined 2026-12-14.** Every row was confirmed against the Firebird 3.0
 | Versions | Firebird 5.0 first; Firebird 3.0 minimum (SQL Account); SQL dialect 3 databases only |
 | Driver | FirebirdSql.Data.FirebirdClient 10.3.4 (latest stable; 11.0 is alpha, FB-27) |
 | Pack type | `FirebirdDialectPack : IDialectPack` in `gateway/src/Beehexa.Rdbms.Dialects.Firebird/` |
-| Connect story | [Connect to Firebird](../../../initiative-data-gateway/tickets/epic-gw-dialect-firebird/tickets/story-connect-firebird.md) (story 6) |
-| Analyze story | [Analyze Firebird](../../../initiative-data-gateway/tickets/epic-gw-dialect-firebird/tickets/story-analyze-firebird.md) (story 1) |
-| Read SQL story | [Read SQL for Firebird](../../../initiative-data-gateway/tickets/epic-gw-dialect-firebird/tickets/story-read-sql-firebird.md) (story 7) |
-| Write SQL and errors story | [Write SQL and errors for Firebird](../../../initiative-data-gateway/tickets/epic-gw-dialect-firebird/tickets/story-write-sql-firebird.md) (story 8) |
+| Connect story | [Connect to Firebird](../../../initiative-data-gateway/tickets/epic-gw-u9-firebird-end-to-end/tickets/story-connect-firebird.md) (story 6) |
+| Analyze story | [Analyze Firebird](../../../initiative-data-gateway/tickets/epic-gw-u9-firebird-end-to-end/tickets/story-analyze-firebird.md) (story 1) |
+| Read SQL story | [Read SQL for Firebird](../../../initiative-data-gateway/tickets/epic-gw-u9-firebird-end-to-end/tickets/story-read-sql-firebird.md) (story 7) |
+| Write SQL and errors story | [Write SQL and errors for Firebird](../../../initiative-data-gateway/tickets/epic-gw-u9-firebird-end-to-end/tickets/story-write-sql-firebird.md) (story 8) |
 | Delivery epic (dialect pack) | [epic-gw-dialect-firebird](../../../initiative-data-gateway/tickets/epic-gw-dialect-firebird/epic-gw-dialect-firebird.md) |
 | Research digest | [dialect-firebird](../../../research-data-gateway/digests/dialect-firebird.md) |
 
@@ -523,7 +523,7 @@ Generators (`GEN_ID`, identity sequences) may fire in `BEFORE INSERT` triggers. 
 
 ## Requested shared changes
 
-Decision: 2026-12-14 (P1 consolidation). Every change requested by this pack was settled in one pass. Core members are defined in [core story 1](../../../initiative-data-gateway/tickets/epic-gw-core-pipeline/tickets/story-define-neutral-contracts-and-registry.md) and listed in [13 Notes](../13-core-pipeline-and-dialect-packs.md#notes).
+Decision: 2026-12-14 (P1 consolidation). Every change requested by this pack was settled in one pass. Core members are defined in [core story 1](../../../initiative-data-gateway/tickets/epic-gw-u3-connect-to-postgresql/tickets/story-define-neutral-contracts-and-registry.md) and listed in [13 Notes](../13-core-pipeline-and-dialect-packs.md#notes).
 
 | ID | Owner | Change | Status |
 |---|---|---|---|
@@ -639,3 +639,4 @@ Connection details come from environment variables, never from tracked files. Ev
 - Decision: 2026-12-14 (Decision P3). Identity keys: an omitted key is generated, a supplied key is used; `IdentityOverride` is `None` on 3.0 and `OverridingSystemValue` on 4.0+, with `OVERRIDING SYSTEM VALUE` emitted only for a supplied `GENERATED ALWAYS` key (S5, RDB-W6).
 - Decision: 2026-12-14 (Refined Story standard). The C# member blocks, the fixture schema, the golden sets, the test helpers and the real-database fixtures moved here from the four pack stories, unchanged ([Pack contracts](#pack-contracts), [Testing](#testing)). The stale `FirebirdCatalogSql.Version` constant was removed (the variant comes from `ServerInfo`, resolved C-5), so the catalog golden set has 9 files. The capability enum values are written kebab-case (`fetch-first`, `or-expanded`), as in 01. The write limit is the core's fixed 1,000 rows (Decision P5); this pack adds no limit.
 - Decision: 2026-12-14 (Decision Y11, architect; divergence from the E09 refinement). The negated `startsWith` renders `"col" NOT STARTING WITH @p`, the `[NOT]` form of the Firebird Language Reference predicate syntax, matching the Read SQL story golden FR10 and the `StartsWith` member comment; the `NOT (…)` wrapper is not used.
+- Decision: 2026-12-14 (Decisions Z2–Z5, user; architect r15). Firebird is no longer the reference or first dialect: it is the second release-1 pack after PostgreSQL (Decision Z3) and ships in UI-visible slice U9 (Decision Z4), each part after the PostgreSQL part of the same kind. The plan-order line was rewritten; the pack design, goldens and real-database claims are unchanged.

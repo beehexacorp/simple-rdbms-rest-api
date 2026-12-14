@@ -1,0 +1,91 @@
+# Write PostgreSQL rows from the playground (U7): table order is build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Generate write and upsert SQL in the base SqlGenerator"
+description = "The base generator turns validated `Insert`, `Update`, `Delete` and `Upsert` QueryIR into neutral write shapes, asks the pack for its `WriteForm`, and binds the result into statements."
+verify = "Accepted in the console through story 23.6 (Run mutations and OData writes from the playground): on `sales-pg` with Dry run on, a two-item `createOrders` shows one PostgreSQL `INSERT … VALUES (…), (…) RETURNING …` with parameter names and types and no value."
+covers = ["E07-REQ-01"]
+okrs = []
+invariants = ["INV-1", "INV-4", "INV-12", "INV-13"]
+after = ["21.2", "21.4"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-contracts.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Execute writes in the CommandExecutor"
+description = "The executor runs every compiled write in one transaction, rolls back an update, delete or upsert that affects more than 1,000 rows with `write-limit-exceeded`, runs the `ReselectByKey` statements in their roles, and turns every driver failure into a registry code without leaking values."
+verify = "Accepted in the console through story 23.6 (Run mutations and OData writes from the playground): on `sales-pg` with Dry run off, an update scripted to affect 1,001 rows shows `write-limit-exceeded` with limit 1000 and affected 1001, and one scripted to affect 1,000 rows shows `affectedRows` 1000."
+covers = ["E07-REQ-02"]
+okrs = []
+invariants = ["INV-6", "INV-7", "INV-9", "INV-19"]
+after = [1, "22.1"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-contracts.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Write SQL and errors for PostgreSQL"
+description = "A developer creates, updates, deletes and upserts PostgreSQL rows through GraphQL or OData and gets the same exact, parameterized PostgreSQL statements for both protocols, with the written rows returned. Database errors come back as registry codes without leaking values."
+verify = "Accepted in the console through story 23.6 (Run mutations and OData writes from the playground): on `sales-pg` with Dry run on, `upsertOrders` shows the `INSERT … ON CONFLICT (\"id\") DO UPDATE SET … RETURNING …` preview, and with Dry run off a create scripted to fail with `23505` shows `unique-violation` with no value."
+covers = ["E07-REQ-03", "E07-REQ-04"]
+okrs = []
+invariants = ["INV-1", "INV-4", "INV-12", "INV-13", "INV-15", "INV-19"]
+after = [1, 2, "21.7", "22.2"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-postgresql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Create, update, delete and upsert rows through /graphql"
+description = "An integrator creates, updates, deletes and upserts rows of one PostgreSQL table with a primary key through `/graphql` mutations, or previews any of them with a dry run, and gets the written rows or a registry error."
+verify = "Accepted in the console through story 23.6 (Run mutations and OData writes from the playground): on `sales-pg` with Dry run off, a `createOrders` run shows `affectedRows` 1 and the item, and `deleteOrders(filter:{})` shows `unbounded-write`."
+covers = ["E07-REQ-05", "E07-REQ-06"]
+okrs = []
+invariants = ["INV-1", "INV-3", "INV-4", "INV-8", "INV-9", "INV-10", "INV-11", "INV-12", "INV-13", "INV-14", "INV-15", "INV-19", "INV-20"]
+after = [1, 2, 3, "21.1", "21.2", "21.5", "22.3"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-contracts.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Write rows by key through /odata (POST, PATCH, PUT, DELETE)"
+description = "An integrator creates, updates, upserts and deletes single PostgreSQL rows by key through `/odata`, or previews any of them with a dry run, and gets standard OData statuses, `Location` headers and entities."
+verify = "Accepted in the console through story 23.6 (Run mutations and OData writes from the playground): on `sales-pg` with Dry run off, `PATCH orders(7)` shows 204, `PUT orders(9)` with `If-None-Match: *` shows 201 with its `Location`, and a PATCH scripted to affect 1,001 rows shows `write-limit-exceeded` with limit 1000 and affected 1001."
+covers = ["E07-REQ-07"]
+okrs = []
+invariants = ["INV-7", "INV-9", "INV-11", "INV-12", "INV-13", "INV-14", "INV-15", "INV-19", "INV-20"]
+after = [1, 2, 3, "21.3", "21.5", "22.5"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md"]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Run mutations and OData writes from the playground"
+description = "A developer runs GraphQL mutations and OData writes against PostgreSQL from the console playground and sees the write result or the write error; with Dry run on, the same write shows its PostgreSQL write SQL without a target call. The playground adds no confirmation step to a write (Decision Y1)."
+verify = "In the console playground on the PostgreSQL connection `sales-pg` (mocked Npgsql driver), a mutation or OData write with Dry run off is sent as exactly one request with no dialog and shows its result; with Dry run on, a two-item `createOrders` shows the PostgreSQL `INSERT … RETURNING …` preview with parameter types and zero target calls; an update scripted to affect 1,001 rows shows `write-limit-exceeded` with limit 1000 and affected 1001; Dry run is never changed by a run."
+covers = ["E07-REQ-08", "E07-REQ-09"]
+okrs = []
+invariants = ["INV-15", "INV-19", "INV-24"]
+after = [4, 5, "22.6"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md"]
+refine = true

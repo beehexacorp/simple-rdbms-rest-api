@@ -1,6 +1,6 @@
 # SQL Safety product requirements v1
 
-> Deferred and ignored (user decision 2026-12-14, P4). Not scheduled.
+> Separate plan for the legacy SQL endpoints, outside the data gateway plan (user decision 2026-12-14, Decision Z1; supersedes the P4 deferral). Not scheduled yet.
 
 Status: draft, updated 2026-12-11. The first tranche contains standalone PostgreSQL and SQL Server adapters (Firebird for SQL Account under research, epic unrefined) and a shared pure CRUD profile. SQL Server targets SQL Server 2008 through 2022 with Microsoft ScriptDom 180.154.0, selecting `TSql100Parser` through `TSql160Parser` by declared version, and Microsoft.Data.SqlClient named `@name` parameters. PostgreSQL targets the validated 18.6, Npgquery 1.2.0 and Npgsql 9.0.4 research baseline. SAP SQL Anywhere targets a bounded 17.0 SP01 dialect and ODBC positional command text. Its engine and driver qualification is an independent release requirement.
 

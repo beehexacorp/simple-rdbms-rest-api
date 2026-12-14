@@ -1,6 +1,6 @@
 # 11 — Search, advanced filter and cursor pagination for system entities
 
-**Answer first.** Every list endpoint of a system entity (connections, annotations, annotation history, snapshots, analyze runs, settings, MCP keys, job definitions, job runs) accepts one contract (decision 2026-12-12): `q` for full-text search, `filter` for an advanced AND/OR filter tree learned from dashboard-v2, `orderBy`, `first` (≤ 1,000) and `after` (opaque cursor). It returns `{ items, pageInfo: { hasNextPage, endCursor } }`. The backend implements it once in `Beehexa.Rdbms.Core` (`ListQuery`, `Page<T>`) over EF Core; the console implements it once in `shared/api/listContract.ts` and `widgets/entity-list`. This contract is for the **system store**; target-database data uses GraphQL/OData ([03](03-graphql.md), [05](05-cursor-pagination.md)).
+**Answer first.** Every list endpoint of a system entity (connections, annotations, annotation history, snapshots, analyze runs, settings, job definitions, job runs; MCP keys are roadmap, Decision Z2) accepts one contract (decision 2026-12-12): `q` for full-text search, `filter` for an advanced AND/OR filter tree learned from dashboard-v2, `orderBy`, `first` (≤ 1,000) and `after` (opaque cursor). It returns `{ items, pageInfo: { hasNextPage, endCursor } }`. The backend implements it once in `Beehexa.Rdbms.Core` (`ListQuery`, `Page<T>`) over EF Core; the console implements it once in `shared/api/listContract.ts` and `widgets/entity-list`. This contract is for the **system store**; target-database data uses GraphQL/OData ([03](03-graphql.md), [05](05-cursor-pagination.md)).
 
 ## Request
 
@@ -33,9 +33,9 @@ Differences from dashboard-v2 (deliberate): operators use the gateway names `eq 
 
 ```json
 { "condition": "AND", "rightOp": [
-  { "leftOp": "dialect", "condition": "in", "rightOp": ["postgresql", "mariadb"] },
+  { "leftOp": "dialect", "condition": "in", "rightOp": ["postgresql", "firebird"] },
   { "condition": "OR", "rightOp": [
-    { "leftOp": "environment", "condition": "eq", "rightOp": "sandbox" },
+    { "leftOp": "health", "condition": "eq", "rightOp": "failing" },
     { "leftOp": "tags", "condition": "contains", "rightOp": "erp" } ] } ] }
 ```
 
@@ -51,12 +51,12 @@ Differences from dashboard-v2 (deliberate): operators use the gateway names `eq 
 
 | Entity | Endpoint | `q` searches | Filter fields | Default order |
 |---|---|---|---|---|
-| Connection | GET `/connections` | name, tags, dialect, host and database (from `redacted_preview`) | dialect, environment, tags, health (`healthy`, `degraded`, `failing`, `unknown`), condition reason, serverVersion, createdAt, lastConnectedAt | `name:asc` |
-| Annotation | GET `/connections/{id}/schema/annotations` | table, column, note, enum labels | kind (table/column), author (`user`/`agent`/`import`, [06](06-analyze-and-annotations.md#annotations-model)), hidden, updatedAt | `table:asc,column:asc` |
+| Connection | GET `/connections` | name, tags, dialect, host and database (from `redacted_preview`) | dialect, tags, health (`healthy`, `degraded`, `failing`, `unknown`), condition reason, serverVersion, createdAt, lastConnectedAt (`environment` is roadmap with MCP, Decision Z2) | `name:asc` |
+| Annotation | GET `/connections/{id}/schema/annotations` | table, column, note, enum labels | kind (table/column), author (`user`/`agent`/`import`, [06](06-analyze-and-annotations.md#annotations-model); `agent` rows exist only once the roadmap MCP tools write them), hidden, updatedAt | `table:asc,column:asc` |
 | Snapshot | GET `/connections/{id}/snapshots` | — (no text) | version, createdAt, hash | `version:desc` |
 | Analyze run | GET `/connections/{id}/analyze-runs` ([06](06-analyze-and-annotations.md#analyze-api-data-plane)) | error code, error message | status, createdAt, finishedAt | `createdAt:desc` |
 | Setting | GET `/system/settings` (catalog keys; `system.mode` excluded, [00](00-system-store-and-bootstrap.md#settings-key-catalog)) | key, description | key prefix, updatedAt, updatedBy | `key:asc` |
-| MCP key | GET `/system/mcp-keys` | name | revoked, createdAt, lastUsedAt | `createdAt:desc` |
+| MCP key (roadmap, Decision Z2) | GET `/system/mcp-keys` | name | revoked, createdAt, lastUsedAt | `createdAt:desc` |
 | Job definition | GET `/system/jobs` | job key, description | enabled, scope, scheduleKind, lastOutcome, updatedAt | `jobKey:asc` |
 | Job run | GET `/system/job-runs` | message, error code | jobKey, connectionId, outcome, trigger, startedAt, durationMs | `startedAt:desc` |
 | Annotation version | GET `…/annotations/{id}/history` | note | author, createdAt | `createdAt:desc` |
@@ -64,7 +64,7 @@ Differences from dashboard-v2 (deliberate): operators use the gateway names `eq 
 ## Response
 
 ```json
-{ "items": [ { "id": "01JF…", "name": "ERP sandbox", "dialect": "postgresql", "environment": "sandbox" } ],
+{ "items": [ { "id": "01JF…", "name": "ERP staging", "dialect": "postgresql", "tags": ["erp"] } ],
   "pageInfo": { "hasNextPage": true, "endCursor": "eyJ2IjoxLC…" } }
 ```
 
@@ -77,7 +77,7 @@ Differences from dashboard-v2 (deliberate): operators use the gateway names `eq 
 | SQLite (default) | FTS5 virtual table `rdbms_search` (entity, id, text) maintained in the same `SaveChanges` transaction; query `MATCH` with prefix tokens |
 | PostgreSQL | `tsvector` generated column + GIN index, `websearch_to_tsquery('simple', unaccent(q))` |
 | SQL Server | `LIKE` over a normalized `search_text` column (Full-Text Search not assumed installed) |
-| MySQL / Oracle / Firebird (flagged) | `LIKE` over `search_text` |
+| MySQL / MariaDB / Firebird (flagged) | `LIKE` over `search_text` |
 
 All providers apply the same normalization (lower case, accents removed) when writing `search_text`, so results match across stores for ASCII and Vietnamese input.
 
@@ -104,3 +104,4 @@ Defined in the [error-code registry](10-minimal-api-catalog.md#error-code-regist
 ## Notes
 
 - Decision: 2026-12-14 (Decision P4, user). The `sensitivity` annotation field is removed: data sensitivity and masking are deferred; `hidden` stays.
+- Decision: 2026-12-14 (Decisions Z2–Z5, user; architect r15). The connection `environment` filter field and the MCP key list are marked roadmap; the filter and response examples use `dialect`, `health` and `tags` instead of `environment`, with the release-1 dialects PostgreSQL and Firebird.

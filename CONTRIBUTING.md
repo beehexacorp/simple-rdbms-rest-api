@@ -12,7 +12,7 @@ Use the [.NET SDK version policy](global.json), [Node.js major](.node-version), 
 | --- | --- |
 | API and engine adapters | [Service source](src/SimpleRDBMSRestfulAPI) and [database access](docs/DatabaseAccess.md) |
 | Dashboard | [Vue source](src/SimpleRDBMSRestfulAPI/wwwroot/dashboard) and [operator documentation](docs/ServiceOperations.md#dashboard-and-request-history) |
-| SQL analysis | [Dialect parser specification](dialect-parser/README.md) and [acceptance gates](docs/NextPlans.md#sql-analysis-deferred) |
+| SQL analysis | [Dialect parser specification](dialect-parser/README.md) and [acceptance gates](docs/ProductRoadmap.md#sql-analysis) |
 | Release and deployment | [Release guide](docs/Releasing.md) |
 
 Keep customer data, internal profiles, credentials, and proprietary drivers out of examples and test fixtures. Use generated data and the [private reporting channel](SECURITY.md#reporting-a-vulnerability) for security issues.

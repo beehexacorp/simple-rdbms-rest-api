@@ -1,5 +1,9 @@
 # Data gateway ticket tree: validation report
 
+Status: findings applied 2026-12-14 (see the [decision log](arch-data-gateway/arch-data-gateway.md#decisions-log) / r13–r14).
+
+> **Superseded counts (replan 2026-12-14, Decisions Z2–Z5).** The tree this report checked (16 epics, 74 entries) was re-cut by the product owner. Release 1 is now 9 UI-visible epics U1–U9 (initiative epic ids 17–25) holding 50 entries (49 stories and 1 spike), all `refined: true`; epics 1–7, 9 and 11 are kept as dropped history, and 28 entries (MCP 8.1–8.4 and the dialect pack epics 10, 12–16) moved to [initiative-data-gateway-roadmap](initiative-data-gateway-roadmap/initiative-data-gateway-roadmap.md). Story refs below are pre-replan refs; the old → new table is in the [sprint plan](initiative-data-gateway/sprint-plan.md#old--new-refs-decision-z4-re-cut-2026-12-14). The findings themselves are unchanged history.
+
 Date: 2026-12-14. Mode: read-only. No ticket, epic, spec or design file was changed. This report is the only file written.
 Workflow: `bmad-agent-po` (Sofia, the product owner) → VALIDATE, run headless. The checks are the **Ticket**, **Set** and **Dependencies** sections of `validate-checks.md`, applied to each epic, plus the Tree check applied to the spec index.
 Scope: 16 epic folders under `bmad-output/`. That is 7 slice epics (R1–R7), the core pipeline epic, and 8 dialect pack epics; the brief said 15, but 7 + 1 + 8 = 16. The spec index `spec-data-gateway/spec-data-gateway.md` is also in scope. The deferred SQL Safety epics are out of scope and were not opened.

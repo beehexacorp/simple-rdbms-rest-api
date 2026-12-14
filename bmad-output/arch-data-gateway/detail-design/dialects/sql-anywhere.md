@@ -1,5 +1,7 @@
 # Dialect — SAP SQL Anywhere
 
+**Roadmap — not in this plan (Decision Z3, user, 2026-12-14).** Release 1 ships only the PostgreSQL (reference) and Firebird dialect packs. This design is kept for the Product Roadmap item [Further dialect adapters](../../../../docs/ProductRoadmap.md#further-dialect-adapters); SAP SQL Anywhere is roadmap position 1 (order: SAP SQL Anywhere 1, MySQL 2, MariaDB 3, SQL Server 2012+ 4, SQL Server 2008 / 2008 R2 5; Oracle set aside). It binds no release-1 slice, and its sources, versions and decisions are rechecked before the pack returns to a plan.
+
 **Answer first.** This file is the canonical detail design of the `sqlanywhere` dialect. It covers how the gateway:
 
 - connects;
@@ -17,8 +19,8 @@ Status: **Refined 2026-12-14.** Every row below is checked against the SAP SQL A
 | Versions | SAP SQL Anywhere 17 (major below 17 → `server-version-unsupported`) |
 | `SyntaxFor(ServerInfo)` variants | One: `SqlAnywhere17Syntax` for every major ≥ 17 (older versions in a later plan) |
 | Driver | Windows: SAP .NET Core provider `Sap.Data.SQLAnywhere.Core.v2.1` from the SAP client install (SA-D1). Linux: SQL Anywhere 17 ODBC driver `libdbodbc17_r.so` through `System.Data.Odbc` (SA-D1). Neither is on NuGet; SAP binaries are never redistributed |
-| Connect story | [Connect to SAP SQL Anywhere](../../../initiative-data-gateway/tickets/epic-gw-dialect-sql-anywhere/tickets/story-connect-sql-anywhere.md) (Decision P1) |
-| Delivery epic (dialect pack) | [epic-gw-dialect-sql-anywhere](../../../initiative-data-gateway/tickets/epic-gw-dialect-sql-anywhere/epic-gw-dialect-sql-anywhere.md) |
+| Connect story | [Connect to SAP SQL Anywhere](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-anywhere/tickets/story-connect-sql-anywhere.md) (Decision P1) |
+| Delivery epic (dialect pack) | [epic-gw-dialect-sql-anywhere](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-anywhere/epic-gw-dialect-sql-anywhere.md) |
 | Research digest | [dialect-sql-anywhere](../../../research-data-gateway/digests/dialect-sql-anywhere.md) |
 
 ## Sources read
@@ -315,7 +317,7 @@ Nullable order column `shipped_at ASC`, then `total DESC, id`:
 SELECT TOP 11 "id", "total", "shipped_at" FROM "sales"."orders" WHERE (("shipped_at" > ? OR "shipped_at" IS NULL) OR ("shipped_at" = ? AND "total" < ?) OR ("shipped_at" = ? AND "total" = ? AND "id" > ?)) ORDER BY CASE WHEN "shipped_at" IS NULL THEN 1 ELSE 0 END, "shipped_at", "total" DESC, "id"
 ```
 
-Create with returned row (generated `id`): `INSERT INTO "sales"."orders" ("customer_id", "status", "total", "created_at") VALUES (?, ?, ?, ?)`, then `SELECT @@identity`, then `SELECT "id", "customer_id", "status", "total", "created_at", "shipped_at" FROM "sales"."orders" WHERE "id" = ?`, all in one transaction. Upsert: `INSERT INTO "sales"."orders" ("id", "customer_id", "status", "total", "created_at", "shipped_at") ON EXISTING UPDATE VALUES (?, ?, ?, ?, ?, ?)`, then the read-back by `id`. Every golden is listed in the [Read SQL](../../../initiative-data-gateway/tickets/epic-gw-dialect-sql-anywhere/tickets/story-read-sql-sql-anywhere.md) and [Write SQL and errors](../../../initiative-data-gateway/tickets/epic-gw-dialect-sql-anywhere/tickets/story-write-sql-sql-anywhere.md) stories.
+Create with returned row (generated `id`): `INSERT INTO "sales"."orders" ("customer_id", "status", "total", "created_at") VALUES (?, ?, ?, ?)`, then `SELECT @@identity`, then `SELECT "id", "customer_id", "status", "total", "created_at", "shipped_at" FROM "sales"."orders" WHERE "id" = ?`, all in one transaction. Upsert: `INSERT INTO "sales"."orders" ("id", "customer_id", "status", "total", "created_at", "shipped_at") ON EXISTING UPDATE VALUES (?, ?, ?, ?, ?, ?)`, then the read-back by `id`. Every golden is listed in the [Read SQL](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-anywhere/tickets/story-read-sql-sql-anywhere.md) and [Write SQL and errors](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-anywhere/tickets/story-write-sql-sql-anywhere.md) stories.
 
 ## Decisions and open items
 
@@ -344,7 +346,7 @@ Run only on a DevOps-provided SAP SQL Anywhere 17 database that the user designa
 
 ## Testing
 
-The CI gate is golden tests from QueryIR, through the base SQL generator with this dialect pack, to the exact SAP SQL Anywhere SQL and parameters, plus tests with mocked drivers. Protocol → QueryIR is tested once in the core translators ([13](../13-core-pipeline-and-dialect-packs.md#testing-at-the-seams), Decision P1). A designated real-DB test checks the [claims above](#real-db-claims) and the [Real-DB claims list](../../../initiative-data-gateway/tickets/epic-gw-r7-mcp-and-remaining/tickets/spike-real-db-verification.md). It is opt-in (`[Trait("Category","RealDb")]`) and runs only when the user provides a DevOps environment and designates the test. Every resource the test created in that database (rows, tables, views, schemas, users) is removed afterwards, and the removal is reported ([testing policy](../../arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
+The CI gate is golden tests from QueryIR, through the base SQL generator with this dialect pack, to the exact SAP SQL Anywhere SQL and parameters, plus tests with mocked drivers. Protocol → QueryIR is tested once in the core translators ([13](../13-core-pipeline-and-dialect-packs.md#testing-at-the-seams), Decision P1). A designated real-DB test checks the [claims above](#real-db-claims) and the [Real-DB claims list](../../../initiative-data-gateway/tickets/epic-gw-u9-firebird-end-to-end/tickets/spike-real-db-verification.md). It is opt-in (`[Trait("Category","RealDb")]`) and runs only when the user provides a DevOps environment and designates the test. Every resource the test created in that database (rows, tables, views, schemas, users) is removed afterwards, and the removal is reported ([testing policy](../../arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
 
 ### Golden files and runner
 
@@ -382,6 +384,7 @@ The analyze scope is `Include = ["sales.*"]`, `Exclude = ["*.tmp_*"]`, so `dbo.l
 
 ## Notes
 
-- Decision: 2026-12-14 (P1 consolidation). Aligned with the consolidated core contract ([core story 1](../../../initiative-data-gateway/tickets/epic-gw-core-pipeline/tickets/story-define-neutral-contracts-and-registry.md)): `ITypeMapper.Supports`, `IsLob`, comments and row estimate, `ServerInfo` for the schema reader, the `HealthCheckSql` default, `SchemaScopeMatcher` with `IncludeViews`, `CatalogFingerprint.Fold`, `MaxLikePatternBytes`, `IErrorMapper.MapOther`, the `LiteralGuard` escape allowance, advisory `CommandTimeout`, and the `ProjectColumn` fallback for `numeric(p > 28)`.
+- Decision: 2026-12-14 (P1 consolidation). Aligned with the consolidated core contract ([core story 1](../../../initiative-data-gateway/tickets/epic-gw-u3-connect-to-postgresql/tickets/story-define-neutral-contracts-and-registry.md)): `ITypeMapper.Supports`, `IsLob`, comments and row estimate, `ServerInfo` for the schema reader, the `HealthCheckSql` default, `SchemaScopeMatcher` with `IncludeViews`, `CatalogFingerprint.Fold`, `MaxLikePatternBytes`, `IErrorMapper.MapOther`, the `LiteralGuard` escape allowance, advisory `CommandTimeout`, and the `ProjectColumn` fallback for `numeric(p > 28)`.
 - Decision: 2026-12-14 (Decision P3). `DEFAULT AUTOINCREMENT` keys: omitted → generated and read through `SELECT @@identity`; supplied → written as given. `IdentityOverride = None` (S5, SA-RDB-9).
 - Decision: 2026-12-14 (Decision Y11, architect; SAA-5). The `Display` fallback for a null `base_type_str` is confirmed for sized types (`varchar` width 20 → `varchar(20)`, as the Analyze story case SAA-5 expects) and corrected for fixed-size types, which show the domain name only.
+- Decision: 2026-12-14 (Decisions Z2–Z5, user; architect r15). SAP SQL Anywhere moved to the product roadmap (Decision Z3) at position 1; a roadmap banner was added under the title. The design content is unchanged and binds no release-1 slice.

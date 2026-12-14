@@ -6,7 +6,7 @@
 - **Upsert is `UPDATE … WITH (UPDLOCK, SERIALIZABLE)` followed by `INSERT … SELECT … WHERE NOT EXISTS`, not `MERGE`.** Microsoft warns that `MERGE` can introduce complicated concurrency issues.
 - **The parameter limit per command is 2,098, not 2,100.** `sp_executesql` uses two of the 2,100 parameters itself.
 
-All sources were accessed on 2026-12-14. This digest feeds the [SQL Server 2012+ dialect design](../../arch-data-gateway/detail-design/dialects/sql-server.md) and the [dialect epic](../../initiative-data-gateway/tickets/epic-gw-dialect-sql-server/epic-gw-dialect-sql-server.md). The [SQL Server 2008 digest](dialect-sql-server-2008.md) holds only the differences.
+All sources were accessed on 2026-12-14. This digest feeds the [SQL Server 2012+ dialect design](../../arch-data-gateway/detail-design/dialects/sql-server.md) and the [dialect epic](../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-server/epic-gw-dialect-sql-server.md). The [SQL Server 2008 digest](dialect-sql-server-2008.md) holds only the differences.
 
 | Item | Value |
 |---|---|

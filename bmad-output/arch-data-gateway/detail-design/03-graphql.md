@@ -12,7 +12,7 @@
 | Sort | `orderBy: [{ created_at: ASC }, { id: ASC }]` (list of single-key objects, decision L) | `order_by: { col: asc }` |
 | Mutations | `createOrders`, `updateOrders(filter, item)`, `deleteOrders(filter)`, `upsertOrders(item)` (R6, Decision N 2026-12-14) | `insert_orders`, `update_orders(_set)`, `insert_orders(on_conflict)` |
 
-Reason: the operator set maps 1:1 to QueryIR nodes ([02](02-query-ir-and-dialects.md)) and to the DAB source we learn cursor and filter algorithms from. MCP tools and the query guide use the same names ([07](07-mcp.md#query-language)).
+Reason: the operator set maps 1:1 to QueryIR nodes ([02](02-query-ir-and-dialects.md)) and to the DAB source we learn cursor and filter algorithms from. The MCP tools and the query guide (roadmap, Decision Z2) use the same names ([07](07-mcp.md#query-language)).
 
 ## Headers
 
@@ -28,12 +28,12 @@ Reason: the operator set maps 1:1 to QueryIR nodes ([02](02-query-ir-and-dialect
 | Rule | Example |
 |---|---|
 | Entity name = `schema_table` lower snake, `public`/`dbo` schema omitted | `sales.Order Lines` → `sales_order_lines` |
-| Invalid chars → `_`; leading digit → prefix `t_` | `2024data` → `t_2024data` |
-| Collision → suffix `_2`, `_3` in snapshot order | |
-| Column names same rules; original name in description | |
+| Invalid chars → `_`; leading digit or leading `__` (reserved for introspection, GraphQL October 2021 §2.1.9) → prefix `t_`, before collision resolution (Decision Y15) | `2024data` → `t_2024data`; `__row_id` → `t___row_id` |
+| Collision → suffix `_2`, `_3` in snapshot order, counted against entity names and the generated type names of earlier entities (`_edge`, `_connection`, `_filter_input`, `_orderBy_input`, `_create_input`, `_update_input`, `_upsert_input`, `_mutation_result`) ([13a entity naming](13-core-pipeline-contracts.md#entity-naming)) | table `orders_edge` beside `orders` → `orders_edge_2` |
+| Column names same rules, with `and` and `or` reserved for the filter combinators; original name in description | column `or` → `or_2` |
 | Hidden columns and unsupported types omitted | |
 | Annotations → `"""description"""` (see 06) | |
-| Read-only tables (views, no PK) get no mutation fields | |
+| Read-only tables (views, no PK, non-transactional storage per Decision Y18) get no mutation fields | |
 
 Generated SDL for `orders`:
 
@@ -85,7 +85,7 @@ SDL is served at `GET /api/v1/connections/{id}/schema.graphql` and printed with 
 
 ### Filter input types and custom scalars (R4)
 
-Moved verbatim from [R4 story 2](../../initiative-data-gateway/tickets/epic-gw-r4-schema-and-monitoring/tickets/story-developers-read-the-generated-graphql-sdl-and-odata-metadata.md) on 2026-12-14 (Refined Story standard: the story keeps the acceptance, the design keeps the contract). The SDL builder gives each column the filter input of its `ScalarType`:
+Moved verbatim from [R4 story 2](../../initiative-data-gateway/tickets/epic-gw-u5-preview-postgresql-sql/tickets/story-developers-read-the-generated-graphql-sdl-and-odata-metadata.md) on 2026-12-14 (Refined Story standard: the story keeps the acceptance, the design keeps the contract). The SDL builder gives each column the filter input of its `ScalarType`:
 
 | GraphQL filter input | `ScalarType` | Operators |
 |---|---|---|
@@ -101,27 +101,27 @@ Custom scalars are declared only when used, with a description of their JSON for
 
 ### Schema projection and data-plane wiring contracts (R4)
 
-Moved verbatim from [R4 story 2](../../initiative-data-gateway/tickets/epic-gw-r4-schema-and-monitoring/tickets/story-developers-read-the-generated-graphql-sdl-and-odata-metadata.md) on 2026-12-14. One projection step merges the current snapshot with the annotations ([06 merge](06-analyze-and-annotations.md#merge-into-descriptions)) into a `SchemaProjection`: the effective snapshot (annotation `hidden` applied), the shared `EntityNameMap` and the descriptions. `ProjectionHash = "sha256:" + hex(SHA-256(snapshotHash + ":" + annotationsVersion))`; the effective snapshot keeps the snapshot `Hash`, so a note edit never invalidates a cursor. The OData side (CSDL serializer, `$metadata`, service document) is in [04 metadata and dry-run routes](04-odata.md#metadata-and-dry-run-routes-r4).
+Moved verbatim from [R4 story 2](../../initiative-data-gateway/tickets/epic-gw-u5-preview-postgresql-sql/tickets/story-developers-read-the-generated-graphql-sdl-and-odata-metadata.md) on 2026-12-14. One projection step merges the current snapshot with the annotations ([06 merge](06-analyze-and-annotations.md#merge-into-descriptions)) into a `SchemaProjection`: the effective snapshot (annotation `hidden` applied), the shared `EntityNameMap` and the descriptions. `ProjectionHash = "sha256:" + hex(SHA-256(snapshotHash + ":" + annotationsVersion))`; the effective snapshot keeps the snapshot `Hash`, so a note edit never invalidates a cursor. The OData side (CSDL serializer, `$metadata`, service document) is in [04 metadata and dry-run routes](04-odata.md#metadata-and-dry-run-routes-r4).
 
 ```csharp
-// Beehexa.Rdbms.Gateway/Features/SchemaCatalog/Projection/ — consumed by Data Access (R5, R6) and Agent Access (R7)
+// Beehexa.Rdbms.Gateway/Features/SchemaCatalog/Projection/ — consumed by Data Access (R5, R6); Agent Access (R7) is roadmap (Decision Z2)
 public sealed record SchemaProjection(string ConnectionId, int SnapshotVersion, string SnapshotHash, long AnnotationsVersion,
     string ProjectionHash, SchemaSnapshot Effective, EntityNameMap Names,
     IReadOnlyDictionary<string, string> Descriptions);  // "schema.table" and "schema.table.column" → merged description
 public interface ISchemaProjectionProvider             // read-through the data-plane read cache; invalidated with the snapshot and on annotation writes
 { ValueTask<Result<SchemaProjection>> GetAsync(string connectionId, CancellationToken ct); } // connection-not-found | not-analyzed | store-unavailable
 public sealed class GraphQlSdlBuilder { public GraphQLDocument Build(SchemaProjection projection); public ValueTask<string> PrintAsync(GraphQLDocument document); } // SDLPrinter
-public sealed class CsdlSerializer { public string Write(IEdmModel model); }                                                                 // CsdlWriter.TryWriteCsdl
+public sealed class CsdlSerializer { public string Write(IEdmModel model); }                                                                 // IEdmModel.Validate, then CsdlWriter.TryWriteCsdl (Decision Y13)
 public sealed class ProjectionEdmModelProvider : IEdmModelProvider;    // core story 4 port; returns the model built with descriptions for the projection that owns the effective snapshot
 
 // Beehexa.Rdbms.Gateway/Features/DataAccess/
-public sealed record DataAccessContext(ConnectionContext Connection, SchemaProjection Projection, string Environment, bool CredentialsReadable);
+public sealed record DataAccessContext(ConnectionContext Connection, SchemaProjection Projection, bool CredentialsReadable); // release 1: no Environment (Decision Z2)
 public interface IDataAccessContextResolver
 { ValueTask<Result<DataAccessContext>> ResolveAsync(string? connectionIdHeader, CancellationToken ct); } // connection-id-missing | connection-not-found | not-analyzed | store-unavailable
 public sealed record DataAccessHeaders(bool DryRun, RequestOptions Options);
 public static class DataAccessHeaderParser { public static Result<DataAccessHeaders> Parse(IHeaderDictionary headers); }
 
-// Beehexa.Rdbms.Gateway/Features/DataAccess/DryRunQuery/ — shared by /graphql, /odata and MCP rdbms_validate_query
+// Beehexa.Rdbms.Gateway/Features/DataAccess/DryRunQuery/ — shared by /graphql and /odata (and MCP rdbms_validate_query when MCP returns from the roadmap)
 public sealed record DryRunParameter(string Name, string Type, string NativeType);       // Type = ScalarType; NativeType = NativeColumnType.Display
 public sealed record DryRunStatement(string Role, string Sql, IReadOnlyList<DryRunParameter> Parameters);
 public sealed record DryRunPreview(string Operation, string Table, string Sql, IReadOnlyList<DryRunParameter> Parameters,
@@ -158,7 +158,7 @@ flowchart LR
 
 ### SDL, CSDL and wiring tests (R4)
 
-Moved from [R4 story 2](../../initiative-data-gateway/tickets/epic-gw-r4-schema-and-monitoring/tickets/story-developers-read-the-generated-graphql-sdl-and-odata-metadata.md) on 2026-12-14 (test-file paths dropped; golden roots kept as decisions). Fixtures: the core `sales-snapshot.json` ([core story 1](../../initiative-data-gateway/tickets/epic-gw-core-pipeline/tickets/story-define-neutral-contracts-and-registry.md)) and a new `scalars-snapshot.json` (`sales.all_types`: PK `id` Int64 identity plus one nullable column of each of the 17 `ScalarType` values), added to the core Testing library so each dialect's Analyze story reuses it for its SDL and CSDL fragment goldens. SDL goldens live under `goldens/r4/sdl/`, CSDL goldens under `goldens/r4/csdl/`, compared byte for byte. API cases run in-process (`WebApplicationFactory<Program>`) with a SQLite in-memory store seeded with an analyzed connection `01JFFIXTURE0000000000000000` (dialect `fake`, stored capabilities, policy 50/30/writes/count), the registry holding `FakeDialectPack` ([core story 8](../../initiative-data-gateway/tickets/epic-gw-core-pipeline/tickets/story-run-pipeline-end-to-end-with-fake-pack.md)) and a driver spy on its connection factory. No database is involved. Package APIs used, confirmed 2026-12-14 on nuget.org and with a throw-away net10.0 probe: GraphQL-Parser 9.5.1 prints an AST with `new SDLPrinter(options).PrintAsync(ASTNode, TextWriter)`; Microsoft.OData.Edm 9.1.0 offers `CsdlWriter.TryWriteCsdl(IEdmModel, XmlWriter, out IEnumerable<EdmError>)` without the 7.x `CsdlTarget` argument.
+Moved from [R4 story 2](../../initiative-data-gateway/tickets/epic-gw-u5-preview-postgresql-sql/tickets/story-developers-read-the-generated-graphql-sdl-and-odata-metadata.md) on 2026-12-14 (test-file paths dropped; golden roots kept as decisions). Fixtures: the core `sales-snapshot.json` ([core story 1](../../initiative-data-gateway/tickets/epic-gw-u3-connect-to-postgresql/tickets/story-define-neutral-contracts-and-registry.md)) and a new `scalars-snapshot.json` (`sales.all_types`: PK `id` Int64 identity plus one nullable column of each of the 17 `ScalarType` values), added to the core Testing library so each dialect's Analyze story reuses it for its SDL and CSDL fragment goldens. SDL goldens live under `goldens/r4/sdl/`, CSDL goldens under `goldens/r4/csdl/`, compared byte for byte. API cases run in-process (`WebApplicationFactory<Program>`) with a SQLite in-memory store seeded with an analyzed connection `01JFFIXTURE0000000000000000` (dialect `fake`, stored capabilities, policy 50/30/writes/count), the registry holding `FakeDialectPack` ([core story 8](../../initiative-data-gateway/tickets/epic-gw-u5-preview-postgresql-sql/tickets/story-compile-graphql-and-odata-through-the-golden-harness-and-dry-run-pipeline.md)) and a driver spy on its connection factory. No database is involved. Package APIs used, confirmed 2026-12-14 on nuget.org and with a throw-away net10.0 probe: GraphQL-Parser 9.5.1 prints an AST with `new SDLPrinter(options).PrintAsync(ASTNode, TextWriter)`; Microsoft.OData.Edm 9.1.0 offers `CsdlWriter.TryWriteCsdl(IEdmModel, XmlWriter, out IEnumerable<EdmError>)` without the 7.x `CsdlTarget` argument.
 
 ## Filter grammar and parsing (DAB approach)
 
@@ -241,7 +241,7 @@ Update:
 
 ## Mutation endpoint contract (R6)
 
-Moved unchanged from [R6 story 1](../../initiative-data-gateway/tickets/epic-gw-r6-mutations/tickets/story-graphql-create-update-delete.md) on 2026-12-14 (product owner; the story keeps the acceptance cases).
+Moved unchanged from [R6 story 1](../../initiative-data-gateway/tickets/epic-gw-u7-write-postgresql-rows/tickets/story-graphql-create-update-delete.md) on 2026-12-14 (product owner; the story keeps the acceptance cases).
 
 - A real mutation answers 200 `{ "data": { "<field>": { "affectedRows": n, "items": [...] } }, "extensions": { "durationMs": d, "compiledSqlHash": h } }`.
 - `affectedRows` is the executor's affected-row count (sum of the `Main` counts), passed through unchanged; for `upsertX` the executor has already normalized it to 1 per upserted row, so the endpoint adds no per-dialect rule.
@@ -304,11 +304,11 @@ The API is neutral: header `X-Dry-Run: true` → dry run; header absent → real
 
 ```json
 { "data": null, "extensions": { "dryRun": true, "operation": "select", "table": "sales.orders",
-  "sql": "SELECT TOP (51) [id], ... WHERE ([status] IN (@p0, @p1)) ...",
-  "parameters": [ { "name": "@p0", "type": "String", "nativeType": "nvarchar(20)" }, { "name": "@p1", "type": "String", "nativeType": "nvarchar(20)" } ] } }
+  "sql": "SELECT \"id\", ... WHERE (\"status\" IN (@p0, @p1)) ... LIMIT 51",
+  "parameters": [ { "name": "@p0", "type": "String", "nativeType": "varchar(20)" }, { "name": "@p1", "type": "String", "nativeType": "varchar(20)" } ] } }
 ```
 
-Dry run applies to queries and mutations alike, so a mutation can be previewed without changing data. It is one use case (`DryRunQuery`) shared by `/graphql`, `/odata` and MCP `rdbms_validate_query` ([07](07-mcp.md)). Execution guards that need the target (`statement-timeout`, `database-error`, `schema-drift`) cannot occur in a dry run.
+Dry run applies to queries and mutations alike, so a mutation can be previewed without changing data. It is one use case (`DryRunQuery`) shared by `/graphql` and `/odata`; MCP `rdbms_validate_query` ([07](07-mcp.md)) reuses it when MCP returns from the roadmap (Decision Z2). Execution guards that need the target (`statement-timeout`, `database-error`, `schema-drift`) cannot occur in a dry run.
 
 ## Error mapping
 
@@ -329,7 +329,7 @@ Parse and validation errors return **HTTP 400** with `errors[]` and `extensions.
 | `credentials-unreadable` | Connection secret cannot be decrypted ([00](00-system-store-and-bootstrap.md#startup-sequence)) |
 | `statement-timeout` | Executor |
 | `schema-drift` | Driver says a table or column is missing: snapshot is behind the database; run analyze |
-| `database-error` | Other driver error; message sanitized, provider error number kept |
+| `database-error` | Other driver error: fixed message `The database reported an error.` and the extension `sqlState` when the pack's `IErrorMapper.SqlStateOf` returns one (PostgreSQL SQLSTATE; Firebird `FbException.SQLSTATE`), as in [13a read and write execution](13-core-pipeline-contracts.md#read-and-write-execution); no driver message and no provider or GDS error number |
 
 ```json
 { "errors": [ { "message": "updateOrders requires a non-empty filter", "path": ["updateOrders"],
@@ -338,7 +338,7 @@ Parse and validation errors return **HTTP 400** with `errors[]` and `extensions.
 
 ## Package API `beehexa.graphql.query_parser`
 
-Note (2026-12-14): no package with this name is published on nuget.org or on the HexaSync private feed. It is our own project `Beehexa.Rdbms.GraphQL` ([09](09-structure-fsd-ddd.md)). The runtime translator contract is `GraphQlTranslator : IQueryTranslator<GraphQlRequest>` in [13a GraphQL translator](13-core-pipeline-contracts.md#graphql-translator), built by [core story 3](../../initiative-data-gateway/tickets/epic-gw-core-pipeline/tickets/story-translate-graphql-to-queryir.md); it supersedes `GraphQLQueryParser` below for request translation ([13 Notes](13-core-pipeline-and-dialect-packs.md#notes)).
+Note (2026-12-14): no package with this name is published on nuget.org or on the HexaSync private feed. It is our own project `Beehexa.Rdbms.GraphQL` ([09](09-structure-fsd-ddd.md)). The runtime translator contract is `GraphQlTranslator : IQueryTranslator<GraphQlRequest>` in [13a GraphQL translator](13-core-pipeline-contracts.md#graphql-translator), built by [core story 3](../../initiative-data-gateway/tickets/epic-gw-u5-preview-postgresql-sql/tickets/story-translate-graphql-to-queryir.md); it supersedes `GraphQLQueryParser` below for request translation ([13 Notes](13-core-pipeline-and-dialect-packs.md#notes)).
 
 ```csharp
 public sealed class GraphQLSchemaBuilder {
@@ -363,7 +363,7 @@ The package depends only on `beehexa.rdbms.core` and GraphQL-Parser. It does not
 
 ## Delivery and testing (Decision N, 2026-12-14)
 
-Delivery (Decision P1, 2026-12-14, see [13](13-core-pipeline-and-dialect-packs.md#plan-impact-decision-p1)): the [core pipeline epic](../../initiative-data-gateway/tickets/epic-gw-core-pipeline/epic-gw-core-pipeline.md) owns the GraphQL → QueryIR translator (reads, mutations and upsert), the validator and the base SQL generators; R4 generates the SDL; R5 ships the `/graphql` read endpoint, cursor pages and the playground, and R6 the `create`/`update`/`delete`/`upsert` mutation endpoint, both accepted first on Firebird (the reference dialect); each dialect's read and write SQL are the Read SQL and Write SQL and errors stories of its dialect pack, shared by GraphQL and OData, in the order of Decision O1 (Firebird → SAP SQL Anywhere → PostgreSQL → MySQL → MariaDB → SQL Server 2012+ → SQL Server 2008 / 2008 R2; Oracle ignored for now; Decision O3); MCP tools follow in R7. Testing follows the [spine testing policy](../arch-data-gateway.md#testing-policy-decisions-n4-and-o2): golden SQL with mocked drivers by default; real-DB tests only when designated (`[Trait("Category","RealDb")]`), with mandatory cleanup.
+Delivery (Decision P1, 2026-12-14, see [13](13-core-pipeline-and-dialect-packs.md#plan-impact-decision-p1)): the [core pipeline epic](../../initiative-data-gateway/tickets/epic-gw-core-pipeline/epic-gw-core-pipeline.md) owns the GraphQL → QueryIR translator (reads, mutations and upsert), the validator and the base SQL generators; R4 generates the SDL; R5 ships the `/graphql` read endpoint, cursor pages and the playground, and R6 the `create`/`update`/`delete`/`upsert` mutation endpoint, both accepted first on PostgreSQL (the reference dialect, Decision Z3) in the UI-visible slices U5 (dry-run preview), U6 (reads) and U7 (writes) of the [spine](../arch-data-gateway.md#delivery-slices) (Decision Z4); each dialect's read and write SQL are the Read SQL and Write SQL and errors stories of its dialect pack, shared by GraphQL and OData: PostgreSQL, then Firebird in U9; the other packs are roadmap (Decision Z3; O3 story structure kept); MCP tools are roadmap (Decision Z2). Testing follows the [spine testing policy](../arch-data-gateway.md#testing-policy-decisions-n4-and-o2): golden SQL with mocked drivers by default; real-DB tests only when designated (`[Trait("Category","RealDb")]`), with mandatory cleanup.
 
 ## Notes
 
@@ -372,3 +372,6 @@ Delivery (Decision P1, 2026-12-14, see [13](13-core-pipeline-and-dialect-packs.m
 - Decision: 2026-12-14 (Decisions Y1, Y4, Y6, Y7; user and architect R&D). No confirmation exists for any mutation; the console Dry run toggle is off by default. Create idempotency is not supported in this phase. `@include` and `@skip` return `validation-failed`; a null inside `in` returns `use-is-null`; Json/Xml filters other than `isNull` and string operators on non-String columns return `type-mismatch`.
 - Decision: 2026-12-14 (Decision Y11, architect; divergences from the E07 refinement). `orders_upsert_input.id` is optional (a single-column identity PK, per the P3 clarification); the error mapping lists `write-limit-exceeded`.
 - Decision: 2026-12-14 (Decision P3 clarification, user). An upsert whose `item` omits a single-column identity PK is rendered as an insert and the database generates the key; a missing non-identity PK column stays `validation-failed`.
+- Decision: 2026-12-14 (Decision Y15, architect R&D; PR review finding 3). Generated names could break the SDL: a column `__id` gave a field that GraphQL reserves ([October 2021 §2.1.9 Names](https://spec.graphql.org/October2021/#sec-Names): any Name within a GraphQL type system "must not start with two underscores `__` unless it is part of the introspection system"), and a table `orders_edge` gave the same type name as the edge type of `orders`. `EntityNaming` now escapes a leading `__` before collision resolution and allocates names against the generated type names and the filter combinators; the SDL builder and the GraphQL translator read the same `EntityNameMap` ([13a entity naming](13-core-pipeline-contracts.md#entity-naming)).
+- Decision: 2026-12-14 (Decisions Z2–Z5, user; architect r15). `DataAccessContext` has no `Environment` in release 1 (the environment is roadmap with MCP and was read by no data-access decision; the playground shows the connection name from the connection DTO). The dry-run use case is shared by `/graphql` and `/odata`; the MCP `rdbms_validate_query` reuse and the MCP query-guide naming are marked roadmap. The dry-run example shows PostgreSQL SQL, and the delivery paragraph names PostgreSQL as the reference dialect and slices U5–U7 and U9.
+- Decision: 2026-12-14 (architect r16). The `database-error` row follows 13a and the PostgreSQL and Firebird designs: the error carries the extension `sqlState` from `IErrorMapper.SqlStateOf`, not a provider error number. `providerErrorNumber` stays a field of the connect failures in [01](01-connections.md#categorized-connect-failures).

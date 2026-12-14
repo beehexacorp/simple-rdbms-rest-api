@@ -1,5 +1,7 @@
 # Validate (read-only): prd-data-gateway.md against the initiative `prd` template, 2026-12-14
 
+Status: findings applied 2026-12-14 (see the [decision log](../arch-data-gateway/arch-data-gateway.md#decisions-log) / r13–r14).
+
 Ran: `bmad-agent-pm` (John) → `bmad-facilitate`, intent validate, template `prd` 1.5.0, rubric `rubric-planning`, Standard depth. Verdict: 3 blockers, 4 major, 8 minor.
 
 ## Findings

@@ -30,6 +30,8 @@ Every OData read and key-addressed write of 04 becomes the same QueryIR as the e
 - **REQ-04 — Page size:** WHEN a read carries `Prefer: odata.maxpagesize`, the translator shall use it as the page size before `X-Page-Size`.
 - **REQ-04 — Top:** WHEN a read carries `$top`, the translator shall set it as the total cap, not the page size.
 - **REQ-04 — EdmModel:** WHEN the translator or R4 needs the model, `EdmModelBuilder` shall build it from the snapshot under the 13a build rules.
+- **REQ-04 — Keyless set:** WHEN a visible table or view has no PK and no all-NOT-NULL unique key, `EdmModelBuilder` shall expose it as a complex type read through a parameterless function import of the same name, not as an entity set without a key (Decision Y13).
+- **REQ-04 — Keyless read:** WHEN a GET names a keyless set, with or without `()`, the translator shall translate it as a collection read with the same options as an entity set.
 - **REQ-04 — Model cache:** WHEN the same snapshot is asked for again, `EdmModelCache` shall return the cached model and keep at most 200 models.
 - **REQ-04 — Unknown set:** IF the path names no entity set, THEN the translator shall return `unknown-entity` (404).
 - **REQ-04 — Bad path:** IF the path holds segments beyond the entity set and the key, THEN the translator shall return `validation-failed`.
@@ -70,7 +72,8 @@ These cases use the fixture snapshot, the `FakeCursorCodec` of [13a shared test 
 | AC4-14 | Exceptional | `PATCH open_orders(1)`; `PUT open_orders(1)`; `GET open_orders(1)` | Translate each | `table-read-only`; `upsert-not-supported`; `validation-failed` |
 | AC4-15 | Exceptional | `PUT orders(7)` body with `"id":8`; `POST orders` body `[1]`; `PATCH orders(7)` body `{"nope":1}` | Translate each | `validation-failed`; `validation-failed`; `unknown-column` |
 | AC4-16 | Exceptional | Header `X-Cursor-Columns: created_at` with `$orderby=id`; `GET audit_log?$skiptoken=tok-42` | Translate each | `cursor-order-mismatch`; `cursor-requires-unique-key` |
-| AC4-17 | Contract | `EdmModelBuilder.Build(fixture)` | Inspect the model | Entity sets `orders`, `order_lines`, `customers`, `customers_pk`, `documents`, `open_orders`, `audit_log`, `archive_*`, `t_2024data`; no `secret_table`, no `internal_note`; `orders` key `id` with `Core.Computed`; `customers` keyed by `email`; `open_orders` and `audit_log` without key and with the three restrictions = false; `total` is `Edm.Decimal` with `Precision 12` and `Scale 2` |
+| AC4-17 | Contract | `EdmModelBuilder.Build(fixture)` | Inspect the model and run `IEdmModel.Validate` | Entity sets `orders`, `order_lines`, `customers`, `customers_pk`, `documents`, `archive_*`, `t_2024data`; no `secret_table`, no `internal_note`; `orders` key `id` with `Core.Computed`; `customers` keyed by `email` and with the three restrictions = false; `open_orders` and `audit_log` are not entity sets: each is a complex type, a non-composable function in the namespace `<model namespace>.Keyless` returning `Collection(<complex type>)`, and a function import with `IncludeInServiceDocument` true (Decision Y13); every entity type has a key and `Validate` returns no error; `total` is `Edm.Decimal` with `Precision 12` and `Scale 2` |
+| AC4-17b | Happy (Decision Y13) | The fixture model | Translate `GET open_orders?$filter=status eq 'open'&$orderby=id&$select=id&$top=5` and `GET open_orders()` with the same options | Both give the same `Select` IR on `sales.open_orders` (`Where` status = open, `TotalCap` 5, `Select [id]`), with the order and paging mode that `KeysetOrderResolver` returns for the view, as an entity-set read would get |
 | AC4-3b | Edge | AC4-3 with `Prefer: return=minimal`; `PATCH orders(7)` with `Prefer: return=minimal` | Translate each | Insert IR equal to `orders-create.json` except `Select = [id]`; Update IR with `Select = []` |
 | AC4-18 | Contract | `EdmModelCache` with capacity 2 | `Get(s1)`, `Get(s1)`, `Get(s2)`, `Get(s3)`, `Get(s1)` | The second call returns the same instance; after `s3` the cache holds two models and `s1` is rebuilt |
 | AC4-19 | Contract | The architecture test of story 1, extended with `Beehexa.Rdbms.OData` | Run it | No reference to `Beehexa.Rdbms.Dialects.*`, `GraphQLParser*` or a driver package |
@@ -100,7 +103,7 @@ These cases use the fixture snapshot, the `FakeCursorCodec` of [13a shared test 
 | REQ-04 Keyless write, Keyless upsert, Keyless GET; INV-11 | AC4-14 | `table-read-only`; `upsert-not-supported`; `validation-failed` | Unit |
 | REQ-04 Bad body | AC4-15 | `validation-failed`; `unknown-column` | Unit |
 | REQ-04 Header order, Single page | AC4-16 | `cursor-order-mismatch`; `cursor-requires-unique-key` | Unit |
-| REQ-04 EdmModel, Model cache | AC4-17, AC4-18 | Model and cache as listed | Unit |
+| REQ-04 EdmModel, Keyless set, Keyless read, Model cache | AC4-17, AC4-17b, AC4-18 | Model and cache as listed | Unit |
 | REQ-04 Dependencies | AC4-19 | No forbidden reference | Architecture test |
 | REQ-04 No values; INV-19 | AC4-20 | No request value in any error | Unit |
 
@@ -128,3 +131,4 @@ Verify: Run the OData translator tests with no database: the 04 example URL and 
 - Waits on 3 because: the equivalence cases compare with story 3's QueryIR goldens and reuse its cursor codec fake.
 - Risk: high — a wrong mapping reads or writes the wrong rows for every OData client on every dialect.
 - Extra check: translate every OData URL in 04 and in the R5 and R6 stories, and compare each IR with its GraphQL twin.
+- Decision: 2026-12-14 (Decision Y13, architect R&D; PR review finding 1). A keyless table or view becomes a complex type read through a parameterless function import of the same name, because CSDL 4.01 §6.5 requires the type of an entity set to have a key; the URL `GET /odata/open_orders` and AC4-14 are unchanged (AC4-17, AC4-17b; [13a EdmModel build rules](../../../../arch-data-gateway/detail-design/13-core-pipeline-contracts.md#edmmodel-build-rules)).

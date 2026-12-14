@@ -275,7 +275,7 @@ No SQL Server 2008 environment exists today; these claims wait for DevOps to pro
 
 ## 9 — Oracle
 
-Ignored for now by user decision O1 (2026-12-14). No claim is scheduled, and the Oracle store provider stays flagged.
+Ignored for now by user decision O1 (2026-12-14). No claim is scheduled, and there is no Oracle store provider.
 
 ## Claim counts
 

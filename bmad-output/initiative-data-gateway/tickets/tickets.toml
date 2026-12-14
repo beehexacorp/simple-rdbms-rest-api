@@ -203,3 +203,7 @@ slug = "epic-gw-dialect-oracle"
 title = "Oracle dialect pack (placeholder)"
 description = "Placeholder only: ignored until the user brings Oracle back (Decision O1, PRD OQ-5); not refined and not scheduled."
 covers = ["E16"]
+after = [
+  { epic = 3, needs = "the pack contract and registry (story 1) and the executor (story 7) that Connect to Oracle (story 6) waits on" },
+  { epic = 4, needs = "the neutral connect endpoint (story 1) that Connect to Oracle (story 6) waits on" },
+]

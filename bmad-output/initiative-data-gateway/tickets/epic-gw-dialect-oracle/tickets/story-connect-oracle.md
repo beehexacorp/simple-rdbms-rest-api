@@ -7,7 +7,7 @@ covers: ["REQ-01"]
 okrs: []
 invariants: ["INV-19", "INV-7"]
 context: ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/oracle.md"]
-after: []
+after: ["3.1", "3.7", "4.1"]
 refined: false
 hitl: false
 risk: medium
@@ -60,5 +60,7 @@ Verify: POST /api/v1/connect with `dialect=oracle` against a mocked driver repor
 
 - Targeted first: Oracle AI Database 26ai (23.26 line, decision 2026-12-12).
 - Ignored for now by user decision O1 (2026-12-14); not refined or scheduled until the user brings it back. The content above is kept as a placeholder from the earlier refinement; `refined` is false so the board does not offer it.
+- Unknown: Oracle is ignored for now (Decision O1, 2026-12-14); does the user bring Oracle back into the plan?
 - Decision: 2026-12-14 (Decisions N4 and O2). When Oracle returns: built on mocked-driver tests from the Oracle documentation; the real-DB case runs only on a DevOps-provided environment designated by the user.
 - Decision: 2026-12-14 (Decision P1). Moved from story 7 of the former epic `epic-gw-r3-1-connect-dialects` (R3.1, folded into the dialect pack epics) to story 6 of the Oracle dialect pack, first in build order. Content unchanged apart from the pack interface names (`IConnectionProvider`, `IErrorMapper` instead of `IDialect` and the error classifier) and REQ labels, so `refined` stays `false`. Waits on [core story 1](../../epic-gw-core-pipeline/tickets/story-define-neutral-contracts-and-registry.md) (pack contract and registry) and [R3 story 1](../../epic-gw-r3-connections/tickets/story-developers-test-a-connection-string-from-the-connect-sheet.md) (neutral connect endpoint); standalone boards cannot declare cross-epic `after`; verify before starting. Oracle stays ignored (Decision O1).
+- Correction (2026-12-14): the board now pins this story `after` core stories 1 and 7 and R3 story 1, as the other packs' Connect stories, so `tickets.py next` does not offer it while Oracle is ignored.

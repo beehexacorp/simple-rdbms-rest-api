@@ -8,7 +8,7 @@ description = "A developer tests and saves an Oracle connection through ODP.NET 
 verify = "POST /api/v1/connect with `dialect=oracle` against a mocked driver reporting 23.26 returns `limitStyle=fetch-first`, `parameterPrefix=:`; 11.2 returns `server-version-unsupported`; each mocked ORA error maps to its code; the console picker connects an Oracle connection."
 covers = ["REQ-01"]
 invariants = ["INV-19", "INV-7"]
-after = []
+after = ["3.1", "3.7", "4.1"]
 hitl = false
 risk = "medium"
 context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/oracle.md"]

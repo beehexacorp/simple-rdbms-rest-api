@@ -28,12 +28,12 @@ Reason: the operator set maps 1:1 to QueryIR nodes ([02](02-query-ir-and-dialect
 | Rule | Example |
 |---|---|
 | Entity name = `schema_table` lower snake, `public`/`dbo` schema omitted | `sales.Order Lines` → `sales_order_lines` |
-| Invalid chars → `_`; leading digit → prefix `t_` | `2024data` → `t_2024data` |
-| Collision → suffix `_2`, `_3` in snapshot order | |
-| Column names same rules; original name in description | |
+| Invalid chars → `_`; leading digit or leading `__` (reserved for introspection, GraphQL October 2021 §2.1.9) → prefix `t_`, before collision resolution (Decision Y15) | `2024data` → `t_2024data`; `__row_id` → `t___row_id` |
+| Collision → suffix `_2`, `_3` in snapshot order, counted against entity names and the generated type names of earlier entities (`_edge`, `_connection`, `_filter_input`, `_orderBy_input`, `_create_input`, `_update_input`, `_upsert_input`, `_mutation_result`) ([13a entity naming](13-core-pipeline-contracts.md#entity-naming)) | table `orders_edge` beside `orders` → `orders_edge_2` |
+| Column names same rules, with `and` and `or` reserved for the filter combinators; original name in description | column `or` → `or_2` |
 | Hidden columns and unsupported types omitted | |
 | Annotations → `"""description"""` (see 06) | |
-| Read-only tables (views, no PK) get no mutation fields | |
+| Read-only tables (views, no PK, non-transactional storage per Decision Y18) get no mutation fields | |
 
 Generated SDL for `orders`:
 
@@ -111,7 +111,7 @@ public sealed record SchemaProjection(string ConnectionId, int SnapshotVersion, 
 public interface ISchemaProjectionProvider             // read-through the data-plane read cache; invalidated with the snapshot and on annotation writes
 { ValueTask<Result<SchemaProjection>> GetAsync(string connectionId, CancellationToken ct); } // connection-not-found | not-analyzed | store-unavailable
 public sealed class GraphQlSdlBuilder { public GraphQLDocument Build(SchemaProjection projection); public ValueTask<string> PrintAsync(GraphQLDocument document); } // SDLPrinter
-public sealed class CsdlSerializer { public string Write(IEdmModel model); }                                                                 // CsdlWriter.TryWriteCsdl
+public sealed class CsdlSerializer { public string Write(IEdmModel model); }                                                                 // IEdmModel.Validate, then CsdlWriter.TryWriteCsdl (Decision Y13)
 public sealed class ProjectionEdmModelProvider : IEdmModelProvider;    // core story 4 port; returns the model built with descriptions for the projection that owns the effective snapshot
 
 // Beehexa.Rdbms.Gateway/Features/DataAccess/
@@ -372,3 +372,4 @@ Delivery (Decision P1, 2026-12-14, see [13](13-core-pipeline-and-dialect-packs.m
 - Decision: 2026-12-14 (Decisions Y1, Y4, Y6, Y7; user and architect R&D). No confirmation exists for any mutation; the console Dry run toggle is off by default. Create idempotency is not supported in this phase. `@include` and `@skip` return `validation-failed`; a null inside `in` returns `use-is-null`; Json/Xml filters other than `isNull` and string operators on non-String columns return `type-mismatch`.
 - Decision: 2026-12-14 (Decision Y11, architect; divergences from the E07 refinement). `orders_upsert_input.id` is optional (a single-column identity PK, per the P3 clarification); the error mapping lists `write-limit-exceeded`.
 - Decision: 2026-12-14 (Decision P3 clarification, user). An upsert whose `item` omits a single-column identity PK is rendered as an insert and the database generates the key; a missing non-identity PK column stays `validation-failed`.
+- Decision: 2026-12-14 (Decision Y15, architect R&D; PR review finding 3). Generated names could break the SDL: a column `__id` gave a field that GraphQL reserves ([October 2021 §2.1.9 Names](https://spec.graphql.org/October2021/#sec-Names): any Name within a GraphQL type system "must not start with two underscores `__` unless it is part of the introspection system"), and a table `orders_edge` gave the same type name as the edge type of `orders`. `EntityNaming` now escapes a leading `__` before collision resolution and allocates names against the generated type names and the filter combinators; the SDL builder and the GraphQL translator read the same `EntityNameMap` ([13a entity naming](13-core-pipeline-contracts.md#entity-naming)).

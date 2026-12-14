@@ -59,6 +59,7 @@ PRD trace: CAP-13, CAP-6, CAP-7, CAP-10, CAP-11, OKR-2, INV-1, INV-4, INV-6, INV
 - **REQ-01 — Connect:** WHEN a developer tests a `sqlserver` connection string, the SQL Server pack shall parse, allowlist and redact it behind the neutral connect endpoint.
 - **REQ-01 — Version:** WHEN a connection to a server of major version 11 or later opens, the SQL Server pack shall report the version and the 2012+ capabilities.
 - **REQ-01 — Unsupported version:** IF the server major version is below 10, THEN the SQL Server pack shall refuse the connection with `server-version-unsupported` (422).
+- **REQ-01 — Major 10 before the 2008 pack (Decision Y10):** IF the server major version is 10 before the SQL Server 2008 pack's Connect story ships, THEN the SQL Server pack shall refuse the connection with `server-version-unsupported` (422).
 - **REQ-01 — Connect errors:** IF a connection attempt fails, THEN the SQL Server pack shall map the driver error to one categorized connect code.
 - **REQ-02 — Catalog:** WHEN an analyze run reads a SQL Server database, the SQL Server pack shall read the `sys` catalog views into the normalized snapshot.
 - **REQ-02 — Type map:** The SQL Server pack shall map every supported native type to one snapshot scalar type.

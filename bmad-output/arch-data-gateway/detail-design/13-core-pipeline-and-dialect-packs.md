@@ -63,7 +63,7 @@ sequenceDiagram
 |---|---|---|---|
 | 1 Translate | `GraphQlTranslator`, `ODataTranslator` | Protocol request + snapshot → `QueryIR` | No |
 | 2 Validate | `QueryValidator` | `QueryIR` + snapshot + policy + `Capabilities` → valid IR or error codes ([02 rules](02-query-ir-and-dialects.md#validator-rules); an insert with more than `Limits.MaxWriteRows` (1,000) rows → `write-limit-exceeded`, Decision P5) | No |
-| 3 Generate | `SqlGenerator` | `QueryIR` + `ISqlSyntax` → `CompiledCommand` | Syntax only |
+| 3 Generate | `SqlGenerator` | `QueryIR` + validated `TableInfo` + `ISqlSyntax` → `CompiledCommand` | Syntax only |
 | 4 Execute | `CommandExecutor` | `CompiledCommand` + connection → rows or affected count; an update, delete or upsert that affects more than `Limits.MaxWriteRows` (1,000) rows is rolled back with `write-limit-exceeded` (Decision P5) | Driver and error map only |
 | 5 Shape | GraphQL / OData response shaper | Rows + cursor → protocol response | No |
 | Analyze | `AnalyzeService` | `ISchemaReader` + `ITypeMapper` → normalized snapshot → SDL and CSDL | Catalog SQL and type map only |
@@ -83,11 +83,11 @@ interface IQueryValidator {
 
 // Step 3 — one base implementation; dialects differ only through ISqlSyntax
 interface ISqlGenerator {
-    Result<CompiledCommand> Generate(QueryIR ir, ISqlSyntax syntax, Capabilities caps); // fails with too-many-parameters
+    Result<CompiledCommand> Generate(QueryIR ir, TableInfo table, ISqlSyntax syntax, Capabilities caps); // table = the validated TableInfo (Decision Y16); fails with too-many-parameters
 }
 enum StatementRole { Main, Count, CaptureKeys, ReadBefore, ReadBack }
 record CompiledStatement(StatementRole Role, string Sql, IReadOnlyList<SqlParameterValue> Parameters,
-    IReadOnlyList<ColumnRef> ResultColumns, bool KeyBound = false);
+    IReadOnlyList<ColumnRef> ResultColumns, bool KeyBound = false, IReadOnlyList<int>? KeyParameters = null); // Decision Y17
 record CompiledCommand(Operation Operation, string Table, IReadOnlyList<CompiledStatement> Statements,
     ReadStrategy ReturnStrategy, int? FetchRows, string StatementHash) {
     string Sql { get; }                                   // the Main statement (compatibility)
@@ -307,3 +307,5 @@ Decision: 2026-12-14 (Decision P5, user; supersedes P4 item 1). Changes owned by
 Decision: 2026-12-14 (Decision P3 clarification, user). An `UpsertShape` that omits a single-column identity primary key is rendered by the base generator with the pack's Insert form (`ISqlSyntax.Insert`), so the database generates the key and the insert's return strategy applies; the validator does not refuse it. An upsert that omits a non-identity primary key column stays `validation-failed` (stories 2 and 6).
 
 Decision: 2026-12-14 (Decision P6, user; follows P1). This epic is sliced contracts-first: story 1 (neutral contracts, dialect pack interfaces, registry) comes before every story that needs dialect detail, and dialect detail arrives only through the dialect pack epics.
+
+Decision: 2026-12-14 (Decisions Y16 and Y17, architect; PR review findings 4 and 5). `ISqlGenerator.Generate` receives the validated `TableInfo`, and `CompiledStatement` gains `KeyParameters` for the key-bound `Main` of a `ReselectByKey` update or delete; the contracts and reasons are in [13a](13-core-pipeline-contracts.md#notes).

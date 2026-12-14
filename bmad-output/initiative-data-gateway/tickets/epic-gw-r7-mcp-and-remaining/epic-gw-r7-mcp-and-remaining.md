@@ -74,7 +74,7 @@ PRD trace: CAP-12, CAP-2 (flagged providers), CAP-5 (MCP key list), CAP-1 (MCP i
 - **REQ-04 — Install page:** WHEN an operator issues a key on the console MCP page, the console shall fill the key into each client install recipe.
 - **REQ-04 — Shown once:** WHEN the operator reloads the MCP page, the console shall show the recipes without the key value.
 - **REQ-05 — Golden DDL:** The CI build shall prove the Firebird, MySQL and MariaDB store migrations equal their reviewed golden DDL scripts.
-- **REQ-05 — Flag kept:** The gateway shall keep a flagged store provider experimental until its real-database claim is confirmed; Oracle stays flagged (Decision O1).
+- **REQ-05 — Flag kept:** The gateway shall keep a flagged store provider experimental until its real-database claim is confirmed; there is no Oracle store provider while Oracle is ignored (Decision O1).
 - **REQ-06 — Claims list:** The Real-DB claims list shall hold every claim that awaits a DevOps-provided database, by dialect in Decision O1 order.
 - **REQ-06 — Designated runs:** WHEN the user designates claims on a DevOps-provided database, the agent shall run only those claims as opt-in tests.
 - **REQ-06 — Cleanup:** WHEN a designated run ends, the test shall remove everything it created and report the evidence query result.

@@ -25,8 +25,8 @@ One validator checks every QueryIR, from GraphQL, OData or MCP, against the sche
 - **REQ-02 — Rule order:** WHEN a QueryIR breaks several rules, the validator shall return only the first failure in the [13a validator](../../../../arch-data-gateway/detail-design/13-core-pipeline-contracts.md#validator) order.
 - **REQ-02 — Unknown table:** IF the table is missing from the snapshot or hidden, THEN the validator shall return `unknown-table`.
 - **REQ-02 — Writes disabled:** IF a write arrives while `policy.AllowWrites` is false, THEN the validator shall return `writes-disabled`.
-- **REQ-02 — Read-only table:** IF an insert, update or delete targets a view or a table without PK, THEN the validator shall return `table-read-only`.
-- **REQ-02 — Upsert target:** IF an upsert targets a view or a table without PK, THEN the validator shall return `upsert-not-supported`.
+- **REQ-02 — Read-only table:** IF an insert, update or delete targets a view, a table without PK or a table whose `TransactionalWrites` is false, THEN the validator shall return `table-read-only`.
+- **REQ-02 — Upsert target:** IF an upsert targets a view, a table without PK or a table whose `TransactionalWrites` is false, THEN the validator shall return `upsert-not-supported`.
 - **REQ-02 — Unknown column:** IF a column is missing, hidden or unsupported, THEN the validator shall return `unknown-column` naming that column.
 - **REQ-02 — Write columns:** IF a write breaks the V5 column rules of 13a, THEN the validator shall return `validation-failed`.
 - **REQ-02 — Upsert key:** IF an upsert row omits a non-identity PK column or holds a null PK value, THEN the validator shall return `validation-failed`.
@@ -62,6 +62,7 @@ All inputs are QueryIR built with `QueryIrBuilder` against the fixture snapshot 
 | AC2-3 | Exceptional | Table `sales.nope`; table `sales.secret_table` (hidden) | Validate a select | `unknown-table` for both |
 | AC2-4 | Exceptional | Insert with `policy.AllowWrites=false` on view `open_orders` | Validate | `writes-disabled` (V2 precedes V3) |
 | AC2-5 | Exceptional | Insert on `open_orders`; delete on `audit_log`; upsert on `open_orders` | Validate each | `table-read-only`; `table-read-only`; `upsert-not-supported` |
+| AC2-5b | Exceptional (Decision Y18) | A test table `legacy_log` with PK `id` and `TransactionalWrites = false` (a MyISAM table); a one-row insert, an update by `id`, a delete by `id` and an upsert on it; a select on it | Validate each | `table-read-only` for the insert, update and delete; `upsert-not-supported` for the upsert; the select succeeds |
 | AC2-6 | Exceptional | Select with column `internal_note` (hidden); filter on `nope` | Validate each | `unknown-column` with `Target` = the name |
 | AC2-7 | Exceptional | Update `Set` containing `id`; upsert on `order_lines` whose row omits `line_no` (non-identity PK); upsert row with `id` = null; insert with rows naming different columns; insert row containing a computed column added to a test table | Validate each | `validation-failed` for each |
 | AC2-7b | Happy (Decision P3) | Insert of 2 rows that supply `id` (identity) with every `Capabilities.IdentityOverride` value; upsert on `orders` with `id` 7 (identity PK); the same on a test table whose PK has `IdentityAlways = true` | Validate each | Success, unchanged; never `upsert-not-supported` |
@@ -93,7 +94,7 @@ All inputs are QueryIR built with `QueryIrBuilder` against the fixture snapshot 
 | REQ-02 Valid IR; INV-12, INV-13 | AC2-1, AC2-2, AC2-7b, AC2-7c, AC2-7e | Valid select, writes and upserts (supplied identity, `0`, omitted identity PK) returned unchanged | Unit |
 | REQ-02 Unknown table, Unknown column; INV-2 | AC2-3, AC2-6 | `unknown-table`; `unknown-column` with `Target` | Unit |
 | REQ-02 Writes disabled, Rule order | AC2-4, AC2-17 | `writes-disabled` before later rules | Unit |
-| REQ-02 Read-only table, Upsert target; INV-11 | AC2-5 | `table-read-only`; `upsert-not-supported` | Unit |
+| REQ-02 Read-only table, Upsert target; INV-11 | AC2-5, AC2-5b | `table-read-only`; `upsert-not-supported` | Unit |
 | REQ-02 Write columns, Upsert key | AC2-7 | `validation-failed` for each | Unit |
 | REQ-02 Insert write limit, Limit payload; INV-8 | AC2-7d | 1,000 rows pass; 1,001 rows → `write-limit-exceeded` (`limit` 1000, `affected` 1001) | Unit |
 | REQ-02 Type mismatch, Null comparison, Empty list, Complexity | AC2-8 … AC2-11 | Exact codes; 100 nodes and 500 values pass | Unit |
@@ -130,3 +131,4 @@ Verify: Run the validator unit tests with no database: an insert of 1,000 rows p
 - Decision: 2026-12-14 (Decision Y6, user). A null inside an `In` list returns `use-is-null` (V7); a Json or Xml column outside `IsNull`, and `Like` on a non-String column, return `type-mismatch` (V6). Closes the former open question on the error behaviour.
 - Risk: high — a missed guard lets an unbounded, oversized or hidden-column write reach a customer database through every protocol.
 - Extra check: disable each rule in turn in a local build and confirm at least one acceptance case fails for each.
+- Decision: 2026-12-14 (Decision Y18, architect R&D; PR review finding 6). V3 also refuses writes to a table whose storage engine cannot roll back (`TableInfo.TransactionalWrites` false; MySQL 8.4 §15.3.1: "Changes to transaction-safe tables are rolled back, but not changes to nontransaction-safe tables"), so the P5 rollback holds for every accepted write (AC2-5b).

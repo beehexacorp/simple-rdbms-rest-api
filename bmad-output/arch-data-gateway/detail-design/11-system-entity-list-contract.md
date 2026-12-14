@@ -77,7 +77,7 @@ Differences from dashboard-v2 (deliberate): operators use the gateway names `eq 
 | SQLite (default) | FTS5 virtual table `rdbms_search` (entity, id, text) maintained in the same `SaveChanges` transaction; query `MATCH` with prefix tokens |
 | PostgreSQL | `tsvector` generated column + GIN index, `websearch_to_tsquery('simple', unaccent(q))` |
 | SQL Server | `LIKE` over a normalized `search_text` column (Full-Text Search not assumed installed) |
-| MySQL / Oracle / Firebird (flagged) | `LIKE` over `search_text` |
+| MySQL / MariaDB / Firebird (flagged) | `LIKE` over `search_text` |
 
 All providers apply the same normalization (lower case, accents removed) when writing `search_text`, so results match across stores for ASCII and Vietnamese input.
 

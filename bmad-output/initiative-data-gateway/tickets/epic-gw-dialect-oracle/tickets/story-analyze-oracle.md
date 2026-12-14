@@ -57,6 +57,7 @@ Verify: Golden tests fix the Oracle catalog SQL, the GraphQL SDL fragment and th
 ## Notes
 
 - Ignored for now by user decision O1 (2026-12-14); not refined or scheduled until the user brings it back.
+- Unknown: Oracle is ignored for now (Decision O1, 2026-12-14); does the user bring Oracle back into the plan?
 - Decision: 2026-12-14 (Decision O3). New story in the Oracle dialect epic (plan slot 9, Decision O1). Takes over the introspection part of former R5 story 12. Planned, `refined: false`.
 - Decision: 2026-12-14 (Decision P1). Kept as story 1 of the Oracle dialect pack and re-expressed as the pack's `ISchemaReader` and `ITypeMapper` (the `IDialect` introspector and `MapType` are replaced, [13](../../../../arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md#dialect-pack-the-only-per-dialect-code)); REQ-01 renumbered REQ-02; now after story 6 (Connect). Still `refined: false`.
 - Waits on [R4 story 3](../../epic-gw-r4-schema-and-monitoring/tickets/story-developers-analyze-a-connection-from-the-connect-stepper.md) (analyze orchestration), [R4 story 2](../../epic-gw-r4-schema-and-monitoring/tickets/story-developers-read-the-generated-graphql-sdl-and-odata-metadata.md) (SDL/CSDL generation) and [core story 1](../../epic-gw-core-pipeline/tickets/story-define-neutral-contracts-and-registry.md) (`ISchemaReader` and `ITypeMapper` contracts); the intra-epic `after` is story 6 (Connect to Oracle); standalone boards cannot declare cross-epic `after`; verify before starting.

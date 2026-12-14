@@ -13,7 +13,7 @@ Documentation follows the route **context → feature → capability**. Start at
 
 | Bounded context | Capabilities | Documentation |
 |---|---|---|
-| System Administration | Zero-config start, system store switch, key ring, system mode, settings, export/import | [Data gateway › System Administration](docs/gateway/README.md#system-administration) |
+| System Administration | Zero-config start, system store switch, key ring, system mode, settings | [Data gateway › System Administration](docs/gateway/README.md#system-administration) |
 | Connection Management | Test, save, search and filter connections; environment and policy | [Data gateway › Connection Management](docs/gateway/README.md#connection-management) |
 | Schema Catalog | Analyze schemas, annotate tables and columns, SDL/CSDL | [Data gateway › Schema Catalog](docs/gateway/README.md#schema-catalog) |
 | Data Access | GraphQL and OData reads and writes, cursor pagination | [Data gateway › Data Access](docs/gateway/README.md#data-access) |

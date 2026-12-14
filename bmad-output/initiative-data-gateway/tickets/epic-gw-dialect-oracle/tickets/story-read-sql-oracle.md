@@ -58,6 +58,7 @@ Verify: Golden tests fix the Oracle SQL and parameters for the shared orders Que
 ## Notes
 
 - Ignored for now by user decision O1 (2026-12-14); not refined or scheduled until the user brings it back.
+- Unknown: Oracle is ignored for now (Decision O1, 2026-12-14); does the user bring Oracle back into the plan?
 - Decision: 2026-12-14 (Decision P1). Replaces former stories 2 and 4, the GraphQL and OData read stories of Decision O3: after translation both protocols reach the generator as the same QueryIR, so one story writes and tests the read syntax once ([13](../../../../arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md#why-this-document-exists)); ids 2 and 4 are not reused. Planned, `refined: false`.
 - Waits on [core story 5](../../epic-gw-core-pipeline/tickets/story-generate-read-sql.md) (base read generator) and [core story 8](../../epic-gw-core-pipeline/tickets/story-run-pipeline-end-to-end-with-fake-pack.md) (golden harness), and on [R5 story 3](../../epic-gw-r5-query/tickets/story-page-with-keyset-cursors.md) (cursor codec) for the paging case; the intra-epic `after` is story 1 (Analyze); standalone boards cannot declare cross-epic `after`; verify before starting.
 - Assumption (judgment call, 2026-12-14): the schema-drift error numbers are mapped by `IErrorMapper` in story 8 (Write SQL and errors); until it ships, a read on a drifted schema returns `database-error`.

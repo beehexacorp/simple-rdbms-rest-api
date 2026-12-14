@@ -37,7 +37,7 @@ Counts come from `tickets.py status` (74 entries, 70 refined; the 4 unrefined ar
 | Locate the canonical contract for each capability | [Spec index](spec-data-gateway/spec-data-gateway.md) |
 | See the initiative, its 16 epics, OKRs and build order | [Initiative](initiative-data-gateway/initiative-data-gateway.md) |
 | See the board: build waves, open-question blockers and the critical path | [Sprint plan](initiative-data-gateway/sprint-plan.md) |
-| Read the architecture, decisions (incl. O1–O3 and P1, 2026-12-14), delivery slices, core pipeline, dialect pack epics and testing policy | [Architecture spine](arch-data-gateway/arch-data-gateway.md) · [Design index](arch-data-gateway/README.md) |
+| Read the architecture, decisions A–M, N1–N5, O1–O3, P1–P6, Q1–Q4 and Y1–Y18 (2026-12-14, r14), delivery slices, core pipeline, dialect pack epics and testing policy | [Architecture spine](arch-data-gateway/arch-data-gateway.md) · [Design index](arch-data-gateway/README.md) |
 | See the options and decisions D1–D13 | [Brainstorm log](brainstorm-data-gateway/ideas.md) |
 | Check the research behind it | [Codebase recon](research-data-gateway/digests/codebase-r1-1.md) · [Web r1](research-data-gateway/digests/web-r1-1.md) · [Web r2](research-data-gateway/digests/web-r2-1.md) · [DAB and keyset](research-data-gateway/digests/dab-and-keyset-r3-1.md) · [EF store probe](research-data-gateway/digests/ef-store-probe-r6-1.md) |
 

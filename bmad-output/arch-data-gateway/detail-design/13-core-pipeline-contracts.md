@@ -64,7 +64,8 @@ public sealed record ColumnInfo(string Name, ScalarType Type, NativeColumnType N
     bool IdentityAlways = false);                                       // IdentityAlways: GENERATED ALWAYS identity (PostgreSQL, Firebird 4+); false for BY DEFAULT, IDENTITY, AUTO_INCREMENT, AUTOINCREMENT
 public sealed record UniqueKeyInfo(string Name, IReadOnlyList<string> Columns, bool AllColumnsNotNull);
 public sealed record TableInfo(string Schema, string Name, bool IsDefaultSchema, TableKind Kind,
-    IReadOnlyList<ColumnInfo> Columns, IReadOnlyList<string> PrimaryKey, IReadOnlyList<UniqueKeyInfo> UniqueKeys, bool Hidden)
+    IReadOnlyList<ColumnInfo> Columns, IReadOnlyList<string> PrimaryKey, IReadOnlyList<UniqueKeyInfo> UniqueKeys, bool Hidden,
+    bool TransactionalWrites = true)                                    // false: the storage engine cannot roll back a write (MySQL/MariaDB MyISAM, Aria, MEMORY …; Decision Y18)
 { public string QualifiedName => Schema.Length == 0 ? Name : $"{Schema}.{Name}"; public ColumnInfo? Column(string name); }
 public sealed record SchemaSnapshot(string ConnectionId, int Version, string Hash, IReadOnlyList<TableInfo> Tables)
 { public TableInfo? Table(string schema, string name); }
@@ -80,7 +81,8 @@ public static class CatalogFingerprint {                              // the 12 
 public sealed record RawCatalog(IReadOnlyList<RawTable> Tables);
 public sealed record RawTable(string Schema, string Name, bool IsDefaultSchema, TableKind Kind, IReadOnlyList<RawColumn> Columns,
     IReadOnlyList<string> PrimaryKey, IReadOnlyList<RawIndex> UniqueIndexes, IReadOnlyList<RawForeignKey> ForeignKeys,
-    string? Comment = null, long? RowEstimate = null);                 // optional: catalog comment (MS_Description, COMMENT ON, RDB$DESCRIPTION, REMARKS) and row estimate; null when the engine has none
+    string? Comment = null, long? RowEstimate = null,                 // optional: catalog comment (MS_Description, COMMENT ON, RDB$DESCRIPTION, REMARKS) and row estimate; null when the engine has none
+    bool TransactionalWrites = true);                                  // set by the pack from the catalog; analyze copies it to TableInfo (Decision Y18)
 public sealed record RawColumn(string Name, int Ordinal, NativeColumnType Native, bool Nullable, bool IsIdentity, bool IsComputed,
     string? Comment = null, bool IdentityAlways = false);
 public sealed record RawIndex(string Name, IReadOnlyList<string> Columns);
@@ -129,7 +131,7 @@ public static class FilterNormalizer { public static FilterNode? Normalize(Filte
 
 ## Entity naming
 
-Owned by core story 1. `EntityNaming.Build(snapshot)` produces one `EntityNameMap`, used by both translators and by R4's SDL and CSDL ([03 SDL generation](03-graphql.md#sdl-generation-from-snapshot)).
+Owned by core story 1. `EntityNaming.Build(snapshot)` produces one `EntityNameMap`, used by both translators and by R4's SDL and CSDL ([03 SDL generation](03-graphql.md#sdl-generation-from-snapshot)). The SDL builder, the EDM builder and both translators take every entity, field and generated type name from this map, so generation and translation use the same mapping (Decision Y15).
 
 ```csharp
 // Beehexa.Rdbms.Core.Naming
@@ -146,9 +148,10 @@ public static class EntityNaming { public static EntityNameMap Build(SchemaSnaps
 | Rule | Result |
 |---|---|
 | Entity name | The lower-case `Name`, or `Schema_Name` when the engine has schemas and the table is not in the default schema |
-| Characters | Every character outside `[a-z0-9_]` becomes `_`; a leading digit gets the prefix `t_` |
-| Collisions | The suffix `_2`, `_3` in snapshot order (tables ordered by schema, then name, using ordinal comparison) |
-| Columns | The same rules within their table |
+| Characters | Every character outside `[a-z0-9_]` becomes `_`; a leading digit, or a leading `__` (reserved for introspection by the [GraphQL spec, October 2021, §2.1.9 Names](https://spec.graphql.org/October2021/#sec-Names)), gets the prefix `t_` (`2024data` → `t_2024data`, `__row_id` → `t___row_id`). Escaping runs before collision resolution |
+| Generated type names | Each entity `e` also owns the generated GraphQL type names `e_edge`, `e_connection`, `e_filter_input`, `e_orderBy_input`, `e_create_input`, `e_update_input`, `e_upsert_input` and `e_mutation_result` ([03](03-graphql.md#sdl-generation-from-snapshot)). The shared names (`Query`, `Mutation`, `PageInfo`, `OrderBy`, the `…FilterInput` inputs and the custom scalars) contain an upper-case letter, so no entity name can equal them |
+| Collisions | In snapshot order (tables ordered by schema, then name, using ordinal comparison), a candidate entity name is taken when it equals an entity or generated type name already allocated, or when one of its own generated type names does; a taken candidate gets the suffix `_2`, `_3`, … until neither holds (`orders` allocates `orders_edge`, so a later table `orders_edge` becomes `orders_edge_2`) |
+| Columns | The same rules within their table; `and` and `or` are allocated first in every table, because the filter input type uses them as combinators, so a column named `or` becomes `or_2` |
 | Mutation suffix | The PascalCase of the entity name split on `_` (`sales_order_lines` → `SalesOrderLines`); a collision gets the suffix `_2`. Mutation field names are `create`, `update`, `delete` or `upsert` followed by the suffix |
 | Hidden | Hidden tables and hidden or unsupported columns get no name |
 
@@ -186,7 +189,8 @@ Owned by core story 1; they refine the [13 sketch](13-core-pipeline-and-dialect-
 // Beehexa.Rdbms.Core.Pipeline — neutral service contracts
 public interface IQueryTranslator<TRequest> { Result<QueryIR> Translate(TRequest request, TranslationContext context); }
 public interface IQueryValidator { Result<QueryIR> Validate(QueryIR ir, SchemaSnapshot snapshot, ConnectionPolicy policy, Capabilities caps); }
-public interface ISqlGenerator { Result<CompiledCommand> Generate(QueryIR ir, ISqlSyntax syntax, Capabilities caps); } // too-many-parameters
+public interface ISqlGenerator {                                     // table: the validated snapshot TableInfo of ir.Table (Decision Y16)
+    Result<CompiledCommand> Generate(QueryIR ir, TableInfo table, ISqlSyntax syntax, Capabilities caps); } // too-many-parameters
 public interface ICommandExecutor {
     Task<Result<ReadResult>>  QueryAsync(ConnectionHandle connection, CompiledCommand command, CancellationToken ct);
     Task<Result<WriteResult>> ExecuteAsync(ConnectionHandle connection, CompiledCommand command, CancellationToken ct);
@@ -196,7 +200,8 @@ public enum StatementRole { Main, Count, CaptureKeys, ReadBefore, ReadBack }
 public sealed record SqlParameterValue(string Name, object? Value, ScalarType Type, NativeColumnType Native)
 { public override string ToString() => $"{Name}:{Type}({Native.Display})"; }       // never prints Value (INV-19)
 public sealed record CompiledStatement(StatementRole Role, string Sql, IReadOnlyList<SqlParameterValue> Parameters,
-    IReadOnlyList<ColumnRef> ResultColumns, bool KeyBound = false);    // KeyBound: run once per captured key, binding it to the first k parameters
+    IReadOnlyList<ColumnRef> ResultColumns, bool KeyBound = false,     // KeyBound: run once per captured key, binding it to the first k parameters
+    IReadOnlyList<int>? KeyParameters = null);                         // KeyBound only: the parameter positions that receive the key values, in key order; null = the first k (Decision Y17)
 public sealed record CompiledCommand(Operation Operation, string Table, IReadOnlyList<CompiledStatement> Statements,
     ReadStrategy ReturnStrategy, int? FetchRows, string StatementHash)
 {
@@ -348,7 +353,7 @@ public interface IErrorMapper {
 | `ISchemaReader.HealthCheckSql` | `SELECT 1` |
 | `IErrorMapper.MapExecution`, `MapOther` | null |
 | `IErrorMapper.SqlStateOf` | `DbException.SqlState` |
-| `RawTable.Comment`, `RawTable.RowEstimate`, `RawColumn.Comment`, `NativeColumnType.IsLob`, `SchemaScope.IncludeViews`, `IdentityAlways` | null, false or true as declared |
+| `RawTable.Comment`, `RawTable.RowEstimate`, `RawColumn.Comment`, `NativeColumnType.IsLob`, `SchemaScope.IncludeViews`, `IdentityAlways`, `RawTable.TransactionalWrites` and `TableInfo.TransactionalWrites` | null, false or true as declared |
 
 `Parse` and `DetectAsync` cannot return a `Result` under the 13 signatures, so a failure there throws `GatewayException` with a registry code, which the R3 endpoint turns into ProblemDetails. `IErrorMapper.Map` stays the connect-phase member that the Connect stories implement; `MapExecution` is implemented by each pack's Write SQL and errors story.
 
@@ -383,6 +388,7 @@ public static class QueryIrJson { public static string Write(QueryIR ir); public
 public static class CompiledCommandJson { public static string Write(CompiledCommand cmd, bool includeValues = true); } // dry run uses includeValues=false
 ```
 
+- A statement's `keyParameters` array is written after `keyBound` only when `KeyParameters` is not null (Decision Y17).
 - `QueryIrJson.FilterHash(ir)` is `"sha256:" + hex(SHA-256(UTF-8({"table":"<schema>.<name>","where":<where json or null>})))`.
 - `CompiledCommand.StatementHash` is the lower-case hex SHA-256 of the UTF-8 SQL texts of all statements, joined with `\n`. It contains no parameter values.
 - Core story 5 adds `QueryIrJson.Read` and core story 7 adds `CompiledCommandJson.Read` (test-only use) to load goldens.
@@ -446,7 +452,7 @@ public sealed class QueryValidator : IQueryValidator
 |---|---|---|
 | V1 | `ir.Table` exists in the snapshot (schema + name) and is not hidden (all ops) | `unknown-table` |
 | V2 | `ir.Op != Select` and `!policy.AllowWrites` | `writes-disabled` |
-| V3 | Insert, Update or Delete on a view or a table without PK → `table-read-only`; Upsert on a view or a table without PK → `upsert-not-supported` | as named |
+| V3 | Insert, Update or Delete on a view, a table without PK or a table whose `TransactionalWrites` is false → `table-read-only`; Upsert on any of them → `upsert-not-supported`. A write to a non-transactional table is refused before any SQL, because a rollback (P5 write limit, any failure) could not undo it (Decision Y18) | as named |
 | V4 | Every column in `Select`, `Where`, `OrderBy`, `Rows`, `Set` exists in the table and is neither hidden nor unsupported; `ColumnRef.Type` equals the snapshot type | `unknown-column`; a type differing from the snapshot → `type-mismatch` |
 | V5 | Write column rules: Insert has ≥ 1 row, rows are non-empty and all rows name the same columns; no computed column in Insert rows (an identity column may be supplied: its value overrides generation, Decision P3); Update `Set` is non-empty and holds no PK, identity or computed column; Upsert has exactly 1 row and no computed column, and holds every PK column with a non-null value, except a single-column identity PK, which it may omit (the generator then renders the Insert form; Decision P3 clarification, AD-28) | `validation-failed` |
 | V6 | Every `Value.Type` equals its column type and `Value.Raw` is null or of the canonical CLR type ([CLR types](#canonical-clr-types)); Json or Xml columns only in `IsNull`; `Like` only on String columns (Decision Y6) | `type-mismatch` |
@@ -539,7 +545,14 @@ internal sealed class ODataFilterVisitor : QueryNodeVisitor<FilterNode>;        
 
 ### EdmModel build rules
 
-`EdmModelBuilder.Build` follows [04 EdmModel from snapshot](04-odata.md#edmmodel-from-snapshot): the namespace and the container `Default`; one `EdmEntityType` and one `EdmEntitySet` per visible table and view, named by `EntityNameMap`; one structural property per visible, supported column, with its EDM type from the [02 type map](02-query-ir-and-dialects.md#type-map-normalized-snapshot-types) plus nullability, `MaxLength`, `Precision` and `Scale` from `NativeColumnType`; keys from the PK, else from the smallest all-NOT-NULL unique key, else no key; `Core.Computed` on identity and computed columns; `Capabilities.InsertRestrictions`, `UpdateRestrictions` and `DeleteRestrictions` = false on views and on tables without a PK; `Core.Description` from the optional `descriptions` map, which R4 passes from annotations. R4 story 2 serializes this model as CSDL.
+`EdmModelBuilder.Build` follows [04 EdmModel from snapshot](04-odata.md#edmmodel-from-snapshot): the namespace and the container `Default`; one structural property per visible, supported column, with its EDM type from the [02 type map](02-query-ir-and-dialects.md#type-map-normalized-snapshot-types) plus nullability, `MaxLength`, `Precision` and `Scale` from `NativeColumnType`; `Core.Computed` on identity and computed columns; `Core.Description` from the optional `descriptions` map, which R4 passes from annotations. R4 story 2 serializes this model as CSDL.
+
+| Visible table or view | EDM elements (names from `EntityNameMap`) |
+|---|---|
+| Has a key: the PK, else the smallest all-NOT-NULL unique key | One `EdmEntityType` keyed by it and one `EdmEntitySet`. `Capabilities.InsertRestrictions`, `UpdateRestrictions` and `DeleteRestrictions` = false on views, on tables without a PK and on tables whose `TransactionalWrites` is false |
+| Keyless: no PK and no all-NOT-NULL unique key | No entity type and no entity set, because CSDL 4.01 requires a key for the type of an entity set ([CSDL XML 4.01 §6.5 Key](https://docs.oasis-open.org/odata/odata-csdl-xml/v4.01/odata-csdl-xml-v4.01.html#sec_Key): "the entity type MUST either specify a key or inherit its key from its base type"). Instead: one `EdmComplexType` with the entity name in the model namespace, one parameterless, non-bound, non-composable `EdmFunction` with the same name in the namespace `<model namespace>.Keyless` returning `Collection(<complex type>)` (not nullable), and one `EdmFunctionImport` with the entity name and `IncludeInServiceDocument = true` (Decision Y13) |
+
+The keyless function lives in its own namespace because type names must be unique within a namespace (CSDL 4.01 §5); a function import name is unique within the container because entity names are unique. Verified 2026-12-14 with a probe compiled against Microsoft.OData.Core 9.1.0 on net10.0: a keyless `EdmEntitySet` fails `IEdmModel.Validate` with `NavigationSourceTypeHasNoKeys` while `CsdlWriter.TryWriteCsdl` still writes it (so the serializer alone would not catch the defect); the function-import model validates with no error; `ODataUriParser.ParsePath` resolves both `open_orders` and `open_orders()` to an `OperationImportSegment` (the 4.01 ABNF `functionImportCallNoParens`), and `ParseFilter`, `ParseOrderBy`, `ParseSelectAndExpand`, `ParseTop` and `ParseCount` bind against the complex type; `open_orders(7)` raises `ODataException` ("cannot include key predicates").
 
 `EdmModelCache` returns the same `IEdmModel` instance for the same `(ConnectionId, snapshot Hash)` and keeps at most 200 models (LRU). It is the default `IEdmModelProvider` for core tests and hosts without annotations; the gateway host registers R4's `ProjectionEdmModelProvider` instead, keyed by `(connectionId, snapshotHash, annotationsVersion)`.
 
@@ -547,7 +560,7 @@ internal sealed class ODataFilterVisitor : QueryNodeVisitor<FilterNode>;        
 
 | Input | QueryIR or error |
 |---|---|
-| Path | `ODataUnrecognizedPathException` → 404 `unknown-entity`; segments other than entity set and optional key → `validation-failed`; a key on an entity type without key → `table-read-only` for PATCH and DELETE, `upsert-not-supported` for PUT, `validation-failed` for GET; a GET by key → `Select` with `Where` = the key predicate and `Limit 1` |
+| Path | `ODataUnrecognizedPathException` → 404 `unknown-entity`; segments other than entity set and optional key → `validation-failed`; a key on an entity type without key → `table-read-only` for PATCH and DELETE, `upsert-not-supported` for PUT, `validation-failed` for GET; a GET by key → `Select` with `Where` = the key predicate and `Limit 1`. A keyless set (Decision Y13) is matched by its entity name in `EntityNameMap` before `ODataUriParser` runs: `GET` of the bare name or the name followed by `()` is a collection read through its function import, with the same options as an entity set; a key or any other parenthesized text → the key rules above; `POST` → `Insert` (rejected by V3 with `table-read-only`) |
 | Options allowlist | Before parsing, `$skip` → `skip-not-supported`; any other `$`-option outside `$filter $orderby $select $top $count $skiptoken` → `option-not-supported`; non-`$` custom options are ignored |
 | `$filter` | [04 `$filter` mapping](04-odata.md#filter-mapping): `BinaryOperatorNode` `eq ne gt ge lt le` → `Compare`; `eq null` / `ne null` → `IsNull(false/true)`; `and` / `or` → `And` / `Or`, flattened by `FilterNormalizer`; `not` → `Not`; `InNode` → `In`, with `in ()` → `empty-in-list`; `contains`, `startswith`, `endswith` → `Like`, and `not contains(...)` → `Not(Like)`; `ConvertNode` is unwrapped; constants go through `ScalarValues.Convert` (OData gives `long`, `decimal`, `DateOnly`, `TimeOnly`, `DateTimeOffset`, `Guid`, `string`); every other node kind (`has`, arithmetic, other functions, `any`/`all`) → `filter-not-supported`. An unknown or hidden property → `unknown-column` with `Target = "$filter"`; any other `ODataException` → `syntax-error` |
 | `$orderby` | `RequestedOrder` (direction from `OrderByClause.Direction`); with `X-Cursor-Columns` also given, the names must match in order, else `cursor-order-mismatch`; the final order comes from `KeysetOrderResolver` |
@@ -582,7 +595,7 @@ Owned by core story 5. The NULL-aware seek conditions are [05 NULL handling](05-
 // Beehexa.Rdbms.Core.Sql
 public sealed class SqlGenerator : ISqlGenerator
 {
-    public Result<CompiledCommand> Generate(QueryIR ir, ISqlSyntax syntax, Capabilities caps);   // Select here; writes in story 6
+    public Result<CompiledCommand> Generate(QueryIR ir, TableInfo table, ISqlSyntax syntax, Capabilities caps); // Select here; writes in story 6
 }
 internal sealed class ParameterPool(ISqlSyntax syntax)              // per statement; text-order numbering
 { public RenderedParameter Add(Value value, ColumnRef column); public IReadOnlyList<SqlParameterValue> Values { get; } }
@@ -643,7 +656,7 @@ internal static class ReselectPlanner           // the ReselectByKey plan below
 | Supplied identity (Decision P3) | For Insert and Upsert, `SuppliedIdentity` lists, quoted and in column order, the identity columns that the rows supply, and `SuppliedIdentityAlways` is true when one of them has `IdentityAlways`. When none is supplied, both are empty/false and the database generates the key. The pack renders the override; the base generator adds no text |
 | Upsert without its identity key (Decision P3 clarification, AD-28) | An upsert whose row omits a single-column identity PK is rendered with the pack's Insert form (`ISqlSyntax.Insert`), and the insert's return strategy applies; `ISqlSyntax.Upsert` is not called |
 | Shape parameters | Numbered from 0: insert row by row, then column by column (row-major); update the `Set` values first, then the `Where` values in text order; delete the `Where` values; upsert the row values in column order. Each `RenderedParameter.Marker` is `ParameterName(index)`. A null value is a parameter holding null, never `NULL` text |
-| WriteForm to statements | Each `WriteStatement` becomes a `CompiledStatement` with `Role = Main`; its `Sql` is used unchanged; its parameters come from `ParameterOrder`: `Named` uses the distinct indexes in first-occurrence order, each named `ParameterName(index)`; `Positional` uses one parameter per entry (repeats allowed), named `"p" + position`. An index outside the shape is a pack bug: `InvalidOperationException` |
+| WriteForm to statements | Each `WriteStatement` becomes a `CompiledStatement` with `Role = Main`; its `Sql` is used unchanged; its parameters come from `ParameterOrder`: `Named` uses the distinct indexes in first-occurrence order, each named `ParameterName(index)`; `Positional` uses one parameter per entry (repeats allowed), named `"p" + position`. An index outside the shape is a pack bug: `InvalidOperationException`. For a key-bound `Main` ([ReselectByKey plan](#reselectbykey-plan)), `KeyParameters` lists the statement positions bound to the key markers' shape indexes, in key order; a key index used twice in a `Positional` form is a pack bug (Decision Y17) |
 | Returned rows | `Select` empty: `Returning = []`, `ReturnStrategy = None`, only `Main` statements. `Returning` or `Output`: every `Main` statement whose `WriteStatement.ReturnsRows` is true has `ResultColumns = Select`, and no other statement is added (one statement per row is allowed; `ReturnsRows = false` on a statement that returns nothing, such as a `DECLARE`) |
 | Upsert shape | One `UpsertShape` per request: `KeyColumns` = the PK, `UpdateColumns` = the row columns minus the PK (empty when the row holds only the PK). The pack chooses its form ([13 dialect table](13-core-pipeline-and-dialect-packs.md#dialect-pack-the-only-per-dialect-code)) |
 | Multi-row insert | The pack returns one statement with a multi-row `VALUES`, or one statement per row; the executor runs every statement in one transaction. An insert never exceeds 1,000 rows (validator V15, Decision P5) |
@@ -657,12 +670,14 @@ When `Select` is not empty and the pack returns `ReselectByKey`, the generator a
 |---|---|
 | Insert, key supplied in the rows | The `Main` statements; then `ReadBack`: `SELECT ret FROM t WHERE keyFilter`. The key filter is `k = p` for 1 row with a 1-column key, `k IN (p, …)` for several rows with a 1-column key, and otherwise an `Or` of `And` equalities rendered by the read filter renderer |
 | Insert, generated key (`KeyIsGenerated`: the PK is one identity column absent from the rows) | Per row: `Main` (row i), then `CaptureKeys` = `WriteForm.GeneratedKeyQuery` (`ResultColumns` = key); finally one `ReadBack` with `KeyBound = true`: `SELECT ret FROM t WHERE ⟦k⟧ = p0`, where `p0` holds null until bound |
-| Update | `CaptureKeys`: `SELECT keys FROM t WHERE filter`; `Main`; `ReadBack` with `KeyBound = true`: `SELECT ret FROM t WHERE k1 = p0 [AND k2 = p1 …]` |
-| Delete | `ReadBefore`: `SELECT ret FROM t WHERE filter`; then `Main` |
+| Update | `CaptureKeys`: `SELECT keys FROM t WHERE filter`; `Main` with `KeyBound = true`: the pack's update form over an `UpdateShape` whose `Where` is the key predicate followed by the filter (`And[k1 = p, …, filter]`, normalized and rendered by the read filter renderer), with `KeyParameters` = the positions of the key markers; `ReadBack` with `KeyBound = true`: `SELECT ret FROM t WHERE k1 = p0 [AND k2 = p1 …]` |
+| Delete | `CaptureKeys`: `SELECT keys FROM t WHERE filter`; `ReadBefore` with `KeyBound = true`: `SELECT ret FROM t WHERE ` the key predicate followed by the filter; then `Main` with `KeyBound = true`: the pack's delete form over a `DeleteShape` with the same `Where` |
 | Upsert | `Main`; `ReadBack`: `SELECT ret FROM t WHERE k1 = p0 [AND …]` with the row's key values |
 | Insert or Upsert whose single-column identity key is in `SuppliedIdentity`, with `WriteForm.SuppliedKeyQuery` set (Decision P5 item 2 (2026-12-14), implementing P4 item 3) | Per row: `Main` (row i), then `CaptureKeys` = `SuppliedKeyQuery` with one parameter bound to row i's supplied key value (`ResultColumns` = key); finally one `ReadBack` with `KeyBound = true` as for a generated key. This replaces the rows above, so a supplied value that the engine replaces by a generated key (MySQL and MariaDB `0`) is still read back |
 
-A generated-key insert with several rows needs one `WriteStatement` per row and a non-null `GeneratedKeyQuery`, and an insert of several rows with `SuppliedKeyQuery` set needs one `WriteStatement` per row; otherwise `InvalidOperationException` (a pack bug, not a client error).
+A generated-key insert with several rows needs one `WriteStatement` per row and a non-null `GeneratedKeyQuery`, and an insert of several rows with `SuppliedKeyQuery` set needs one `WriteStatement` per row; a `ReselectByKey` update or delete form needs exactly one `WriteStatement`; otherwise `InvalidOperationException` (a pack bug, not a client error).
+
+Matched set (Decision Y17). A filtered update or delete with returned rows mutates exactly the captured keys that still match the filter, one key-bound `Main` per key, and returns exactly the rows it mutated. Without it, a separate `SELECT` and the `UPDATE` or `DELETE` can see different rows under the engines' default isolation (PostgreSQL 19 §13.2.1: "two successive SELECT commands can see different data, even though they are within a single transaction"; MySQL 8.4 §17.7.2.3: "The snapshot of the database state applies to SELECT statements within a transaction, not necessarily to DML statements"), so an update response could omit an updated row and a delete response could list a row it did not delete. A row that starts to match after the capture is not mutated; a captured row that stops matching is not mutated and not returned. The `Returning` and `Output` strategies return the rows of the statement itself and are unchanged; without returned rows (`ReturnStrategy = None`) the single filtered `Main` is unchanged.
 
 ## Command executor
 
@@ -706,7 +721,9 @@ public sealed class CommandExecutor(
 | `Main` without `ResultColumns` | `ExecuteNonQueryAsync` | Affected rows += the returned count |
 | `CaptureKeys` | `ExecuteReaderAsync`, read every row | Each row is appended to the captured keys |
 | `ReadBefore`, `ReadBack` | `ExecuteReaderAsync`, read every row | Rows become the result |
-| `ReadBack` with `KeyBound` | Once per captured key, in capture order, with the key values bound to the first k parameters | Rows are appended to the result; no execution when no key was captured |
+| `ReadBack` with `KeyBound` | Once per captured key, in capture order, with the key values bound to the `KeyParameters` positions (the first k when null); when the command has a key-bound `Main`, only for the keys whose `Main` affected a row | Rows are appended to the result; no execution when no key was captured |
+| `Main` with `KeyBound` (Decision Y17) | Before the first run: more captured keys than `Limits.MaxWriteRows` → the write-limit rule with `affected` = the number of captured keys, and no `Main` runs. Then once per captured key, in capture order, as `ExecuteNonQueryAsync` with the key bound to `KeyParameters` | Affected rows += the returned count; a key whose run affected a row is a mutated key |
+| `ReadBefore` with `KeyBound` | Once per captured key, in capture order, before the key-bound `Main` | Each row is held with its key; after the key-bound `Main`, only the rows of mutated keys become the result |
 
 ## Query pipeline and golden harness
 
@@ -756,7 +773,7 @@ public abstract class GoldenSuite<TPack> where TPack : IDialectPack, new()
 2. `validator.Validate(ir, snapshot, policy, server.Capabilities)`;
 3. `registry.Resolve(dialect, ir.Op == Select ? Read : Write)`;
 4. `pack.SyntaxFor(server)`;
-5. `generator.Generate(ir, syntax, server.Capabilities)`;
+5. `generator.Generate(ir, snapshot.Table(ir.Table.Schema, ir.Table.Name)!, syntax, server.Capabilities)`: the `TableInfo` that step 2 validated (V1 guarantees it exists), which the write shape builder and the `ReselectByKey` planner read for the primary key, the column order and the identity flags (Decision Y16);
 6. a dry run returns `PipelineOutcome.DryRun(ir, command)` here, and the connection factory is never called ([03 dry run](03-graphql.md#dry-run-decision-2026-12-12)); its output form is `CompiledCommandJson.Write(command, includeValues: false)`: SQL, parameter names and types, no values;
 7. `executor.QueryAsync` or `ExecuteAsync` with `ConnectionHandle(connectionId, pack, policy)`.
 
@@ -861,3 +878,8 @@ An architecture test (created by core story 1, extended by stories 3, 4 and 8 an
 - Decision: 2026-12-14 (Decision Y5, user; Decision Y11, architect; closes the open question on the 02 ↔ 13a validator divergences). The validator returns the first failing rule in the V1–V15 order (one error per request); [02 validator rules](02-query-ir-and-dialects.md#validator-rules) now states the same order. The 13a and PRD side was taken: (1) `writes-disabled` (V2) comes before `table-read-only` (V3); (2) the cursor codec called by the translators checks the cursor signature and binding, the validator only the value count and `SinglePage`; (3) `unbounded-write` (V10) applies to every QueryIR producer, MCP included; (4) an upsert on a view or keyless table returns `upsert-not-supported` (V3); (5) V4, V5, V7, V12, V13 and V14 are now in 02. Decision Y6 (user): a null inside `In` → `use-is-null` (V7); Json/Xml columns outside `IsNull` and `Like` on a non-String column → `type-mismatch` (V6). Decision Y7 (user): `@include` and `@skip` → `validation-failed` (GraphQL translator).
 - Decision: 2026-12-14 (source: 13 Notes, P1 consolidation row on `GoldenCase.Load`). The core stories named different golden roots (core story 3 a root under the core test project, core story 1 the fixture snapshot inside the test-support library, core story 8 the shared root). 13 [Testing at the seams](13-core-pipeline-and-dialect-packs.md#testing-at-the-seams) now states the one shared root, and the fixture snapshot lives under it.
 - Decision: 2026-12-14 (Decision Y11, architect). The `GatewayLimits` comment now reads "R1 story 1 defines the shared request limits; core owns `Limits.MaxWriteRows`".
+- Decision: 2026-12-14 (Decision Y13, architect R&D; PR review finding 1). A visible table or view with no PK and no all-NOT-NULL unique key is no longer an entity set without a key, which CSDL 4.01 §6.5 forbids; it is a complex type returned by a parameterless function import with the same name, so `GET /odata/<name>` keeps working with the same options ([EdmModel build rules](#edmmodel-build-rules), [04](04-odata.md#edmmodel-from-snapshot)).
+- Decision: 2026-12-14 (Decision Y15, architect R&D; PR review finding 3). Names that begin with `__` get the `t_` prefix before collision resolution (GraphQL October 2021 §2.1.9: any name in a type system "must not start with two underscores"); entity names are allocated against the generated GraphQL type names, and column names against the filter combinators `and` and `or` ([Entity naming](#entity-naming)).
+- Decision: 2026-12-14 (Decision Y16, architect; PR review finding 4). `ISqlGenerator.Generate` takes the validated `TableInfo`; pipeline step 5 passes it, because the write shape builder and the `ReselectByKey` planner need the primary key, the column order and the identity flags, which `QueryIR` does not carry.
+- Decision: 2026-12-14 (Decision Y17, architect R&D; PR review finding 5). A `ReselectByKey` update or delete runs one key-bound `Main` per captured key with the filter repeated, so the response lists exactly the mutated rows; `CompiledStatement.KeyParameters` names the key positions; more than 1,000 captured keys stop before any `Main` with `write-limit-exceeded` ([ReselectByKey plan](#reselectbykey-plan), [Read and write execution](#read-and-write-execution)).
+- Decision: 2026-12-14 (Decision Y18, architect R&D; PR review finding 6). `RawTable` and `TableInfo` carry `TransactionalWrites` (default true); validator V3 refuses every write to a table whose storage engine cannot roll back (MySQL 8.4 §15.3.1: "Changes to transaction-safe tables are rolled back, but not changes to nontransaction-safe tables"), so the P5 rollback and the failure rollback hold for every accepted write.

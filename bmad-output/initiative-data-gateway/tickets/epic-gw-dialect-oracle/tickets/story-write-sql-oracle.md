@@ -56,6 +56,7 @@ Verify: Golden tests fix the Oracle DML, parameters and returned-row strategy fo
 ## Notes
 
 - Ignored for now by user decision O1 (2026-12-14); not refined or scheduled until the user brings it back.
+- Unknown: Oracle is ignored for now (Decision O1, 2026-12-14); does the user bring Oracle back into the plan?
 - Decision: 2026-12-14 (Decision P1). Replaces former stories 3 and 5, the GraphQL and OData write stories of Decision O3; ids 3 and 5 are not reused. Planned, `refined: false`.
 - Waits on [core story 6](../../epic-gw-core-pipeline/tickets/story-generate-write-sql.md) (base write generator) and [core story 7](../../epic-gw-core-pipeline/tickets/story-execute-compiled-commands.md) (executor and error-mapping hook), and on [R6 story 1](../../epic-gw-r6-mutations/tickets/story-graphql-create-update-delete.md) and [R6 story 2](../../epic-gw-r6-mutations/tickets/story-odata-key-writes.md) for console acceptance; the intra-epic `after` is story 7 (Read SQL); standalone boards cannot declare cross-epic `after`; verify before starting.
 - Assumption (judgment call, 2026-12-14): `IErrorMapper` is split by owner: the connect-category codes ship with story 6 (Connect) because the connect test needs them; the data-plane codes ship here, as Decision P1 groups "writes + errors".

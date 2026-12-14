@@ -25,6 +25,7 @@ A developer analyzes a MariaDB connection and gets a snapshot where system-versi
 - **REQ-02 — Column statement:** WHEN analyze runs, the MariaDB schema reader shall read columns with the MariaDB `Columns` statement, which adds `IS_GENERATED`.
 - **REQ-02 — Shared statements:** The MariaDB schema reader shall reuse the MySQL unique-key, foreign-key, fingerprint and health statements unchanged.
 - **REQ-02 — JSON check statement:** WHEN the catalog is read, the MariaDB schema reader shall read the check constraints of the database with the `JsonChecks` statement.
+- **REQ-02 — Transactional writes:** The MariaDB schema reader shall set `RawTable.TransactionalWrites` by the MySQL rule, so Aria, MyISAM and MEMORY tables are false (Decision Y18).
 - **REQ-02 — Kinds:** The MariaDB schema reader shall map `SYSTEM VERSIONED` to `Table` and drop `SEQUENCE` and `TEMPORARY` rows.
 - **REQ-02 — Computed:** The MariaDB schema reader shall mark a column computed exactly when `IS_GENERATED = 'ALWAYS'`.
 - **REQ-02 — Inherited rules:** The MariaDB schema reader shall apply the MySQL parameter, timeout, scope, comment, row-estimate, LOB and identity rules unchanged.
@@ -50,6 +51,7 @@ The fixture is the [MySQL Analyze fixture schema](../../../../arch-data-gateway/
 |---|---|---|---|---|
 | AA-1 | Contract | The MariaDB `Tables`, `Columns` and `JsonChecks` constants; the reader's unique-key, FK, fingerprint and health statements | Compare with the catalog goldens; reference-compare the others with the MySQL constants | Byte-equal to the design; the other four are the MySQL constants |
 | AA-2 | Happy | Fixture rows for the five statements; scope `Exclude ["sales.tmp_*"]` | `ReadAsync` | `RawCatalog` equals the raw-catalog golden: 8 relations (the 7 MySQL ones plus `price_history` as `Table`); no `order_seq`, no `tmp_scratch`; `c_json` has `Name json`, `Display longtext`; `c_uuid` has `Name uuid`; no `uq_zoo_lower` |
+| AA-2b | Edge (Decision Y18) | `Tables` rows with `TRANSACTIONS`: `orders` `YES` (InnoDB); a table `aria_log` `NO` (Aria, `TRANSACTIONAL=1`) | `ReadAsync` | `TransactionalWrites` true for `orders`, false for `aria_log` |
 | AA-3 | Edge | Check clauses for the `longtext` column `c_doc`: ``json_valid(`c_doc`)``; ``JSON_VALID( `c_doc` )``; ``json_valid(`c_other`)``; ``json_valid(`c_doc`) and `c_doc` <> ''``; and ``json_valid(`v`)`` on a `varchar(40)` column `v` | JSON check match and `ReadAsync` | `c_doc` becomes `json` for the first two only; `v` stays `varchar` (only `longtext` qualifies) |
 | AA-4 | Happy | The native-to-scalar golden: the MySQL file plus `json`, `uuid`, `inet4`, `inet6` | `Supports`, `ToScalar`, `ToDbType` | MySQL rows unchanged; `json` → Json / String; `uuid` → Guid / String; `Supports` false for `inet4`, `inet6`, `vector` |
 | AA-5 | Edge | `COLUMNS` rows: `IS_GENERATED ALWAYS` with `EXTRA VIRTUAL GENERATED`; `NEVER` with `EXTRA auto_increment`; `NEVER` with `EXTRA INVISIBLE` | Read | Computed, not identity; identity, not computed; neither |
@@ -62,7 +64,7 @@ The fixture is the [MySQL Analyze fixture schema](../../../../arch-data-gateway/
 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
-| REQ-02 | AA-1, AA-2, AA-5, AA-7, AA-8, AA-9 | MariaDB catalog SQL deltas, raw catalog, kinds, computed, summary, SDL and CSDL fragments | Golden test + unit (mocked driver) |
+| REQ-02 | AA-1, AA-2, AA-2b, AA-5, AA-7, AA-8, AA-9 | MariaDB catalog SQL deltas, raw catalog, kinds, computed, summary, SDL and CSDL fragments | Golden test + unit (mocked driver) |
 | REQ-10 | AA-3, AA-4, AA-6 | JSON detection; `json` and `uuid` mapped; uuid bind and read | Unit |
 | REQ-11 | AA-4, AA-7 | `Supports` false; four columns `Unsupported` | Unit + golden test |
 | REQ-12 | AA-10 | Sequence rows outside the fingerprint | Unit (mocked driver) |
@@ -91,3 +93,4 @@ Verify: Golden tests fix the MariaDB catalog SQL deltas, the native-type map wit
 - Decision: 2026-12-14 (Decisions O3, P1, P3). Takes over the introspection part of former R5 story 7; `AUTO_INCREMENT` columns are `IsIdentity` with `IdentityAlways = false`.
 - Risk: high — a missed JSON or UUID mapping or a sequence read as a table corrupts every MariaDB GraphQL and OData schema built from the snapshot.
 - Extra check: before merge, a reviewer compares the MariaDB native-to-scalar golden with the MariaDB data-type reference for `json`, `uuid`, `inet4`, `inet6` and `vector`.
+- Decision: 2026-12-14 (Decision Y18, architect R&D; PR review finding 6). As MySQL, the tables statement reads `information_schema.ENGINES.TRANSACTIONS`; an Aria table is not transactional even with `TRANSACTIONAL=1` (MariaDB Aria page: "the table does not actually support transactions"), so writes to it are refused by validator V3 (AA-2b).

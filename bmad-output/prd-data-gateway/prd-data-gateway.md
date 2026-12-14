@@ -177,7 +177,7 @@ Every epic inherits these rules. Each rule is pass/fail. Detail and checks live 
 | Connection | A saved target database: dialect, encrypted connection string, environment and policy (page size, timeout, writes and count opt-in) | `untested`, tested; credentials readable or not | System store |
 | Connection environment | `sandbox` or `production`, set by the user per connection | `production` by default | Connection |
 | System mode | Global `sandbox` or `production` setting | `sandbox` by default | System store settings |
-| System store | The gateway's own metadata database, separate from the data plane | SQLite by default; PostgreSQL and SQL Server verified; MySQL, MariaDB, Firebird and Oracle flagged experimental | `{dataDir}` and `system.env` |
+| System store | The gateway's own metadata database, separate from the data plane | SQLite by default; PostgreSQL and SQL Server verified; MySQL, MariaDB and Firebird flagged experimental | `{dataDir}` and `system.env` |
 | Key ring and canary | Machine-bound keys that encrypt secrets, with a startup self-test | `match`, `mismatch` | `{dataDir}/keys`; canary in the system store |
 | Analyze run | One analysis of a connection's schema | `pending`, `running`, `succeeded`, `failed` | System store |
 | Schema snapshot | Versioned, hashed catalog of a connection; the single source for validation, SDL, CSDL, MCP and the console | One version per change | System store |
@@ -308,13 +308,14 @@ Each functional and non-functional requirement id of the earlier register maps t
 
 ## Epic map
 
-The 16 epics live under one [initiative-data-gateway](../initiative-data-gateway/initiative-data-gateway.md) container (Decision Q1, moved 2026-12-14); its [board and sprint order](../initiative-data-gateway/sprint-plan.md) come from `tickets.py`. Order: R1 → R2 → core pipeline → R3 → R4 → R5 → R6 → R7; the dialect packs follow Decision O1 order after the core pipeline's contracts story.
+The 16 epics live under one [initiative-data-gateway](../initiative-data-gateway/initiative-data-gateway.md) container (Decision Q1, moved 2026-12-14); its [board and sprint order](../initiative-data-gateway/sprint-plan.md) come from `tickets.py`. Order: R1 → R2 → R3 → R4 → R5 → R6 → R7, with the core pipeline after R1 story 1, in parallel with R2, and before R3; the dialect packs follow Decision O1 order after the core pipeline's contracts story.
 
 ```mermaid
 flowchart LR
   E01[E01 Console shell] --> E02[E02 System store]
-  E02 --> E03[E03 Core pipeline]
-  E03 --> E04[E04 Connections]
+  E01 --> E03[E03 Core pipeline]
+  E02 --> E04[E04 Connections]
+  E03 --> E04
   E04 --> E05[E05 Schema and monitoring]
   E05 --> E06[E06 Query]
   E06 --> E07[E07 Mutations]
@@ -336,7 +337,7 @@ Saved for this epic:
 
 ### E02: System store (R2)
 
-[Epic](../initiative-data-gateway/tickets/epic-gw-r2-system-store/epic-gw-r2-system-store.md). Owns CAP-2, CAP-3, CAP-4, CAP-5 (list kernel). Operators run the gateway on a configured system store. Done when an empty data dir starts with `provider=sqlite, source=default` and the wizard switch applies on restart. Moves OKR-1, OKR-3. Needs E01.
+[Epic](../initiative-data-gateway/tickets/epic-gw-r2-system-store/epic-gw-r2-system-store.md). Owns CAP-2, CAP-3, CAP-4, CAP-5 (list kernel). Operators run the gateway on a configured system store. Done when an empty data dir starts with `provider=sqlite, source=default` and the wizard switch applies on restart. Moves OKR-1, OKR-2, OKR-3. Needs E01.
 
 Saved for this epic:
 - Switch the store via env or setup wizard: test the candidate, migrate it, write `system.env`, keep `system.env.prev`; restart only, no hot swap, no automatic fallback, no data copy.
@@ -405,7 +406,7 @@ Saved for this epic:
 Saved for this epic:
 - MCP learn, `rdbms_validate_query` (same use case as `X-Dry-Run`) and annotate tools on any connection.
 - Issue, list and revoke MCP API keys (revoked key → 401); console install recipes.
-- Verify the MySQL, MariaDB and Firebird store providers one at a time before removing the experimental flag; the Oracle store provider stays flagged.
+- Verify the MySQL, MariaDB and Firebird store providers one at a time before removing the experimental flag; there is no Oracle store provider while Oracle is ignored.
 - Real-DB claims list (story 6), non-blocking.
 
 ### E09: Firebird dialect pack

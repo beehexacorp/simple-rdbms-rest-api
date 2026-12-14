@@ -17,7 +17,7 @@ risk: medium
 
 ## Description
 
-The Firebird, MySQL and MariaDB system store providers get every store migration, proven by reviewed golden DDL in CI, so that each provider can lose its experimental flag once its real-database claim is confirmed. The Oracle store provider stays flagged (Decision O1).
+The Firebird, MySQL and MariaDB system store providers get every store migration, proven by reviewed golden DDL in CI, so that each provider can lose its experimental flag once its real-database claim is confirmed. There is no Oracle store provider while Oracle is ignored (Decision O1).
 
 ## Requirements
 
@@ -30,7 +30,7 @@ The Firebird, MySQL and MariaDB system store providers get every store migration
 - **REQ-05 — Experimental listing:** WHEN an operator lists store providers, the gateway shall mark each unverified provider `experimental: true`.
 - **REQ-05 — Experimental refusal:** IF an operator selects an unverified provider without `RDBMS_STORE_EXPERIMENTAL=true`, THEN the gateway shall answer 400 `provider-experimental`.
 - **REQ-05 — Verified after claims:** The gateway shall mark a flagged provider verified only through a reviewed code change made after its real-database claim is confirmed.
-- **REQ-05 — Oracle:** The gateway shall keep the `oracle` store provider unverified (Decision O1).
+- **REQ-05 — Oracle:** The gateway shall offer no `oracle` store provider while Oracle is ignored (Decision O1).
 - **REQ-05 — MariaDB under mysql:** IF the provider is `mysql` and `SELECT VERSION()` names MariaDB, THEN the gateway shall answer 422 `store-test-failed`.
 - **REQ-05 — MySQL under mariadb:** IF the provider is `mariadb` and `SELECT VERSION()` does not name MariaDB, THEN the gateway shall answer 422 `store-test-failed`.
 - **REQ-05 — Real-DB pre-check:** IF `rdbms_*` or `__EFMigrations*` objects already exist in the target, THEN the real-database store test shall fail before migrating.
@@ -56,7 +56,7 @@ Every case runs in CI without any database.
 | AC5-2 (Golden DDL, MariaDB scripts) | MySQL migrations assembly; generate each migration for `mysql` and `mariadb` | Each equals its MySQL golden script; the `mariadb` scripts equal the `mysql` scripts byte for byte | Golden test |
 | AC5-3 (Active-run index, No wrong index) | All Firebird and MySQL scripts; scan for the one-active-run index | Firebird: exactly one unique `COMPUTED BY (CASE WHEN status IN ('pending','running') THEN connection_id END)` index; MySQL: the virtual column `active_conn_id` and one unique index on it; no unique index on `connection_id` alone or over `status IN (…)` | Golden test |
 | AC5-4 (Identifiers) | Every generated script of every store migrations assembly (SQLite, PostgreSQL, SQL Server, Firebird, MySQL) | All identifiers ≤ 30 characters; the test names any offender | Golden test |
-| AC5-5 (Experimental listing, Experimental refusal, Verified after claims, Oracle) | Catalog with `firebird` verified and `mysql`, `mariadb`, `oracle` not; `GET /api/v1/system/store`; select `mysql` without `RDBMS_STORE_EXPERIMENTAL`; select `firebird` without it | `experimental` false for `firebird` and true for the others; 400 `provider-experimental`; accepted | Unit test (test catalog) |
+| AC5-5 (Experimental listing, Experimental refusal, Verified after claims, Oracle) | Catalog with `firebird` verified and `mysql`, `mariadb` not; `GET /api/v1/system/store`; select `mysql` without `RDBMS_STORE_EXPERIMENTAL`; select `firebird` without it | `experimental` false for `firebird` and true for the others, and no `oracle` entry; 400 `provider-experimental`; accepted | Unit test (test catalog) |
 | AC5-6 (MariaDB under mysql, MySQL under mariadb) | Mocked store connection whose `SELECT VERSION()` returns `10.11.6-MariaDB` under `mysql`; `8.4.3` under `mariadb` | 422 `store-test-failed` with the MariaDB message; 422 with the reverse message | Unit test |
 | AC5-7 (Real-DB pre-check) | Fake catalog reader that returns an existing `rdbms_settings` table; start a real-database store test class | The test fails before migrating and lists `rdbms_settings`; nothing is created | Unit test |
 | AC5-10 (Default command, Connection details, No details in output; INV-26, INV-19) | Default test command with no real-database environment variable set; scan of tracked files and test output | The real-database store classes are skipped; no connection string appears in tracked files or output | CI test run and repository scan |
@@ -74,7 +74,7 @@ Verify: In CI without any database, the generated Firebird, MySQL and MariaDB st
 
 - Decision: 2026-12-14 (Decision N3). Former S7 story 4.
 - Decision: 2026-12-14 (Decisions N4 and O2). The Verify line is CI-only; the designated real-database runs (former acceptance rows AC5-8 and AC5-9) are claims AC5-8 and AC5-9 of the Real-DB claims list and never block this story.
-- Decision: 2026-12-14 (Decision O1). Oracle is ignored for now; the Oracle store provider keeps `RDBMS_STORE_EXPERIMENTAL` and is not verified.
+- Decision: 2026-12-14 (Decision O1). Oracle is ignored for now; there is no Oracle store provider, as the [epic](../epic-gw-r7-mcp-and-remaining.md) lists it as a non-goal (corrected 2026-12-14; it was a flagged, unverified provider).
 - Decision: 2026-12-14 (source: 00 Flagged store providers, "the verified set in one code table, `StoreProviderCatalog`"). Marking a provider verified is a reviewed code change, not a runtime switch.
 - Decision: 2026-12-14 (source: ef-store-probe-r6-1, E2–E8). MySQL drops `HasFilter` (E2); Firebird 13.0.0 mis-generates `HasFilter` and drops computed columns (E3, E4); generated column forms (E5); lock release per provider (E7, E8).
 - Decision: 2026-12-14 (sequencing). Prerequisites: story 1 (`R7_Mcp`), "2.1" (`R2_SystemStore`), "4.2" (`R3_Connections`), "5.3" (`R4_SchemaCatalog`), "5.6" (`R4_BackgroundJobs`), because the golden DDL includes every one of these migrations.

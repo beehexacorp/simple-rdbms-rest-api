@@ -37,6 +37,7 @@ An operator opens the Background jobs page and sees the four seeded jobs, their 
 - **REQ-07 — No overlap:** The gateway shall never run the same job target twice at once.
 - **REQ-07 — Cap:** IF a job's `max_concurrency` is full when a fire starts, THEN the gateway shall record the fire as `skipped-capacity` without waiting.
 - **REQ-07 — Timeout:** IF a run exceeds its `timeout_seconds`, THEN the gateway shall cancel it with outcome `timed-out` and code `job-timeout`.
+- **REQ-07 — Lease until return:** WHILE a timed-out run's target operation has not returned, the gateway shall keep that run's concurrency lease and its target's running mark (Decision Y14).
 - **REQ-07 — Cron:** IF a cron is not a 6–7 field Quartz expression or fires under 60 s apart, THEN the schedule validator shall reject it with `invalid-schedule`.
 - **REQ-07 — Stagger:** The gateway shall offset each per-connection target by a deterministic hash of job key and connection modulo `stagger_seconds`, plus ±`jitter_percent`.
 - **REQ-07 — Backoff:** WHEN a target fails consecutively, the gateway shall multiply its interval by the backoff factor per failure, up to `maxSeconds`.
@@ -78,6 +79,7 @@ An operator opens the Background jobs page and sees the four seeded jobs, their 
 | REQ-07 Per-target identity, No overlap | Stub per-connection job, 3 connections, one blocking run | 3 job details keyed `{jobKey}:{connectionId}`; the blocked target never starts a second run | Unit |
 | REQ-07 Cap (INV-21) | Stub job with `max_concurrency` 2, 5 targets due, blocking stub | At most 2 running; 3 rows `skipped-capacity`; no fire waits | Unit |
 | REQ-07 Timeout (INV-21) | Stub job sleeps beyond its timeout | Run `timed-out` / `job-timeout`; slot released | Unit |
+| REQ-07 Lease until return (INV-21) | Stub per-connection job with `max_concurrency` 2 whose target operation ignores cancellation and blocks; 4 targets due on every fire; then the blocked operations return | After the timeouts: 2 runs `timed-out`, every later fire `skipped-capacity` while the 2 operations stay blocked (never more than 2 outstanding operations); a fire of a blocked target is `skipped-capacity`; after the operations return, the next fires run | Unit + fake clock |
 | REQ-07 Cron | `0 * * * * ?` / `*/30 * * * * ?` / `0 0 3 * *` (5 fields) | Accepted / `invalid-schedule` / `invalid-schedule` | Unit |
 | REQ-07 Stagger | Stub per-connection job, 20 connections, stagger 60 s | Same offset per target on every restart; start times spread over the window ±10 % | Unit + fake clock |
 | REQ-07 Backoff (INV-21) | 3 consecutive failures, interval 300 s, factor 2 | Next due 2,400 s after the last start (capped at `maxSeconds`) | Unit |
@@ -109,3 +111,4 @@ Verify: Before store-ready the scheduler is not started; after migration the sto
 - Decision: 2026-12-14 (Decision N3 re-slice). Former S0 story 7 (REQ-12 → REQ-07); tables in migration `R4_BackgroundJobs`, which seeds all four jobs. The read-only job and run lists and the read-only Background jobs page moved here from story 7 so the story has a user-visible outcome; acceptance changes schedules through a store edit plus a reconciler signal, because the jobs PUT API is story 7. The stale migration-lock clause was removed (E02 story 1 owns it).
 - Risk: high — a scheduler fault can overload customer databases, flood the system store or hang shutdown, and every monitoring story depends on this engine.
 - Extra check: a 24 h fake-clock soak with a stub per-connection job over 100 connections plus `retention-cleanup`: no fire missed or doubled, concurrency never above the cap, run rows only for expected fires, and shutdown still completes within its timeout at the end.
+- Decision: 2026-12-14 (Decision Y14, architect; PR review finding 2). A timed-out run keeps its `JobGuard` lease until its driver operation returns, so blocked operations of one job key never exceed `max_concurrency` during an outage (REQ-07 Lease until return; [12 runtime](../../../../arch-data-gateway/detail-design/12-background-jobs.md#runtime-decision-k-quartznet-4100-ramjobstore)).

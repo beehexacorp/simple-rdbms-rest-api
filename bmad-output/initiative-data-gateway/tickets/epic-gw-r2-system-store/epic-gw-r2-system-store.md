@@ -109,7 +109,7 @@ PRD trace: CAP-2, CAP-3, CAP-4, CAP-5, OKR-1, OKR-2, OKR-3, INV-5, INV-19, INV-2
 
 - Non-goal: background job engine and job management (E05, Decision N3).
 - Non-goal: target connections and their recovery after a key mismatch (E04; recovery is E04 story 6).
-- Non-goal: verification of the flagged store providers MySQL, MariaDB and Firebird (E08 story 5); Oracle stays flagged (Decision O1).
+- Non-goal: verification of the flagged store providers MySQL, MariaDB and Firebird (E08 story 5); there is no Oracle store provider while Oracle is ignored (Decision O1).
 - Non-goal: data copy between stores; a data-migration guarantee across machines (decision 2026-12-12).
 - Non-goal: Audit, Telemetry, Rate limit, Blacklist, IAM integration and secure requests or connections (deferred to a later plan, decision 2026-12-12).
 - Touch point: data-plane read-through cache kernel — consumed by E04 (connection entry), E05 (current snapshot entry) and E08 (MCP key entry); owner: epic-gw-r2-system-store.

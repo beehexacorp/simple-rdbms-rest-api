@@ -50,7 +50,7 @@ simple-rdbms-rest-api/
 │   │   ├── Beehexa.Rdbms.OData/              OData translator on Microsoft.OData.Core 9.1.0 (formerly named package beehexa.odata.query_parser; not published)
 │   │   ├── Beehexa.Rdbms.Dialects.Firebird/  … .SqlAnywhere, .Postgres, .MySql, .MariaDb, .SqlServer (dialect pack over the ADO.NET driver, no Dapper, Decision P2; plan order, Decision O1; .Oracle only when the user brings Oracle back)
 │   │   ├── Beehexa.Rdbms.Store/              EF Core GatewayDbContext, entities config
-│   │   └── Beehexa.Rdbms.Store.Migrations.{Sqlite,Postgres,SqlServer,MySql,Oracle,Firebird}/
+│   │   └── Beehexa.Rdbms.Store.Migrations.{Sqlite,Postgres,SqlServer,MySql,Firebird}/
 │   └── tests/
 │       ├── Beehexa.Rdbms.Testing/            test support: fixture snapshot, GoldenAssert, fake ISqlSyntax, FakeDialectPack, scripted ADO.NET doubles, GoldenSuite<TPack> (core pipeline epic)
 │       ├── goldens/                          golden cases by folder: core/, fake/, then one folder per dialect pack

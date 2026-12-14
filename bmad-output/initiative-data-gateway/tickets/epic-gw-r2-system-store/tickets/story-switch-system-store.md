@@ -82,7 +82,7 @@ Verify: In the console, run the wizard with a second SQLite file: the test succe
 
 - Decision: 2026-12-14 (Decision N3). Former S0 story 3 plus the setup wizard from former S0 story 6.
 - Decision: 2026-12-14 (validation report R2). This story waits on story 2: it encrypts `system.env` under the key ring's `store-connection` purpose, and both change the startup sequence.
-- Decision: 2026-12-14 (Decision O1; design 00 Provider and migration strategy). Flagged providers are MySQL, MariaDB, Firebird and Oracle; E08 story 5 verifies Firebird, MySQL and MariaDB, and Oracle stays flagged (Decision O1).
+- Decision: 2026-12-14 (Decision O1; design 00 Provider and migration strategy). Flagged providers are MySQL, MariaDB and Firebird; E08 story 5 verifies them. Oracle is not a store provider while it is ignored (Decision O1).
 - Decision: 2026-12-14 (Decision P3, user). PostgreSQL 19 is the first target of the designated store test; 18 and 12 remain supported.
 - Decision: 2026-12-14 (Decisions N4 and O2). Default tests use SQLite files and mocked providers; the real-DB row runs only on a DevOps-provided environment and is on the Real-DB claims list.
 - Decision: 2026-12-14 (user, UX basis). Screens and states come from 08 and beehexa.design (INV-24); no `DESIGN.md` or `EXPERIENCE.md`.

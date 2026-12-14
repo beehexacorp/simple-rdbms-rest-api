@@ -1,5 +1,7 @@
 # Validation report — Simple RDBMS data gateway product brief
 
+Status: findings applied 2026-12-14 (see the [decision log](../arch-data-gateway/arch-data-gateway.md#decisions-log) / r13–r14).
+
 | Item | Value |
 |---|---|
 | Document validated | [product-brief-data-gateway.md](product-brief-data-gateway.md) (read-only; not edited) |

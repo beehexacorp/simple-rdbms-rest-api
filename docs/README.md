@@ -8,7 +8,7 @@ The data gateway is organized by bounded context. Each entry opens the context s
 
 | Context | Owns | Capabilities | Link |
 |---|---|---|---|
-| System Administration | System store, key ring, system mode, settings | Start with zero config; switch store; export/import; set system mode | [System Administration](gateway/README.md#system-administration) |
+| System Administration | System store, key ring, system mode, settings | Start with zero config; switch store; set system mode | [System Administration](gateway/README.md#system-administration) |
 | Connection Management | Target connections | Test a connection string; save and manage; search, filter and page; set environment and policy | [Connection Management](gateway/README.md#connection-management) |
 | Schema Catalog | Snapshots and annotations | Analyze; annotate with history; SDL and CSDL | [Schema Catalog](gateway/README.md#schema-catalog) |
 | Data Access | Query pipeline | GraphQL read/write; OData read/write; cursor pagination | [Data Access](gateway/README.md#data-access) |

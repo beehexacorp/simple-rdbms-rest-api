@@ -116,3 +116,4 @@ Verify: Run the read SQL golden tests with the fake syntax and no database: G1â€
 - Waits on 2 because: every case builds its QueryIR with story 2's `QueryIrBuilder`.
 - Risk: high â€” a wrong seek or NULL branch skips or repeats rows on every dialect, and a literal in the SQL breaks INV-1.
 - Extra check: replay the seek over 1,003 rows with duplicate and NULL sort keys in an in-memory model, and confirm every id appears exactly once.
+- Decision: 2026-12-14 (Decision Y16, architect; PR review finding 4). `Generate` takes the validated `TableInfo` as its second argument ([13a neutral service contracts](../../../../arch-data-gateway/detail-design/13-core-pipeline-contracts.md#neutral-service-contracts)); the read rendering does not change.

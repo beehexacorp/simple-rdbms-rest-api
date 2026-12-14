@@ -7,7 +7,7 @@ New id kinds: `OKR-N` key result, `INV-N` invariant, `CAP-N` capability, `E01`â€
 | Old id | Old handle | New id(s) | Detail now lives in | Note |
 |---|---|---|---|---|
 | FR-01 | Zero-config start | OKR-1, CAP-2 | Moved to epic E02 (and E01 for the console) | |
-| FR-02 | Store switch | CAP-2 | Moved to epic E02; flagged providers to E08 | Flagged providers named: MySQL, MariaDB, Firebird, Oracle |
+| FR-02 | Store switch | CAP-2 | Moved to epic E02; flagged providers to E08 | Flagged providers named: MySQL, MariaDB, Firebird (no Oracle store provider while Oracle is ignored, Decision O1) |
 | FR-03 | Key ring and canary | CAP-3 | Moved to epic E02 | |
 | FR-04 | Key mismatch and credential recovery | CAP-3 | Moved to epics E02 (startup flag) and E04 (recovery) | |
 | FR-05 | System mode | CAP-4 | Moved to epic E02 | |

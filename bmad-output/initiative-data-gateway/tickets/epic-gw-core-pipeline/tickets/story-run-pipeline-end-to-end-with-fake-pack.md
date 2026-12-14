@@ -102,3 +102,4 @@ Verify: Run the pipeline and golden tests with the fake pack and no database: th
 - Assumption: a new test project `Beehexa.Rdbms.Pipeline.Tests` holds the cross-protocol tests, so the core test project keeps no reference to the translators; doc 09 lists it.
 - Waits on 2, 3, 4, 6 and 7 because: the pipeline wires the real validator, both translators, the write generator and the executor (story 5 comes through 6).
 - Risk: medium — the stages are proven by their own stories; a wiring mistake here is caught by the end-to-end and equivalence cases.
+- Decision: 2026-12-14 (Decision Y16, architect; PR review finding 4). Pipeline step 5 passes the generator the `TableInfo` that step 2 validated (`snapshot.Table(ir.Table.Schema, ir.Table.Name)`), so the write shapes get the PK, column order and identity flags ([13a pipeline steps](../../../../arch-data-gateway/detail-design/13-core-pipeline-contracts.md#pipeline-steps)).

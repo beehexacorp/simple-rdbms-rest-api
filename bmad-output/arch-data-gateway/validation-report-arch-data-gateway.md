@@ -1,5 +1,7 @@
 # Validate (read-only) — arch-data-gateway.md against arch-spine, 2026-12-14
 
+Status: findings applied 2026-12-14 (see the [decision log](arch-data-gateway.md#decisions-log) / r13–r14).
+
 Verdict: the spine and its companions are buildable and mostly consistent with the settled decisions P1–P4, O1, O2. Two contract drifts can make independent builders diverge: the write limit still follows the superseded P4 per-connection caps instead of P5, and the SQL Server upsert form is `MERGE` in AD-14 but "never `MERGE`" everywhere else.
 
 Top fixes:

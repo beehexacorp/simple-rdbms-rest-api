@@ -1,5 +1,7 @@
 # Data gateway ticket tree: validation report
 
+Status: findings applied 2026-12-14 (see the [decision log](arch-data-gateway/arch-data-gateway.md#decisions-log) / r13–r14).
+
 Date: 2026-12-14. Mode: read-only. No ticket, epic, spec or design file was changed. This report is the only file written.
 Workflow: `bmad-agent-po` (Sofia, the product owner) → VALIDATE, run headless. The checks are the **Ticket**, **Set** and **Dependencies** sections of `validate-checks.md`, applied to each epic, plus the Tree check applied to the spec index.
 Scope: 16 epic folders under `bmad-output/`. That is 7 slice epics (R1–R7), the core pipeline epic, and 8 dialect pack epics; the brief said 15, but 7 + 1 + 8 = 16. The spec index `spec-data-gateway/spec-data-gateway.md` is also in scope. The deferred SQL Safety epics are out of scope and were not opened.

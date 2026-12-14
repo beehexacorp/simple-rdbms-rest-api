@@ -2,6 +2,8 @@
 
 **Answer first.** The board for the [data gateway initiative](initiative-data-gateway.md) has 23 build waves holding 69 of its 74 entries. Wave 1 is the one story that `tickets.py next` offers as ready to start now: E01 story 1, "Operators open the console through the BFF and see gateway health". Each later wave holds the entries that become ready once every earlier wave is done. No scheduled entry is `refined: false`: story 7.2 (the OData key writes) was refined after Decision Y12 settled its `PUT` status question. The critical path is 23 entries long, from E01 story 1 to the SQL Server 2008 Write SQL story, and every entry on it is refined. Decisions Y1–Y10 and Y12 of 2026-12-14 closed the open questions that gated stories (no confirmation gates, OData conditional headers, the OData write-limit error body, create idempotency, validator order and codes, GraphQL directives, the policy form, the stored connection string, major-10 SQL Server and the OData `PUT` status). The real-database claims spike and the four Oracle placeholders are not scheduled. This plan holds no dates, effort estimates or capacity.
 
+This sprint plan is a derived view, not a BMAD artifact: in BMAD v7 the build order is the `tickets.toml` order plus `after`, and the board is `tickets.py next` and `tickets.py status`; regenerate this file from `tickets.py status` after any ticket change.
+
 ## Source and method
 
 Every row comes from the ticket script, `tickets.py`, on the repo store; nothing here is estimated by hand.
@@ -10,7 +12,7 @@ Every row comes from the ticket script, `tickets.py`, on the repo store; nothing
 | --- | --- | --- |
 | Board state | `tickets.py status initiative-data-gateway` | Entries, titles, `after`, `refined`, the longest remaining chain; no `unpinned_after`, `undeclared_after` or `order_conflict` |
 | Ready now | `tickets.py next initiative-data-gateway` | Wave 1: the `ready_to_start` row |
-| Later waves | `/tmp/plan-tools/waves.py` | On a scratch copy of the tree, marks each wave done and asks `next` again; wave n is what `next` then offers, including `refined: false` entries whose prerequisites are done |
+| Later waves | `/tmp/plan-tools/waves.py` | On a scratch copy of the tree, marks each wave done and asks `next` again; wave n is what `next` then offers, including `refined: false` entries whose prerequisites are done (the Oracle placeholders excluded) |
 
 `After` names prerequisites as `<epic id>.<entry id>`: `3.1` is E03 story 1.
 
@@ -312,13 +314,13 @@ flowchart LR
 
 ## Not scheduled
 
-| Entry | Epic | Title | Why `next` never offers it |
+| Entry | Epic | Title | Why `next` does not offer it now |
 | --- | --- | --- | --- |
 | 8.6 | E08 R7 MCP and remaining | [Real-DB claims list: which claims hold on DevOps-provided databases?](tickets/epic-gw-r7-mcp-and-remaining/tickets/spike-real-db-verification.md) | It carries an `Unknown:` line: it runs only when the user provides a DevOps-prepared database and designates the claims (Decisions O2 and N5). |
-| 16.1 | E16 Oracle placeholder | [Analyze Oracle](tickets/epic-gw-dialect-oracle/tickets/story-analyze-oracle.md) | Oracle placeholder: ignored until the user brings Oracle back (Decision O1, PRD OQ-5); `refined: false`. |
-| 16.7 | E16 Oracle placeholder | [Read SQL for Oracle](tickets/epic-gw-dialect-oracle/tickets/story-read-sql-oracle.md) | Oracle placeholder: ignored until the user brings Oracle back (Decision O1, PRD OQ-5); `refined: false`. |
-| 16.8 | E16 Oracle placeholder | [Write SQL and errors for Oracle](tickets/epic-gw-dialect-oracle/tickets/story-write-sql-oracle.md) | Oracle placeholder: ignored until the user brings Oracle back (Decision O1, PRD OQ-5); `refined: false`. |
-| 16.6 | E16 Oracle placeholder | [Connect to Oracle](tickets/epic-gw-dialect-oracle/tickets/story-connect-oracle.md) | Oracle placeholder: ignored until the user brings Oracle back (Decision O1, PRD OQ-5); `refined: false`. |
+| 16.1 | E16 Oracle placeholder | [Analyze Oracle](tickets/epic-gw-dialect-oracle/tickets/story-analyze-oracle.md) | Oracle placeholder: ignored until the user brings Oracle back (Decision O1, PRD OQ-5); `refined: false`, with an `Unknown:` line. |
+| 16.7 | E16 Oracle placeholder | [Read SQL for Oracle](tickets/epic-gw-dialect-oracle/tickets/story-read-sql-oracle.md) | Oracle placeholder: ignored until the user brings Oracle back (Decision O1, PRD OQ-5); `refined: false`, with an `Unknown:` line. |
+| 16.8 | E16 Oracle placeholder | [Write SQL and errors for Oracle](tickets/epic-gw-dialect-oracle/tickets/story-write-sql-oracle.md) | Oracle placeholder: ignored until the user brings Oracle back (Decision O1, PRD OQ-5); `refined: false`, with an `Unknown:` line. |
+| 16.6 | E16 Oracle placeholder | [Connect to Oracle](tickets/epic-gw-dialect-oracle/tickets/story-connect-oracle.md) | Oracle placeholder: ignored until the user brings Oracle back (Decision O1, PRD OQ-5); `refined: false`, with an `Unknown:` line. It waits on 3.1, 3.7 and 4.1; once they are done, `next` lists it under `ready_to_refine`, where refining starts with its `Unknown:` question. |
 
 ## Next step
 

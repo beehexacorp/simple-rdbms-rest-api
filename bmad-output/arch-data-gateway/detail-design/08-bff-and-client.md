@@ -115,7 +115,7 @@ Screens and states of the R1 shell, moved from the R1 stories on 2026-12-14.
 |---|---|
 | Banner | On first run, `health.store.source == "default"` shows "Running on built-in SQLite. Switch the system store?" |
 | Store status | Provider, source, latest migration and ✅ `Ready` / ❌ `Unavailable` (icon and text) from `/system/health` (moved from R2 story 1, 2026-12-14) |
-| 1 Choose | Radio cards for SQLite, PostgreSQL, SQL Server, plus MySQL, MariaDB, Firebird and Oracle marked "experimental" (disabled unless health reports the flag; R7 story 5 verifies Firebird, MySQL and MariaDB, [00 flagged providers](00-system-store-and-bootstrap.md#flagged-store-providers-r7); Oracle stays flagged while it is ignored, Decision O1) |
+| 1 Choose | Radio cards for SQLite, PostgreSQL, SQL Server, plus MySQL, MariaDB and Firebird marked "experimental" (disabled unless health reports the flag; R7 story 5 verifies Firebird, MySQL and MariaDB, [00 flagged providers](00-system-store-and-bootstrap.md#flagged-store-providers-r7); no Oracle card while Oracle is ignored, Decision O1) |
 | 2 Fields | `shared/ui/dialect-form` renders the fields for the chosen dialect: SQLite path; host, port, database, user, password and SSL; Oracle service name; Firebird file path and charset. The target-connection drawer reuses the same component, but saves through a different API. |
 | 3 Test | `POST /system/store/test` shows the version, or the error and a hint |
 | 4 Save | `PUT /system/store` migrates the candidate store, keeps `system.env.prev` and writes `system.env`; `store-migration-failed` returns to step 2. If `overriddenByProcessEnv`, a warning explains that an environment variable wins. |
@@ -236,7 +236,8 @@ export function parseODataResponse(status: number, body: unknown, requestUrl: st
 
 // console/src/entities/schema/model/csdl.ts
 export interface CsdlIndex { entitySets: { name: string; properties: { name: string; type: string }[] }[] }
-export function parseCsdl(xml: string): CsdlIndex                  // DOMParser; EntityContainer/EntitySet → EntityType/Property
+export function parseCsdl(xml: string): CsdlIndex                  // DOMParser; EntityContainer/EntitySet → EntityType/Property, and
+                                                                    // FunctionImport → Function ReturnType → ComplexType/Property for keyless sets (Decision Y13)
 
 // console/src/features/run-query/ — useRunODataQuery() (TanStack Query mutation); console/src/pages/playground/ — tabs, path editor
 ```
@@ -324,7 +325,8 @@ Screens and states (moved from [R7 story 4](../../initiative-data-gateway/ticket
 ## Notes
 
 - Decision: 2026-12-14 (Decision P4, user). The `sensitivity` annotation field is removed from the schema explorer: data sensitivity and masking are deferred; `hidden` stays. Write errors show `write-limit-exceeded` with its limit and affected count. (The P4 write-cap fields of the policy form are removed by Decision P5.)
-- Decision: 2026-12-14 (Decision P5, user). The connection detail policy form has no write-cap fields: every write is limited to 1,000 rows by a core constant. Write errors still show `write-limit-exceeded` with `limit` and `affected`.
+- Decision: 2026-12-14 (Decision P5, user). The connection detail read-only policy view (Decision Y8) has no write-cap fields: every write is limited to 1,000 rows by a core constant. Write errors still show `write-limit-exceeded` with `limit` and `affected`.
 - Decision: 2026-12-14 (Decision Y1, user: the gateway is an automation library; "people who install this library, open the configuration page and pick production for a connection: that is the start, no confirmation"). No confirmation step exists for any data write, connection environment change or system-mode switch in the console: the playground write confirm dialog, its typed-name check, dry-run preflight, cancel path and Dry run re-check, the environment-change confirmation and the system-mode modals (typed `PRODUCTION`, simple confirm) are removed. Dry run is an opt-in toggle, off by default and never turned on by the console. Environment and system-mode badges stay as display only. The non-data confirmation "Revoke <name>?" on MCP keys is unchanged.
 - Decision: 2026-12-14 (Decision Y8, user). The connection detail shows the policy read-only; the policy form is deferred and the policy is changed through the API.
 - Decision: 2026-12-14 (Decision Y11, architect; divergences from the E01–E02 and E04 refinements). The Connect drawer lists the six scheduled dialects in Decision O1 order without Oracle; the setup wizard marks MariaDB experimental like [00](00-system-store-and-bootstrap.md#flagged-store-providers-r7); the row action is **Retest**.
+- Decision: 2026-12-14 (Decision Y13, architect R&D; PR review finding 1). `parseCsdl` also indexes keyless sets, which the CSDL now declares as a function import returning a complex type collection ([04 EdmModel](04-odata.md#edmmodel-from-snapshot)).

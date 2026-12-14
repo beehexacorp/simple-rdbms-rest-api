@@ -1,11 +1,13 @@
 # Product Requirements Document (PRD): MSSQL Integration for Simple RDBMS RESTful API
 
+> Historical SQL Server design material. See the [current database operations](../DatabaseCompatibility.md) and [planning status](../NextPlans.md#historical-proposals).
+
 ## 1. Purpose & Background
 Integrate Microsoft SQL Server (MSSQL) support into the Simple RDBMS RESTful API to address enterprise and legacy system needs, expand market reach, and enable secure, scalable CRUD operations for MSSQL databases.
 
 ## 2. Goals & Objectives
 - Deliver full CRUD support for MSSQL via REST endpoints and HexaSync Query DSL
-- Ensure robust security (parameterization, authentication, auditing)
+- Specify parameterization, authentication, and auditing requirements
 - Support multi-tenancy and scalable connection management
 - Enable extensibility for future MSSQL features (stored procedures, triggers, cloud integration)
 

@@ -1,46 +1,39 @@
+# Simple RDBMS REST API Project Overview
 
-# Simple RDBMS RESTful API
+This overview preserves the original section links. Start at the [documentation index](README.md) for current capabilities and plans.
 
 ## 1. Introduction & Purpose
-Simple RDBMS REST API provides a secure, scalable, and multi-tenant RESTful interface for interacting with relational database management systems (RDBMS) using standard HTTP methods and a HexaSync-defined Query DSL. Designed for SaaS vendors, enterprise IT, and integration partners, it enables seamless database operations with robust security and extensibility.
+
+Read the [project README](../README.MD) for the service purpose, intended operators, and local setup.
 
 ## 2. Supported RDBMS Systems
-- Currently supports:
-  - [PostgreSQL](/src/SimpleRDBMSRestfulAPI/Helpers/RDBMS/PostgresDataHelper.cs)
-  - [SQLAnywhere](/src/SimpleRDBMSRestfulAPI/Helpers/RDBMS/SQLAnywhereDataHelper.cs)
-- Roadmap: MySQL, Oracle, SQL Server, and more.
+
+The [compatibility matrix](DatabaseCompatibility.md) identifies registered engines, driver requirements, and implemented operations.
 
 ## 3. API Features
-- **CRUD Operations:** Well-defined endpoints for Create, Read, Update, Delete.
-- **Query DSL:** HexaSync DSL for expressive, secure queries; prevents SQL injection.
-- **Multi-Tenancy:** Tenant isolation, data partitioning, onboarding workflow.
+
+See [Database Access](DatabaseAccess.md) for connection management, schema discovery, entity and raw SQL queries, and the table CRUD routes.
 
 ## 4. Security
-- **Authentication:** Supports JWT, OAuth2, API keys.
-- **Authorization:** Role-based access, resource-level permissions.
-- **SQL Injection Prevention:** Input validation, parameterized queries, DSL enforcement.
-- **Data Encryption:** Encryption at-rest and in-transit; secure key management.
+
+The [security boundary](../README.MD#security-considerations) describes how the current service is intended to be deployed and accessed. [Next Plans](NextPlans.md) records the planned SQL Analysis work and earlier access-control ideas.
 
 ## 5. Scalability & Performance
-- Handles multiple concurrent requests efficiently.
-- Implements rate limiting, connection pooling, and caching strategies.
-- Designed for load balancing and failover.
+
+Use the [compatibility matrix](DatabaseCompatibility.md) to establish operation coverage before evaluating a deployment's workload. SQL Analysis qualification is a separate plan.
 
 ## 6. Configuration & Extensibility
-- **Logging:** Configurable providers (console, file, database, Datadog, Hubspot, HexaSync Incident Service).
-- **Settings:** Environment-based configuration, secrets management.
-- **Extending RDBMS Support:** Adapter/plugin architecture for new databases.
+
+[Service Operations](ServiceOperations.md#deployment-and-configuration) defines the metadata database and connection storage modes. [Project Documentation](ProjectDocumentation.md#4-file-structure-overview) maps the main source directories.
 
 ## 7. Error Handling & Auditing
-- Standardized error responses with meaningful messages and HTTP status codes.
-- Incident logging and audit trails; integration with external services.
-- Health checks, metrics, and alerting for monitoring.
+
+The [dashboard and request history](ServiceOperations.md#dashboard-and-request-history) expose current logs. See [Historical Proposals](NextPlans.md#historical-proposals) for earlier auditing and logging ideas.
 
 ## 8. Documentation & Developer Experience
-- Comprehensive API documentation (Swagger/OpenAPI), code samples, and usage guides.
-- Quickstart onboarding and sandbox environment.
-- Support channels: community, ticketing, escalation.
+
+Follow the [Quick Start](../README.MD#quick-start) and use the running service's Swagger UI to inspect the endpoint contracts.
 
 ## 9. Roadmap & Future Enhancements
-- Planned features: Write operations, analytics endpoints, admin dashboard.
-- Community contributions: guidelines and governance.
+
+See the [current plan and historical proposals](NextPlans.md).

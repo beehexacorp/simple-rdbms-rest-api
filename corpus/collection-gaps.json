@@ -1,0 +1,45 @@
+{
+  "excludedSqlCandidates": {
+    "count": 77,
+    "byReasonAndFieldKind": [
+      {
+        "reason": "dialect_unresolved",
+        "fieldKind": "fenced_sql",
+        "count": 4
+      },
+      {
+        "reason": "dialect_unresolved",
+        "fieldKind": "objects",
+        "count": 24
+      },
+      {
+        "reason": "dialect_unresolved",
+        "fieldKind": "pullers",
+        "count": 20
+      },
+      {
+        "reason": "dialect_unresolved",
+        "fieldKind": "pushers",
+        "count": 27
+      },
+      {
+        "reason": "dialect_unresolved",
+        "fieldKind": "transformations",
+        "count": 1
+      },
+      {
+        "reason": "dialect_unresolved",
+        "fieldKind": "webhooks",
+        "count": 1
+      }
+    ]
+  },
+  "unparsedBackups": {
+    "count": 0,
+    "byReasonAndFieldKind": []
+  },
+  "unstructuredTextCandidates": {
+    "count": 0,
+    "byReasonAndFieldKind": []
+  }
+}

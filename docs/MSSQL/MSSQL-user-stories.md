@@ -1,5 +1,7 @@
 # User Stories: MSSQL Integration for Simple RDBMS RESTful API
 
+> Historical SQL Server design material. See the [current database operations](../DatabaseCompatibility.md) and [planning status](../NextPlans.md#historical-proposals).
+
 ## Story 1: As an API consumer, I want to perform CRUD operations on MSSQL databases via REST endpoints so that I can manage my data securely and efficiently.
 - Acceptance Criteria:
   - I can create, read, update, and delete records in MSSQL using the API.

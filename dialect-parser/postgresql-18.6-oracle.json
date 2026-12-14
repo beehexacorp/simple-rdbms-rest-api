@@ -1,0 +1,399 @@
+{
+  "parser": "Npgquery 1.2.0",
+  "astVersion": 180006,
+  "evidence": "observed_raw_ast",
+  "cases": [
+    {
+      "id": "batch",
+      "sql": " SELECT $1 ; /* gap */ SELECT $2\n",
+      "expect": {
+        "syntax": "complete",
+        "roots": [
+          {
+            "tag": "SelectStmt",
+            "span": [
+              1,
+              11
+            ]
+          },
+          {
+            "tag": "SelectStmt",
+            "span": [
+              23,
+              33
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              8,
+              10
+            ]
+          },
+          {
+            "ordinal": 2,
+            "span": [
+              30,
+              32
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "delete",
+      "sql": "DELETE FROM app.tasks WHERE id = $1\n",
+      "expect": {
+        "syntax": "complete",
+        "roots": [
+          {
+            "tag": "DeleteStmt",
+            "span": [
+              0,
+              36
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              33,
+              35
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "sql": " /* empty */\n",
+      "expect": {
+        "syntax": "complete",
+        "roots": [],
+        "parameters": []
+      }
+    },
+    {
+      "id": "insert",
+      "sql": "INSERT INTO app.tasks (id, title) VALUES ($1, $2)\n",
+      "expect": {
+        "syntax": "complete",
+        "roots": [
+          {
+            "tag": "InsertStmt",
+            "span": [
+              0,
+              50
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              42,
+              44
+            ]
+          },
+          {
+            "ordinal": 2,
+            "span": [
+              46,
+              48
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid",
+      "sql": "SELECT $1 FROM\n",
+      "expect": {
+        "syntax": "parse_rejected"
+      }
+    },
+    {
+      "id": "limit-all",
+      "sql": "SELECT id FROM app.tasks LIMIT ALL\n",
+      "expect": {
+        "syntax": "complete",
+        "roots": [
+          {
+            "tag": "SelectStmt",
+            "span": [
+              0,
+              35
+            ]
+          }
+        ],
+        "parameters": []
+      }
+    },
+    {
+      "id": "nested",
+      "sql": "WITH q AS (SELECT t.id FROM app.tasks AS t WHERE t.id = $1)\nSELECT q.id FROM q WHERE EXISTS (SELECT a.task_id FROM app.activity AS a WHERE a.task_id = q.id)\nORDER BY q.id LIMIT $2\n",
+      "expect": {
+        "syntax": "complete",
+        "roots": [
+          {
+            "tag": "SelectStmt",
+            "span": [
+              0,
+              180
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              56,
+              58
+            ]
+          },
+          {
+            "ordinal": 2,
+            "span": [
+              177,
+              179
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "select",
+      "sql": "  SELECT $1; -- end\n",
+      "expect": {
+        "syntax": "complete",
+        "roots": [
+          {
+            "tag": "SelectStmt",
+            "span": [
+              2,
+              11
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              9,
+              11
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "unicode",
+      "sql": "SELECT 'café' AS title, $1\n",
+      "expect": {
+        "syntax": "complete",
+        "roots": [
+          {
+            "tag": "SelectStmt",
+            "span": [
+              0,
+              28
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              25,
+              27
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "update",
+      "sql": "UPDATE app.tasks SET title = $1 WHERE id = $2\n",
+      "expect": {
+        "syntax": "complete",
+        "roots": [
+          {
+            "tag": "UpdateStmt",
+            "span": [
+              0,
+              46
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              29,
+              31
+            ]
+          },
+          {
+            "ordinal": 2,
+            "span": [
+              43,
+              45
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bound-read",
+      "sql": "SELECT id FROM app.tasks WHERE id = $1\n",
+      "expect": {
+        "syntax": "complete",
+        "roots": [
+          {
+            "tag": "SelectStmt",
+            "span": [
+              0,
+              39
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              36,
+              38
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "repeated-ordinal",
+      "sql": "SELECT $1, $1;",
+      "expect": {
+        "syntax": "complete",
+        "roots": [
+          {
+            "tag": "SelectStmt",
+            "span": [
+              0,
+              13
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              7,
+              9
+            ]
+          },
+          {
+            "ordinal": 1,
+            "span": [
+              11,
+              13
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sparse-ordinal",
+      "sql": "SELECT $2",
+      "expect": {
+        "syntax": "complete",
+        "roots": [
+          {
+            "tag": "SelectStmt",
+            "span": [
+              0,
+              9
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "ordinal": 2,
+            "span": [
+              7,
+              9
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "zero-ordinal",
+      "sql": "SELECT $0",
+      "expect": {
+        "syntax": "complete",
+        "roots": [
+          {
+            "tag": "SelectStmt",
+            "span": [
+              0,
+              9
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "ordinal": 0,
+            "span": [
+              7,
+              9
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "standalone-values",
+      "sql": "VALUES ($1)",
+      "expect": {
+        "syntax": "complete",
+        "roots": [
+          {
+            "tag": "SelectStmt",
+            "span": [
+              0,
+              11
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              8,
+              10
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fetch-with-ties",
+      "sql": "SELECT id FROM app.tasks ORDER BY id FETCH FIRST 1 ROW WITH TIES",
+      "expect": {
+        "syntax": "complete",
+        "roots": [
+          {
+            "tag": "SelectStmt",
+            "span": [
+              0,
+              64
+            ]
+          }
+        ],
+        "parameters": []
+      }
+    }
+  ]
+}

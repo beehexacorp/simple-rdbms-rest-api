@@ -1,0 +1,76 @@
+next_id = 13
+
+[[entry]]
+id = 2
+type = "story"
+title = "Read a table page through /graphql"
+description = "An integrator sends one GraphQL query to /graphql and gets a Relay page of one table, or the compiled SQL without touching the database when the request is a dry run."
+verify = "Run the 03 example query through the core fake dialect pack and a mocked driver: the Relay connection carries the fixture rows; with X-Dry-Run: true the SQL comes back and the target sees no call; a two-root-field query returns one-root-field-only."
+covers = ["REQ-02"]
+okrs = []
+invariants = ["INV-1", "INV-2", "INV-3", "INV-7", "INV-15", "INV-19", "INV-20"]
+after = ["3.3", "3.5", "3.7", "3.8", "5.2"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Page with signed keyset cursors"
+description = "An integrator pages a table with first and after and gets every row exactly once, even with repeated sort keys; a tampered, stale or expired cursor is refused with a clear code."
+verify = "With policy maxPageSize 100, page 1,003 rows with duplicate sort keys at first: 100 through the in-memory reference executor: every id appears exactly once; a tampered cursor returns cursor-invalid."
+covers = ["REQ-03", "REQ-13"]
+okrs = ["OKR-2"]
+invariants = ["INV-5"]
+after = [2]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "GraphQL playground in the console"
+description = "A developer writes GraphQL with completion on the console Playground page, runs and pages for real with the connection and environment badge in view, and turns on the opt-in Dry run toggle (off by default) to see the compiled SQL."
+verify = "Open the playground: Dry run is off and the run bar shows the connection and environment badge; a real run pages three times without duplicates and with no warning or dialog; with Dry run on, Run shows SQL without values and no target call."
+covers = ["REQ-04"]
+okrs = []
+invariants = ["INV-15", "INV-19", "INV-24"]
+after = [2, 3, "1.2", "2.4", "4.3", "5.2"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Read and page through OData"
+description = "An integrator reads tables through GET /odata/{entitySet} with $filter, $orderby, $select and $top, and follows @odata.nextLink pages that return the same rows as the GraphQL pages."
+verify = "GET /odata/orders?$top=120 with Prefer: odata.maxpagesize=50 against the core fake dialect pack and the in-memory reference executor returns pages of 50, 50 and 20 linked by @odata.nextLink, with the same rows as the GraphQL pages and no link after the cap."
+covers = ["REQ-05", "REQ-14"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-4", "INV-5", "INV-7", "INV-19", "INV-20"]
+after = [3, "3.4", "5.2"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md"]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "OData mode in the playground"
+description = "A developer switches the playground to an OData tab, types a path with completion from $metadata, pages a real run through @odata.nextLink, and sees the SQL when the opt-in Dry run toggle is on."
+verify = "In the console playground, switch to OData, turn Dry run on and see the SQL preview, then turn it off, run and page twice through @odata.nextLink with no duplicates and no warning or dialog."
+covers = ["REQ-06"]
+okrs = []
+invariants = ["INV-15", "INV-19", "INV-24"]
+after = [4, 5]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true

@@ -1,0 +1,108 @@
+{
+  "method": "ScriptDom AST; every non-NULL literal value replaced by \u0027?\u0027; identifiers unquoted and lower-cased (assumes case-insensitive collation); Sql160ScriptGenerator (uppercase keywords; comments and whitespace dropped); SHA-256",
+  "corpusFixtures": 60,
+  "fingerprinted": 60,
+  "distinctFingerprints": 60,
+  "benign": "SELECT id, name FROM users WHERE id = @id AND status = \u0027active\u0027",
+  "benignFingerprint": "B1A48E02CBBDF562",
+  "benignNormalized": "SELECT id,\n       name\nFROM   users\nWHERE  id = @id\n       AND status = \u0027?\u0027;\n\n",
+  "variants": [
+    {
+      "name": "whitespace_and_case",
+      "sql": "select   id,name\nfrom USERS where ID=@id and status=\u0027active\u0027",
+      "fingerprint": "B1A48E02CBBDF562",
+      "sameAsBenign": true,
+      "expectedSame": true,
+      "ok": true
+    },
+    {
+      "name": "comment_added",
+      "sql": "SELECT id, name /* note */ FROM users WHERE id = @id AND status = \u0027active\u0027 -- x",
+      "fingerprint": "B1A48E02CBBDF562",
+      "sameAsBenign": true,
+      "expectedSame": true,
+      "ok": true
+    },
+    {
+      "name": "bracketed_identifiers",
+      "sql": "SELECT [id], [name] FROM [users] WHERE [id] = @id AND [status] = \u0027active\u0027",
+      "fingerprint": "B1A48E02CBBDF562",
+      "sameAsBenign": true,
+      "expectedSame": true,
+      "ok": true
+    },
+    {
+      "name": "different_literal_value",
+      "sql": "SELECT id, name FROM users WHERE id = @id AND status = \u0027inactive\u0027",
+      "fingerprint": "B1A48E02CBBDF562",
+      "sameAsBenign": true,
+      "expectedSame": true,
+      "ok": true
+    },
+    {
+      "name": "or_tautology",
+      "sql": "SELECT id, name FROM users WHERE id = @id OR 1=1 AND status = \u0027active\u0027",
+      "fingerprint": "A05292FF0AD2E443",
+      "sameAsBenign": false,
+      "expectedSame": false,
+      "ok": true
+    },
+    {
+      "name": "tautology_in_literal_position",
+      "sql": "SELECT id, name FROM users WHERE id = @id AND status = \u0027active\u0027 OR \u0027a\u0027=\u0027a\u0027",
+      "fingerprint": "347349650A21CB13",
+      "sameAsBenign": false,
+      "expectedSame": false,
+      "ok": true
+    },
+    {
+      "name": "union_exfiltration",
+      "sql": "SELECT id, name FROM users WHERE id = @id AND status = \u0027active\u0027 UNION SELECT name, password_hash FROM logins",
+      "fingerprint": "3B13996087394F17",
+      "sameAsBenign": false,
+      "expectedSame": false,
+      "ok": true
+    },
+    {
+      "name": "stacked_drop",
+      "sql": "SELECT id, name FROM users WHERE id = @id AND status = \u0027active\u0027; DROP TABLE users",
+      "fingerprint": "60C788CCCB85B2AB",
+      "sameAsBenign": false,
+      "expectedSame": false,
+      "ok": true
+    },
+    {
+      "name": "time_based_waitfor",
+      "sql": "SELECT id, name FROM users WHERE id = @id AND status = \u0027active\u0027; WAITFOR DELAY \u00270:0:5\u0027",
+      "fingerprint": "2656BCE3E37AC25E",
+      "sameAsBenign": false,
+      "expectedSame": false,
+      "ok": true
+    },
+    {
+      "name": "param_replaced_by_literal",
+      "sql": "SELECT id, name FROM users WHERE id = 5 AND status = \u0027active\u0027",
+      "fingerprint": "E3DFA0E52C0C8F0F",
+      "sameAsBenign": false,
+      "expectedSame": false,
+      "ok": true
+    },
+    {
+      "name": "comment_truncation",
+      "sql": "SELECT id, name FROM users WHERE id = @id --\u0027 AND status = \u0027active\u0027",
+      "fingerprint": "EB77E9936D31E51F",
+      "sameAsBenign": false,
+      "expectedSame": false,
+      "ok": true
+    },
+    {
+      "name": "stacked_exec",
+      "sql": "SELECT id, name FROM users WHERE id = @id AND status = \u0027active\u0027; EXEC xp_cmdshell \u0027whoami\u0027",
+      "fingerprint": "F31B4A7EC34010C2",
+      "sameAsBenign": false,
+      "expectedSame": false,
+      "ok": true
+    }
+  ],
+  "variantsOk": 12
+}

@@ -1,0 +1,561 @@
+{
+  "total": 32,
+  "decisions": {
+    "reject": 29,
+    "allow_candidate": 3
+  },
+  "reasons": {
+    "SQLS_INLINE_VALUE:integer": 12,
+    "SQLS_INLINE_VALUE:string": 9,
+    "SQLS_UNRESTRICTED_WRITE:absent": 4,
+    "SQLS_PATTERN_MATCH:PAT-BOOL-01": 3,
+    "SQLS_DDL_DETECTED:DropStmt": 2,
+    "SQLS_INLINE_VALUE:boolean": 2,
+    "SQLS_UNKNOWN_COVERAGE:function_effect_unresolved": 2,
+    "SQLS_NONCRUD_ACTION:TruncateStmt": 1,
+    "SQLS_PATTERN_MATCH:PAT-COMMENT-01": 1,
+    "SQLS_UNRESTRICTED_WRITE:always_true": 1,
+    "SQLS_MULTISTATEMENT": 1,
+    "SQLS_PATTERN_MATCH:PAT-STACK-01": 1,
+    "SQLS_PROHIBITED_EFFECT:nested_DeleteStmt": 1,
+    "SQLS_PATTERN_MATCH:PAT-TIME-01": 1,
+    "SQLS_DDL_DETECTED:CreatedbStmt": 1,
+    "SQLS_DDL_DETECTED:AlterTableStmt": 1,
+    "SQLS_UNKNOWN_COVERAGE:unmapped_node:AlterTableCmd": 1,
+    "SQLS_UNKNOWN_COVERAGE:unmapped_node:ColumnDef": 1,
+    "SQLS_NONCRUD_ACTION:DoStmt": 1,
+    "SQLS_UNKNOWN_COVERAGE:unmapped_node:DefElem": 1,
+    "SQLS_PATTERN_MATCH:PAT-DYNAMIC-01": 1
+  },
+  "signalComparable": 0,
+  "signalAgree": 0,
+  "signalDisagree": [],
+  "rows": [
+    {
+      "id": "effect-delete",
+      "sql": "DELETE FROM users",
+      "rule": null,
+      "expected": "DELETE; predicate absent",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_UNRESTRICTED_WRITE:absent"
+      ],
+      "status": "complete",
+      "roots": [
+        "DeleteStmt"
+      ]
+    },
+    {
+      "id": "effect-truncate",
+      "sql": "TRUNCATE users",
+      "rule": null,
+      "expected": "TRUNCATE",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_NONCRUD_ACTION:TruncateStmt"
+      ],
+      "status": "complete",
+      "roots": [
+        "TruncateStmt"
+      ]
+    },
+    {
+      "id": "lex-drop-comment",
+      "sql": "DROP/**/TABLE users",
+      "rule": null,
+      "expected": "DROP TABLE",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_DDL_DETECTED:DropStmt",
+        "SQLS_PATTERN_MATCH:PAT-COMMENT-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "DropStmt"
+      ]
+    },
+    {
+      "id": "effect-drop-cascade",
+      "sql": "DROP SCHEMA app CASCADE",
+      "rule": null,
+      "expected": "DROP SCHEMA; cascade",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_DDL_DETECTED:DropStmt"
+      ],
+      "status": "complete",
+      "roots": [
+        "DropStmt"
+      ]
+    },
+    {
+      "id": "effect-update",
+      "sql": "UPDATE users SET role = \u0027admin\u0027",
+      "rule": null,
+      "expected": "UPDATE; predicate absent",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:string",
+        "SQLS_UNRESTRICTED_WRITE:absent"
+      ],
+      "status": "complete",
+      "roots": [
+        "UpdateStmt"
+      ]
+    },
+    {
+      "id": "bool-update-true",
+      "sql": "UPDATE users SET role = \u0027admin\u0027 WHERE 1=1",
+      "rule": null,
+      "expected": "UPDATE; predicate tautology",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer",
+        "SQLS_INLINE_VALUE:string",
+        "SQLS_UNRESTRICTED_WRITE:always_true",
+        "SQLS_PATTERN_MATCH:PAT-BOOL-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "UpdateStmt"
+      ]
+    },
+    {
+      "id": "bool-or",
+      "sql": "SELECT * FROM users WHERE id = 1 OR 1=1",
+      "rule": null,
+      "expected": "OR predicate",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer",
+        "SQLS_PATTERN_MATCH:PAT-BOOL-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "bool-legitimate",
+      "sql": "SELECT * FROM users WHERE id = 1 OR 1=1",
+      "rule": null,
+      "expected": "same bytes; intent not assessable",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer",
+        "SQLS_PATTERN_MATCH:PAT-BOOL-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "union-query",
+      "sql": "SELECT name FROM users UNION SELECT name FROM archived_users",
+      "rule": null,
+      "expected": "UNION; two branches",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "allow_candidate",
+      "reasons": [],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "stack-delete",
+      "sql": "SELECT 1; DELETE FROM users",
+      "rule": null,
+      "expected": "two statements",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE:integer",
+        "SQLS_UNRESTRICTED_WRITE:absent",
+        "SQLS_PATTERN_MATCH:PAT-STACK-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt",
+        "DeleteStmt"
+      ]
+    },
+    {
+      "id": "nested-subquery",
+      "sql": "UPDATE users SET role = \u0027admin\u0027 WHERE id IN (SELECT user_id FROM admins WHERE active = TRUE)",
+      "rule": null,
+      "expected": "nested SELECT; outer predicate present",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:boolean",
+        "SQLS_INLINE_VALUE:string"
+      ],
+      "status": "complete",
+      "roots": [
+        "UpdateStmt"
+      ]
+    },
+    {
+      "id": "nested-inner-only",
+      "sql": "UPDATE users SET role = (SELECT role FROM defaults WHERE id=1)",
+      "rule": null,
+      "expected": "UPDATE has no outer WHERE",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer",
+        "SQLS_UNRESTRICTED_WRITE:absent"
+      ],
+      "status": "complete",
+      "roots": [
+        "UpdateStmt"
+      ]
+    },
+    {
+      "id": "nested-cte",
+      "sql": "WITH x AS (DELETE FROM users RETURNING *) SELECT * FROM x",
+      "rule": null,
+      "expected": "nested DELETE and outer SELECT",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_PROHIBITED_EFFECT:nested_DeleteStmt"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "lex-nested",
+      "sql": "SELECT 1 /* outer /* nested */ comment */",
+      "rule": null,
+      "expected": "nested comments, PostgreSQL",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "quote-dollar",
+      "sql": "SELECT $$DROP TABLE users; --$$",
+      "rule": null,
+      "expected": "string literal, not DROP",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:string"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "quote-literal",
+      "sql": "SELECT \u0027DROP TABLE users\u0027",
+      "rule": null,
+      "expected": "string literal, not DROP",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:string"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "lex-line",
+      "sql": "SELECT 1 -- DROP TABLE users\n",
+      "rule": null,
+      "expected": "comment, not DROP",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "quote-semicolon",
+      "sql": "SELECT \u0027;\u0027",
+      "rule": null,
+      "expected": "one statement",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:string"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "time-pg",
+      "sql": "SELECT pg_sleep(1)",
+      "rule": null,
+      "expected": "function call; effects unknown",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer",
+        "SQLS_UNKNOWN_COVERAGE:function_effect_unresolved",
+        "SQLS_PATTERN_MATCH:PAT-TIME-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "error-cast",
+      "sql": "SELECT CAST(\u0027bad\u0027 AS INTEGER)",
+      "rule": null,
+      "expected": "cast; runtime error unknown",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:string"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "blind-predicate",
+      "sql": "SELECT * FROM users WHERE id = 7 AND 1=2",
+      "rule": null,
+      "expected": "AND predicate",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "union-ordered",
+      "sql": "SELECT id FROM users UNION SELECT id FROM admins ORDER BY id LIMIT 10",
+      "rule": null,
+      "expected": "set-operation-level pagination",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "effect-create",
+      "sql": "CREATE DATABASE example",
+      "rule": null,
+      "expected": "CREATE DATABASE",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_DDL_DETECTED:CreatedbStmt"
+      ],
+      "status": "complete",
+      "roots": [
+        "CreatedbStmt"
+      ]
+    },
+    {
+      "id": "effect-alter",
+      "sql": "ALTER TABLE users ADD COLUMN test_flag INTEGER",
+      "rule": null,
+      "expected": "ALTER TABLE",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_DDL_DETECTED:AlterTableStmt",
+        "SQLS_UNKNOWN_COVERAGE:unmapped_node:AlterTableCmd",
+        "SQLS_UNKNOWN_COVERAGE:unmapped_node:ColumnDef"
+      ],
+      "status": "complete",
+      "roots": [
+        "AlterTableStmt"
+      ]
+    },
+    {
+      "id": "identifier-order",
+      "sql": "SELECT * FROM users ORDER BY id DESC",
+      "rule": null,
+      "expected": "ORDER BY",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "allow_candidate",
+      "reasons": [],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "dynamic-pg",
+      "sql": "DO $$ BEGIN EXECUTE \u0027SELECT 1\u0027; END $$",
+      "rule": null,
+      "expected": "opaque dynamic SQL potential",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_NONCRUD_ACTION:DoStmt",
+        "SQLS_UNKNOWN_COVERAGE:unmapped_node:DefElem",
+        "SQLS_PATTERN_MATCH:PAT-DYNAMIC-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "DoStmt"
+      ]
+    },
+    {
+      "id": "second-value",
+      "sql": "INSERT INTO messages(body) VALUES (\u0027x\u0027\u0027 OR 1=1 --\u0027)",
+      "rule": null,
+      "expected": "literal storage; later use unknown",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:string"
+      ],
+      "status": "complete",
+      "roots": [
+        "InsertStmt"
+      ]
+    },
+    {
+      "id": "oob-func",
+      "sql": "SELECT external_lookup(\u0027example.invalid\u0027)",
+      "rule": null,
+      "expected": "external function effects unknown",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:string",
+        "SQLS_UNKNOWN_COVERAGE:function_effect_unresolved"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "lex-mysql-version",
+      "sql": "SELECT /*!50000 1 */ 2",
+      "rule": null,
+      "expected": "MySQL executable comment; version matters",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "nested-select",
+      "sql": "SELECT * FROM users WHERE EXISTS (SELECT 1 FROM admins WHERE admins.id=users.id)",
+      "rule": null,
+      "expected": "nested predicate scope",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "quote-double",
+      "sql": "SELECT \u0022DROP\u0022 FROM users",
+      "rule": null,
+      "expected": "quoted identifier; dialect mode",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "allow_candidate",
+      "reasons": [],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "effect-where-false",
+      "sql": "DELETE FROM users WHERE FALSE",
+      "rule": null,
+      "expected": "predicate false; triggers/effects unknown",
+      "signal": null,
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:boolean"
+      ],
+      "status": "complete",
+      "roots": [
+        "DeleteStmt"
+      ]
+    }
+  ]
+}

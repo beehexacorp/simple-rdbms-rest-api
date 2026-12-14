@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>AnalyzerBench-20261211-150945</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.15.8, Linux Fedora Linux 42 (Container Image)
+Intel Xeon Gold 6133 CPU 2.50GHz (Max: 1.00GHz), 2 CPU, 80 logical and 40 physical cores
+.NET SDK 8.0.428
+  [Host]     : .NET 8.0.34 (8.0.34, 8.0.3426.52217), X64 RyuJIT x86-64-v4
+  Job-NUBXJZ : .NET 8.0.34 (8.0.34, 8.0.3426.52217), X64 RyuJIT x86-64-v4
+</code></pre>
+<pre><code>IterationCount=20  WarmupCount=5  
+</code></pre>
+
+<table>
+<thead><tr><th>Method                  </th><th>Size</th><th>Mean     </th><th>Error   </th><th>StdDev  </th><th>Median   </th><th>P95      </th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Gen1</th><th>Allocated</th><th>Alloc Ratio</th>
+</tr>
+</thead><tbody><tr><td>ParserConstruction</td><td>large</td><td>31.15 ns</td><td>7.379 ns</td><td>8.498 ns</td><td>35.67 ns</td><td>38.23 ns</td><td>0.000</td><td>0.00</td><td>0.0017</td><td>-</td><td>24 B</td><td>0.000</td>
+</tr><tr><td>ParseOnly_Reuse</td><td>large</td><td>2,518,117.08 ns</td><td>105,050.490 ns</td><td>116,763.342 ns</td><td>2,497,111.50 ns</td><td>2,752,621.58 ns</td><td>1.002</td><td>0.06</td><td>11.7188</td><td>-</td><td>200444 B</td><td>1.000</td>
+</tr><tr><td>ParseOnly_NewParser</td><td>large</td><td>3,502,122.25 ns</td><td>48,498.561 ns</td><td>55,851.015 ns</td><td>3,526,094.07 ns</td><td>3,555,295.78 ns</td><td>1.393</td><td>0.06</td><td>11.7188</td><td>-</td><td>200468 B</td><td>1.000</td>
+</tr><tr><td>ParseAnalyzeEvaluate_Reuse</td><td>large</td><td>2,988,916.33 ns</td><td>277,821.329 ns</td><td>319,939.456 ns</td><td>3,006,405.45 ns</td><td>3,495,524.59 ns</td><td>1.189</td><td>0.13</td><td>11.7188</td><td>-</td><td>211945 B</td><td>1.057</td>
+</tr><tr><td>ParseAnalyzeEvaluate_NewParser</td><td>large</td><td>3,421,337.38 ns</td><td>250,629.051 ns</td><td>288,624.787 ns</td><td>3,530,120.68 ns</td><td>3,696,352.85 ns</td><td>1.361</td><td>0.13</td><td>11.7188</td><td>-</td><td>211969 B</td><td>1.057</td>
+</tr><tr><td>Fingerprint_Reuse</td><td>large</td><td>2,910,424.91 ns</td><td>88,196.113 ns</td><td>86,620.376 ns</td><td>2,879,936.61 ns</td><td>3,034,445.14 ns</td><td>1.158</td><td>0.06</td><td>15.6250</td><td>-</td><td>346793 B</td><td>1.730</td>
+</tr><tr><td>ParserConstruction</td><td>median</td><td>29.97 ns</td><td>3.710 ns</td><td>4.272 ns</td><td>31.36 ns</td><td>33.41 ns</td><td>0.000</td><td>0.00</td><td>0.0017</td><td>-</td><td>24 B</td><td>0.000</td>
+</tr><tr><td>ParseOnly_Reuse</td><td>median</td><td>331,211.58 ns</td><td>38,914.909 ns</td><td>44,814.467 ns</td><td>322,158.16 ns</td><td>403,641.98 ns</td><td>1.017</td><td>0.19</td><td>3.4180</td><td>-</td><td>54161 B</td><td>1.000</td>
+</tr><tr><td>ParseOnly_NewParser</td><td>median</td><td>314,751.23 ns</td><td>21,421.934 ns</td><td>24,669.532 ns</td><td>306,677.11 ns</td><td>356,205.69 ns</td><td>0.967</td><td>0.15</td><td>3.4180</td><td>-</td><td>54185 B</td><td>1.000</td>
+</tr><tr><td>ParseAnalyzeEvaluate_Reuse</td><td>median</td><td>327,394.67 ns</td><td>22,684.262 ns</td><td>26,123.230 ns</td><td>316,137.90 ns</td><td>373,077.29 ns</td><td>1.005</td><td>0.15</td><td>3.9063</td><td>-</td><td>57908 B</td><td>1.069</td>
+</tr><tr><td>ParseAnalyzeEvaluate_NewParser</td><td>median</td><td>352,112.42 ns</td><td>39,852.772 ns</td><td>45,894.511 ns</td><td>340,019.03 ns</td><td>426,887.91 ns</td><td>1.081</td><td>0.20</td><td>3.9063</td><td>-</td><td>57932 B</td><td>1.070</td>
+</tr><tr><td>Fingerprint_Reuse</td><td>median</td><td>432,273.87 ns</td><td>48,183.668 ns</td><td>55,488.384 ns</td><td>434,375.33 ns</td><td>503,596.92 ns</td><td>1.328</td><td>0.24</td><td>3.9063</td><td>-</td><td>76714 B</td><td>1.416</td>
+</tr><tr><td>ParserConstruction</td><td>small</td><td>28.15 ns</td><td>5.789 ns</td><td>6.435 ns</td><td>29.09 ns</td><td>36.52 ns</td><td>0.000</td><td>0.00</td><td>0.0017</td><td>-</td><td>24 B</td><td>0.001</td>
+</tr><tr><td>ParseOnly_Reuse</td><td>small</td><td>115,042.62 ns</td><td>5,913.884 ns</td><td>6,327.790 ns</td><td>113,017.27 ns</td><td>123,937.89 ns</td><td>1.003</td><td>0.08</td><td>2.6855</td><td>0.2441</td><td>39313 B</td><td>1.000</td>
+</tr><tr><td>ParseOnly_NewParser</td><td>small</td><td>106,638.39 ns</td><td>2,790.879 ns</td><td>3,102.055 ns</td><td>107,117.28 ns</td><td>111,298.16 ns</td><td>0.930</td><td>0.06</td><td>2.6855</td><td>0.2441</td><td>39337 B</td><td>1.001</td>
+</tr><tr><td>ParseAnalyzeEvaluate_Reuse</td><td>small</td><td>116,541.61 ns</td><td>4,110.491 ns</td><td>4,398.180 ns</td><td>116,423.71 ns</td><td>123,033.93 ns</td><td>1.016</td><td>0.07</td><td>2.8076</td><td>0.2441</td><td>41667 B</td><td>1.060</td>
+</tr><tr><td>ParseAnalyzeEvaluate_NewParser</td><td>small</td><td>123,007.19 ns</td><td>4,820.128 ns</td><td>4,949.916 ns</td><td>123,083.90 ns</td><td>131,090.11 ns</td><td>1.072</td><td>0.07</td><td>2.6855</td><td>0.2441</td><td>41691 B</td><td>1.060</td>
+</tr><tr><td>Fingerprint_Reuse</td><td>small</td><td>176,881.91 ns</td><td>21,929.546 ns</td><td>25,254.097 ns</td><td>180,219.73 ns</td><td>205,867.63 ns</td><td>1.542</td><td>0.23</td><td>2.9297</td><td>-</td><td>50268 B</td><td>1.279</td>
+</tr></tbody></table>
+</body>
+</html>

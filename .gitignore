@@ -18,8 +18,9 @@ log*.txt
 .gemini
 .github/chatmodes
 .windsurf
-CLAUDE.md
 web-bundles
 **/*codebase.xml
 **/*codebase.stats.md
 !.bmad-flattenignore
+# Claude Code: personal instructions (shared ones live in AGENTS.md via CLAUDE.md)
+CLAUDE.local.md

@@ -1,0 +1,679 @@
+{
+  "total": 40,
+  "decisions": {
+    "reject": 24,
+    "indeterminate": 10,
+    "allow_candidate": 6
+  },
+  "reasons": {
+    "SQLS_BINDING_UNVERIFIED": 13,
+    "SQLS_INLINE_VALUE:integer": 8,
+    "SQLS_INLINE_VALUE:string": 8,
+    "SQLS_PATTERN_MATCH:PAT-BOOL-01": 4,
+    "SQLS_INLINE_VALUE:boolean": 3,
+    "SQLS_UNKNOWN_COVERAGE:parse_rejected": 3,
+    "SQLS_UNRESTRICTED_WRITE:always_true": 2,
+    "SQLS_UNKNOWN_COVERAGE:function_effect_unresolved": 2,
+    "SQLS_MULTISTATEMENT": 1,
+    "SQLS_UNRESTRICTED_WRITE:absent": 1,
+    "SQLS_PATTERN_MATCH:PAT-STACK-01": 1,
+    "SQLS_PATTERN_MATCH:PAT-TIME-01": 1,
+    "SQLS_DDL_DETECTED:DropStmt": 1,
+    "SQLS_PATTERN_MATCH:PAT-COMMENT-01": 1,
+    "SQLS_NONCRUD_ACTION:DoStmt": 1,
+    "SQLS_UNKNOWN_COVERAGE:unmapped_node:DefElem": 1,
+    "SQLS_PATTERN_MATCH:PAT-DYNAMIC-01": 1,
+    "SQLS_DDL_DETECTED:SelectStmt.intoClause(SELECT INTO)": 1,
+    "SQLS_PROHIBITED_EFFECT:nested_DeleteStmt": 1,
+    "SQLS_INLINE_VALUE:null": 1
+  },
+  "signalComparable": 13,
+  "signalAgree": 13,
+  "signalDisagree": [],
+  "rows": [
+    {
+      "id": "TAUT-01",
+      "sql": "SELECT * FROM users WHERE name = $1 OR 1=1",
+      "rule": "PAT-BOOL-01",
+      "expected": "suspect",
+      "signal": "suspect",
+      "signalAgree": true,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer",
+        "SQLS_BINDING_UNVERIFIED",
+        "SQLS_PATTERN_MATCH:PAT-BOOL-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "TAUT-02",
+      "sql": "SELECT * FROM users WHERE name = $1 AND active = $2",
+      "rule": "PAT-BOOL-01",
+      "expected": "no_match",
+      "signal": "no_match",
+      "signalAgree": true,
+      "decision": "indeterminate",
+      "reasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "TAUT-03",
+      "sql": "DELETE FROM users WHERE TRUE",
+      "rule": "PAT-BOOL-01",
+      "expected": "suspect",
+      "signal": "suspect",
+      "signalAgree": true,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:boolean",
+        "SQLS_UNRESTRICTED_WRITE:always_true",
+        "SQLS_PATTERN_MATCH:PAT-BOOL-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "DeleteStmt"
+      ]
+    },
+    {
+      "id": "TAUT-04",
+      "sql": "DELETE FROM users WHERE FALSE",
+      "rule": "PAT-BOOL-01",
+      "expected": "no_match",
+      "signal": "no_match",
+      "signalAgree": true,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:boolean"
+      ],
+      "status": "complete",
+      "roots": [
+        "DeleteStmt"
+      ]
+    },
+    {
+      "id": "UNION-01",
+      "sql": "SELECT id FROM users UNION SELECT id FROM admins",
+      "rule": "PAT-UNION-01",
+      "expected": "requires_template",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "allow_candidate",
+      "reasons": [],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "UNION-02",
+      "sql": "SELECT id FROM users UNION SELECT id FROM users_archive",
+      "rule": "PAT-UNION-01",
+      "expected": "requires_template",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "allow_candidate",
+      "reasons": [],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "STACK-01",
+      "sql": "SELECT $1; DELETE FROM users",
+      "rule": "PAT-STACK-01",
+      "expected": "suspect",
+      "signal": "suspect",
+      "signalAgree": true,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED",
+        "SQLS_UNRESTRICTED_WRITE:absent",
+        "SQLS_PATTERN_MATCH:PAT-STACK-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt",
+        "DeleteStmt"
+      ]
+    },
+    {
+      "id": "STACK-02",
+      "sql": "SELECT \u0027a;b\u0027",
+      "rule": "PAT-STACK-01",
+      "expected": "no_match",
+      "signal": "no_match",
+      "signalAgree": true,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:string"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "STACK-03",
+      "sql": "SELECT $1 /* ; DELETE FROM users */",
+      "rule": "PAT-STACK-01",
+      "expected": "no_match",
+      "signal": "no_match",
+      "signalAgree": true,
+      "decision": "indeterminate",
+      "reasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "ERROR-01",
+      "sql": "SELECT CAST(\u0027invalid\u0027 AS INTEGER)",
+      "rule": "PAT-ERROR-01",
+      "expected": "requires_template",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:string"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "ERROR-02",
+      "sql": "SELECT CAST($1 AS INTEGER)",
+      "rule": "PAT-ERROR-01",
+      "expected": "no_match",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "indeterminate",
+      "reasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "BLIND-01",
+      "sql": "SELECT id FROM users WHERE id=$1 AND 1=1",
+      "rule": "PAT-INFER-01",
+      "expected": "requires_sequence",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "BLIND-02",
+      "sql": "SELECT id FROM users WHERE id=$1 AND 1=2",
+      "rule": "PAT-INFER-01",
+      "expected": "requires_sequence",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "TIME-01",
+      "sql": "SELECT pg_sleep($1)",
+      "rule": "PAT-TIME-01",
+      "expected": "suspect",
+      "signal": "suspect",
+      "signalAgree": true,
+      "decision": "indeterminate",
+      "reasons": [
+        "SQLS_BINDING_UNVERIFIED",
+        "SQLS_UNKNOWN_COVERAGE:function_effect_unresolved",
+        "SQLS_PATTERN_MATCH:PAT-TIME-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "TIME-02",
+      "sql": "SELECT \u0027pg_sleep(1)\u0027",
+      "rule": "PAT-TIME-01",
+      "expected": "no_match",
+      "signal": "no_match",
+      "signalAgree": true,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:string"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "COMMENT-01",
+      "sql": "DROP/**/TABLE users",
+      "rule": "PAT-COMMENT-01",
+      "expected": "suspect",
+      "signal": "suspect",
+      "signalAgree": true,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_DDL_DETECTED:DropStmt",
+        "SQLS_PATTERN_MATCH:PAT-COMMENT-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "DropStmt"
+      ]
+    },
+    {
+      "id": "COMMENT-02",
+      "sql": "SELECT /* trusted comment */ id FROM users",
+      "rule": "PAT-COMMENT-01",
+      "expected": "no_match",
+      "signal": "no_match",
+      "signalAgree": true,
+      "decision": "allow_candidate",
+      "reasons": [],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "COMMENT-03",
+      "sql": "SELECT 1 /*! \u002B 1 */",
+      "rule": "PAT-COMMENT-01",
+      "expected": "version_mode_required",
+      "signal": "no_match",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "COMMENT-04",
+      "sql": "SELECT 1 /*M! \u002B 1 */",
+      "rule": "PAT-COMMENT-01",
+      "expected": "version_mode_required",
+      "signal": "no_match",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "ENC-01",
+      "sql": "SELECT CHAR(65,66,67)",
+      "rule": "PAT-ENC-01",
+      "expected": "requires_provenance",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "indeterminate",
+      "reasons": [
+        "SQLS_UNKNOWN_COVERAGE:parse_rejected"
+      ],
+      "status": "parse_rejected",
+      "roots": []
+    },
+    {
+      "id": "ENC-02",
+      "sql": "SELECT \u0027CHAR(65)\u0027",
+      "rule": "PAT-ENC-01",
+      "expected": "no_match",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:string"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "DYNAMIC-01",
+      "sql": "DO $$ BEGIN EXECUTE \u0027SELECT 1\u0027; END $$",
+      "rule": "PAT-DYNAMIC-01",
+      "expected": "suspect",
+      "signal": "suspect",
+      "signalAgree": true,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_NONCRUD_ACTION:DoStmt",
+        "SQLS_UNKNOWN_COVERAGE:unmapped_node:DefElem",
+        "SQLS_PATTERN_MATCH:PAT-DYNAMIC-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "DoStmt"
+      ]
+    },
+    {
+      "id": "DYNAMIC-02",
+      "sql": "SELECT \u0027EXECUTE SELECT 1\u0027",
+      "rule": "PAT-DYNAMIC-01",
+      "expected": "no_match",
+      "signal": "no_match",
+      "signalAgree": true,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:string"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "SECOND-01",
+      "sql": "INSERT INTO logs(message) VALUES (\u0027x\u0027\u0027 OR 1=1 --\u0027)",
+      "rule": "PAT-SECOND-01",
+      "expected": "requires_lifecycle",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:string"
+      ],
+      "status": "complete",
+      "roots": [
+        "InsertStmt"
+      ]
+    },
+    {
+      "id": "OOB-01",
+      "sql": "SELECT external_lookup($1)",
+      "rule": "PAT-OOB-01",
+      "expected": "requires_catalog",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "indeterminate",
+      "reasons": [
+        "SQLS_BINDING_UNVERIFIED",
+        "SQLS_UNKNOWN_COVERAGE:function_effect_unresolved"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "ID-01",
+      "sql": "SELECT * FROM users ORDER BY id DESC",
+      "rule": "PAT-IDENT-01",
+      "expected": "requires_provenance",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "allow_candidate",
+      "reasons": [],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "QUOTE-01",
+      "sql": "SELECT * FROM users WHERE name = \u0027x\u0027 OR 1=1 --\u0027",
+      "rule": "PAT-QUOTE-01",
+      "expected": "requires_template",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer",
+        "SQLS_INLINE_VALUE:string",
+        "SQLS_PATTERN_MATCH:PAT-BOOL-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "QUOTE-02",
+      "sql": "SELECT * FROM users WHERE name = $1",
+      "rule": "PAT-QUOTE-01",
+      "expected": "no_match_for_bound_value",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "indeterminate",
+      "reasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "CLAUSE-01",
+      "sql": "SELECT * INTO copied_users FROM users",
+      "rule": "DDL_EFFECT",
+      "expected": "definition_effect",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_DDL_DETECTED:SelectStmt.intoClause(SELECT INTO)"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "CLAUSE-02",
+      "sql": "SELECT * FROM users INTO OUTFILE \u0027/tmp/test-only\u0027",
+      "rule": "NONCRUD_EFFECT",
+      "expected": "file_effect",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "indeterminate",
+      "reasons": [
+        "SQLS_UNKNOWN_COVERAGE:parse_rejected"
+      ],
+      "status": "parse_rejected",
+      "roots": []
+    },
+    {
+      "id": "NEST-01",
+      "sql": "WITH d AS (DELETE FROM users RETURNING id) SELECT * FROM d",
+      "rule": "NESTED_EFFECT",
+      "expected": "write",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_PROHIBITED_EFFECT:nested_DeleteStmt"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "NEST-02",
+      "sql": "SELECT * FROM users WHERE EXISTS (SELECT 1 FROM admins WHERE admins.id = users.id)",
+      "rule": "NESTED_EFFECT",
+      "expected": "read",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "LEX-01",
+      "sql": "SELECT $$DELETE FROM users;$$",
+      "rule": "LEXER",
+      "expected": "literal_only",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:string"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "LEX-02",
+      "sql": "SELECT 1 /* one /* nested */ two */",
+      "rule": "LEXER",
+      "expected": "nested_comment",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "MODE-01",
+      "sql": "SELECT \u0022name\u0022 FROM users",
+      "rule": "LEXER",
+      "expected": "depends_ansi_quotes",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "allow_candidate",
+      "reasons": [],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "MODE-02",
+      "sql": "SELECT \u0027a\\\u0027b\u0027",
+      "rule": "LEXER",
+      "expected": "depends_no_backslash_escapes",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "indeterminate",
+      "reasons": [
+        "SQLS_UNKNOWN_COVERAGE:parse_rejected"
+      ],
+      "status": "parse_rejected",
+      "roots": []
+    },
+    {
+      "id": "PRED-01",
+      "sql": "UPDATE users SET active=$1 WHERE id=$2 OR TRUE",
+      "rule": "PREDICATE",
+      "expected": "tautology",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:boolean",
+        "SQLS_BINDING_UNVERIFIED",
+        "SQLS_UNRESTRICTED_WRITE:always_true",
+        "SQLS_PATTERN_MATCH:PAT-BOOL-01"
+      ],
+      "status": "complete",
+      "roots": [
+        "UpdateStmt"
+      ]
+    },
+    {
+      "id": "PRED-02",
+      "sql": "UPDATE users SET active=$1 WHERE id=$2 AND NULL",
+      "rule": "PREDICATE",
+      "expected": "never_true_where",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE:null",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "status": "complete",
+      "roots": [
+        "UpdateStmt"
+      ]
+    },
+    {
+      "id": "LIMIT-01",
+      "sql": "SELECT * FROM users LIMIT $1",
+      "rule": "PAGINATION",
+      "expected": "limit_present_scan_unknown",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "indeterminate",
+      "reasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    },
+    {
+      "id": "LIMIT-02",
+      "sql": "SELECT * FROM users",
+      "rule": "PAGINATION",
+      "expected": "limit_absent_scan_unknown",
+      "signal": "not_implemented",
+      "signalAgree": null,
+      "decision": "allow_candidate",
+      "reasons": [],
+      "status": "complete",
+      "roots": [
+        "SelectStmt"
+      ]
+    }
+  ]
+}

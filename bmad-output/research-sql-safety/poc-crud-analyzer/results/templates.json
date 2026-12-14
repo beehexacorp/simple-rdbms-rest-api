@@ -1,0 +1,289 @@
+{
+  "statements": 1702,
+  "shaFail": 0,
+  "status": {
+    "complete": 1696,
+    "parse_rejected": 6
+  },
+  "roots": {
+    "SelectStmt": 1732,
+    "DeleteStmt": 4,
+    "UpdateStmt": 21,
+    "TransactionStmt": 48,
+    "AlterTableStmt": 26,
+    "InsertStmt": 3,
+    "IndexStmt": 4,
+    "DoStmt": 6,
+    "RenameStmt": 22,
+    "DropStmt": 7
+  },
+  "withInlineLiteral": 1299,
+  "withPlaceholder": 0,
+  "literalKinds": {
+    "integer": 2311,
+    "string": 3526,
+    "null": 43,
+    "boolean": 42,
+    "float": 7
+  },
+  "maxDepth": 18,
+  "maxNodes": 675,
+  "strict": {
+    "variant": "Strict",
+    "decisions": {
+      "reject": {
+        "count": 1306,
+        "pct": 76.73
+      },
+      "allow_candidate": {
+        "count": 368,
+        "pct": 21.62
+      },
+      "indeterminate": {
+        "count": 28,
+        "pct": 1.65
+      }
+    },
+    "reasonCodeStatements": {
+      "SQLS_INLINE_VALUE": 1299,
+      "SQLS_UNKNOWN_COVERAGE": 743,
+      "SQLS_MULTISTATEMENT": 52,
+      "SQLS_PATTERN_MATCH": 52,
+      "SQLS_DDL_DETECTED": 14,
+      "SQLS_NONCRUD_ACTION": 12,
+      "SQLS_UNRESTRICTED_WRITE": 3,
+      "SQLS_PROHIBITED_EFFECT": 2,
+      "SQLS_EMPTY_BATCH": 1
+    },
+    "reasonDetailStatements": {
+      "SQLS_INLINE_VALUE:integer": 998,
+      "SQLS_INLINE_VALUE:string": 953,
+      "SQLS_UNKNOWN_COVERAGE:function_effect_unresolved": 730,
+      "SQLS_MULTISTATEMENT": 52,
+      "SQLS_PATTERN_MATCH:PAT-STACK-01": 52,
+      "SQLS_INLINE_VALUE:null": 39,
+      "SQLS_INLINE_VALUE:boolean": 27,
+      "SQLS_NONCRUD_ACTION:TransactionStmt": 12,
+      "SQLS_DDL_DETECTED:AlterTableStmt": 11,
+      "SQLS_UNKNOWN_COVERAGE:unmapped_node:AlterTableCmd": 11,
+      "SQLS_UNKNOWN_COVERAGE:unmapped_node:ColumnDef": 11,
+      "SQLS_UNKNOWN_COVERAGE:parse_rejected": 6,
+      "SQLS_NONCRUD_ACTION:DoStmt": 5,
+      "SQLS_UNKNOWN_COVERAGE:unmapped_node:DefElem": 5,
+      "SQLS_PATTERN_MATCH:PAT-DYNAMIC-01": 5,
+      "SQLS_INLINE_VALUE:float": 4,
+      "SQLS_UNRESTRICTED_WRITE:absent": 3,
+      "SQLS_UNKNOWN_COVERAGE:unmapped_action:InsertStmt.onConflictClause(upsert)": 2,
+      "SQLS_PROHIBITED_EFFECT:nested_UpdateStmt": 2,
+      "SQLS_DDL_DETECTED:RenameStmt": 2,
+      "SQLS_DDL_DETECTED:DropStmt": 2,
+      "SQLS_DDL_DETECTED:IndexStmt": 1,
+      "SQLS_EMPTY_BATCH": 1
+    },
+    "rejectOnlyBy": {
+      "SQLS_INLINE_VALUE": 1247,
+      "SQLS_INLINE_VALUE\u002BSQLS_MULTISTATEMENT": 38,
+      "SQLS_DDL_DETECTED\u002BSQLS_INLINE_VALUE\u002BSQLS_MULTISTATEMENT\u002BSQLS_NONCRUD_ACTION": 8,
+      "SQLS_DDL_DETECTED\u002BSQLS_MULTISTATEMENT\u002BSQLS_NONCRUD_ACTION": 3,
+      "SQLS_INLINE_VALUE\u002BSQLS_UNRESTRICTED_WRITE": 3,
+      "SQLS_INLINE_VALUE\u002BSQLS_PROHIBITED_EFFECT": 2,
+      "SQLS_DDL_DETECTED\u002BSQLS_MULTISTATEMENT": 2,
+      "SQLS_INLINE_VALUE\u002BSQLS_MULTISTATEMENT\u002BSQLS_NONCRUD_ACTION": 1,
+      "SQLS_EMPTY_BATCH": 1,
+      "SQLS_DDL_DETECTED": 1
+    }
+  },
+  "relaxedLiterals": {
+    "variant": "RelaxLiterals",
+    "decisions": {
+      "allow_candidate": {
+        "count": 948,
+        "pct": 55.7
+      },
+      "indeterminate": {
+        "count": 695,
+        "pct": 40.83
+      },
+      "reject": {
+        "count": 59,
+        "pct": 3.47
+      }
+    },
+    "reasonCodeStatements": {
+      "SQLS_UNKNOWN_COVERAGE": 743,
+      "SQLS_MULTISTATEMENT": 52,
+      "SQLS_PATTERN_MATCH": 52,
+      "SQLS_DDL_DETECTED": 14,
+      "SQLS_NONCRUD_ACTION": 12,
+      "SQLS_UNRESTRICTED_WRITE": 3,
+      "SQLS_PROHIBITED_EFFECT": 2,
+      "SQLS_EMPTY_BATCH": 1
+    },
+    "reasonDetailStatements": {
+      "SQLS_UNKNOWN_COVERAGE:function_effect_unresolved": 730,
+      "SQLS_MULTISTATEMENT": 52,
+      "SQLS_PATTERN_MATCH:PAT-STACK-01": 52,
+      "SQLS_NONCRUD_ACTION:TransactionStmt": 12,
+      "SQLS_DDL_DETECTED:AlterTableStmt": 11,
+      "SQLS_UNKNOWN_COVERAGE:unmapped_node:AlterTableCmd": 11,
+      "SQLS_UNKNOWN_COVERAGE:unmapped_node:ColumnDef": 11,
+      "SQLS_UNKNOWN_COVERAGE:parse_rejected": 6,
+      "SQLS_NONCRUD_ACTION:DoStmt": 5,
+      "SQLS_UNKNOWN_COVERAGE:unmapped_node:DefElem": 5,
+      "SQLS_PATTERN_MATCH:PAT-DYNAMIC-01": 5,
+      "SQLS_UNRESTRICTED_WRITE:absent": 3,
+      "SQLS_UNKNOWN_COVERAGE:unmapped_action:InsertStmt.onConflictClause(upsert)": 2,
+      "SQLS_PROHIBITED_EFFECT:nested_UpdateStmt": 2,
+      "SQLS_DDL_DETECTED:RenameStmt": 2,
+      "SQLS_DDL_DETECTED:DropStmt": 2,
+      "SQLS_DDL_DETECTED:IndexStmt": 1,
+      "SQLS_EMPTY_BATCH": 1
+    },
+    "rejectOnlyBy": {
+      "SQLS_MULTISTATEMENT": 38,
+      "SQLS_DDL_DETECTED\u002BSQLS_MULTISTATEMENT\u002BSQLS_NONCRUD_ACTION": 11,
+      "SQLS_UNRESTRICTED_WRITE": 3,
+      "SQLS_PROHIBITED_EFFECT": 2,
+      "SQLS_DDL_DETECTED\u002BSQLS_MULTISTATEMENT": 2,
+      "SQLS_MULTISTATEMENT\u002BSQLS_NONCRUD_ACTION": 1,
+      "SQLS_EMPTY_BATCH": 1,
+      "SQLS_DDL_DETECTED": 1
+    }
+  },
+  "relaxedLiteralsAndPureFunctions": {
+    "variant": "RelaxLiteralsAndPureFunctions",
+    "decisions": {
+      "allow_candidate": {
+        "count": 1602,
+        "pct": 94.12
+      },
+      "reject": {
+        "count": 59,
+        "pct": 3.47
+      },
+      "indeterminate": {
+        "count": 41,
+        "pct": 2.41
+      }
+    },
+    "reasonCodeStatements": {
+      "SQLS_UNKNOWN_COVERAGE": 54,
+      "SQLS_MULTISTATEMENT": 52,
+      "SQLS_PATTERN_MATCH": 52,
+      "SQLS_DDL_DETECTED": 14,
+      "SQLS_NONCRUD_ACTION": 12,
+      "SQLS_UNRESTRICTED_WRITE": 3,
+      "SQLS_PROHIBITED_EFFECT": 2,
+      "SQLS_EMPTY_BATCH": 1
+    },
+    "reasonDetailStatements": {
+      "SQLS_MULTISTATEMENT": 52,
+      "SQLS_PATTERN_MATCH:PAT-STACK-01": 52,
+      "SQLS_UNKNOWN_COVERAGE:function_effect_unresolved": 36,
+      "SQLS_NONCRUD_ACTION:TransactionStmt": 12,
+      "SQLS_DDL_DETECTED:AlterTableStmt": 11,
+      "SQLS_UNKNOWN_COVERAGE:unmapped_node:AlterTableCmd": 11,
+      "SQLS_UNKNOWN_COVERAGE:unmapped_node:ColumnDef": 11,
+      "SQLS_UNKNOWN_COVERAGE:parse_rejected": 6,
+      "SQLS_NONCRUD_ACTION:DoStmt": 5,
+      "SQLS_UNKNOWN_COVERAGE:unmapped_node:DefElem": 5,
+      "SQLS_PATTERN_MATCH:PAT-DYNAMIC-01": 5,
+      "SQLS_UNRESTRICTED_WRITE:absent": 3,
+      "SQLS_UNKNOWN_COVERAGE:unmapped_action:InsertStmt.onConflictClause(upsert)": 2,
+      "SQLS_PROHIBITED_EFFECT:nested_UpdateStmt": 2,
+      "SQLS_DDL_DETECTED:RenameStmt": 2,
+      "SQLS_DDL_DETECTED:DropStmt": 2,
+      "SQLS_DDL_DETECTED:IndexStmt": 1,
+      "SQLS_EMPTY_BATCH": 1
+    },
+    "rejectOnlyBy": {
+      "SQLS_MULTISTATEMENT": 38,
+      "SQLS_DDL_DETECTED\u002BSQLS_MULTISTATEMENT\u002BSQLS_NONCRUD_ACTION": 11,
+      "SQLS_UNRESTRICTED_WRITE": 3,
+      "SQLS_PROHIBITED_EFFECT": 2,
+      "SQLS_DDL_DETECTED\u002BSQLS_MULTISTATEMENT": 2,
+      "SQLS_MULTISTATEMENT\u002BSQLS_NONCRUD_ACTION": 1,
+      "SQLS_EMPTY_BATCH": 1,
+      "SQLS_DDL_DETECTED": 1
+    }
+  },
+  "topFunctions": {
+    "to_char": 347,
+    "to_timestamp": 168,
+    "upper": 128,
+    "lower": 98,
+    "max": 64,
+    "now": 53,
+    "pg_catalog.btrim": 49,
+    "count": 47,
+    "pg_catalog.timezone": 33,
+    "min": 28,
+    "btrim": 26,
+    "row_number": 24,
+    "pg_catalog.extract": 24,
+    "concat": 16,
+    "sum": 12,
+    "replace": 10,
+    "string_agg": 10,
+    "date_trunc": 9,
+    "string_to_array": 9,
+    "array_to_string": 9,
+    "pg_catalog.position": 9,
+    "regexp_replace": 9,
+    "chr": 7,
+    "length": 7,
+    "to_json": 7,
+    "split_part": 6,
+    "floor": 4,
+    "array_agg": 4,
+    "unnest": 4,
+    "concat_ws": 4,
+    "timezone": 4,
+    "quote_literal": 4,
+    "uuid_generate_v4": 3,
+    "json_agg": 3,
+    "generate_series": 3,
+    "pg_catalog.normalize": 3,
+    "to_regclass": 3,
+    "quote_ident": 3,
+    "round": 2,
+    "pg_catalog.substring": 2
+  },
+  "coverageGaps": {
+    "AlterTableCmd": 11,
+    "ColumnDef": 11,
+    "DefElem": 5
+  },
+  "parseErrors": [
+    {
+      "Id": "postgresql-3524681e7a9bdbfb8f68",
+      "Status": "parse_rejected",
+      "Error": "syntax error at or near \u0022as\u0022"
+    },
+    {
+      "Id": "postgresql-7a4c43301d9770cb1477",
+      "Status": "parse_rejected",
+      "Error": "syntax error at or near \u0022joi\u0022"
+    },
+    {
+      "Id": "postgresql-cd12a45376368f2f90a8",
+      "Status": "parse_rejected",
+      "Error": "syntax error at end of input"
+    },
+    {
+      "Id": "postgresql-32a100ce871489bb7e06",
+      "Status": "parse_rejected",
+      "Error": "syntax error at or near \u0022select\u0022"
+    },
+    {
+      "Id": "postgresql-1352634acddd1d2eecba",
+      "Status": "parse_rejected",
+      "Error": "syntax error at or near \u0022\u003E\u0022"
+    },
+    {
+      "Id": "postgresql-edfbb89e631e197f7f42",
+      "Status": "parse_rejected",
+      "Error": "syntax error at or near \u0022on\u0022"
+    }
+  ]
+}

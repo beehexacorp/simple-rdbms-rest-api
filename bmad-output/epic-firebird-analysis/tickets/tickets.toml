@@ -1,0 +1,23 @@
+[[entry]]
+id = 1
+type = "spike"
+title = "Prove Firebird prepare as a safe oracle"
+description = "Answer whether engine prepare on Firebird 3 classifies statements without side effects, and which dangerous forms it reveals."
+verify = "A designated real-DB test (opt-in RealDb, runs only on a DevOps-provided Firebird database the user designates) shows sequence values unchanged after preparing GEN_ID and DDL statements and removes everything it created."
+covers = []
+after = []
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Parse and evaluate Firebird SQL offline"
+description = "A caller gets the shared report and strict decision for Firebird SQL through a bounded offline parser."
+verify = "Goldens cover the four CRUD actions, each prohibited Firebird form and a parse failure."
+covers = []
+after = []
+hitl = false
+risk = "high"
+refine = true

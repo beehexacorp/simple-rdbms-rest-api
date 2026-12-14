@@ -1,0 +1,27 @@
+[[entry]]
+id = 1
+type = "story"
+title = "PostgreSQL SQL query requests run only after strict analysis"
+description = "PostgreSQL SQL query requests are analyzed on the final command text with dictionary binding evidence and executed only on allow_candidate; unqualified dialects fail closed unless the owner allow flag is set, and the regex check is retired for PostgreSQL."
+verify = "With a mocked PostgreSQL driver, a parameterized SELECT returns rows while `{=p}`, two statements, an inline literal and an unknown function each return HTTP 400 ProblemDetails and the driver spy records no command; a designated real-DB test confirms it on a DevOps-provided database."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-05", "REQ-06", "REQ-07", "REQ-08", "REQ-09", "REQ-10"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = []
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/dialect-parser/api-contract.md", "simple-rdbms-rest-api/dialect-parser/crud-security-profile.md", "simple-rdbms-rest-api/bmad-output/research-sql-safety/verify-r3/README.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "SQL Server SQL query requests run only after strict analysis"
+description = "SQL Server SQL query requests use the qualified SQL Server adapter through the same gate, so a multi-statement batch or sp_executesql text is never executed."
+verify = "With a mocked SQL Server driver, a parameterized SELECT returns rows while a two-statement batch, `EXEC` and an inline literal each return HTTP 400 ProblemDetails and the driver spy records no command; a designated real-DB test confirms it on a DevOps-provided database."
+covers = ["REQ-01", "REQ-02", "REQ-04", "REQ-05", "REQ-07", "REQ-10"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = [1]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/dialect-parser/api-contract.md", "simple-rdbms-rest-api/dialect-parser/crud-security-profile.md", "simple-rdbms-rest-api/bmad-output/research-sql-safety/verify-r3/README.md"]
+refine = true

@@ -17,6 +17,7 @@ namespace SimpleRDBMSRestfulAPI.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Obsolete("Legacy endpoint. Do not use it for new integrations; use /graphql or /odata instead.")]
 public class EntityController(IAppSettings appSettings, IServiceProvider serviceProvider, ISqlInjectionHelper sqlInjectionHelper) : ControllerBase
 {
     [HttpGet("{connectionId}/tables")]

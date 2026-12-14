@@ -1,0 +1,531 @@
+{
+  "templateStatementsFingerprinted": 1696,
+  "distinctSql": 1696,
+  "distinctFingerprints": 1158,
+  "collisionGroups": 174,
+  "statementsInCollisionGroups": 712,
+  "largestGroup": 50,
+  "mutations": {
+    "stacked_drop": {
+      "applicable": 1696,
+      "parseOk": 1696,
+      "fingerprintChanged": 1681,
+      "landedInTemplateAllowlist": 15
+    },
+    "integer_value_changed(benign)": {
+      "applicable": 996,
+      "parseOk": 996,
+      "fingerprintChanged": 0,
+      "landedInTemplateAllowlist": 996
+    },
+    "integer_or_1eq1": {
+      "applicable": 996,
+      "parseOk": 992,
+      "fingerprintChanged": 992,
+      "landedInTemplateAllowlist": 0
+    },
+    "string_value_changed(benign)": {
+      "applicable": 947,
+      "parseOk": 947,
+      "fingerprintChanged": 0,
+      "landedInTemplateAllowlist": 947
+    },
+    "string_breakout_or_true": {
+      "applicable": 947,
+      "parseOk": 944,
+      "fingerprintChanged": 944,
+      "landedInTemplateAllowlist": 0
+    },
+    "string_breakout_union": {
+      "applicable": 947,
+      "parseOk": 466,
+      "fingerprintChanged": 466,
+      "landedInTemplateAllowlist": 0
+    },
+    "string_breakout_comment": {
+      "applicable": 947,
+      "parseOk": 502,
+      "fingerprintChanged": 86,
+      "landedInTemplateAllowlist": 429
+    }
+  },
+  "pairs": [
+    {
+      "pair": "TAUT-02 vs TAUT-01",
+      "sameFingerprint": false
+    },
+    {
+      "pair": "value vs OR 1=1",
+      "sameFingerprint": false
+    },
+    {
+      "pair": "value 1 vs value 2",
+      "sameFingerprint": true
+    },
+    {
+      "pair": "string value vs breakout in data",
+      "sameFingerprint": true
+    },
+    {
+      "pair": "IN list length 2 vs 3",
+      "sameFingerprint": true
+    },
+    {
+      "pair": "BLIND AND 1=1 vs AND 1=2",
+      "sameFingerprint": true
+    }
+  ],
+  "researchCasesInTemplateAllowlist": 20,
+  "researchCases": [
+    {
+      "Id": "TAUT-01",
+      "fp": "fa2eb3045eebbc93",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "TAUT-02",
+      "fp": "0cb852be457d9a41",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "TAUT-03",
+      "fp": "d1486a07b6c2d99e",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "TAUT-04",
+      "fp": "d1486a07b6c2d99e",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "UNION-01",
+      "fp": "2539f1e8fbf614d1",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "UNION-02",
+      "fp": "9c8c902bbcab43cc",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "STACK-01",
+      "fp": "ebb83abf7a24e1be",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "STACK-02",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "STACK-03",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "ERROR-01",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "ERROR-02",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "BLIND-01",
+      "fp": "5cdc1b6a2dac4b6f",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "BLIND-02",
+      "fp": "5cdc1b6a2dac4b6f",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "TIME-01",
+      "fp": "07681e575f3d174e",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "TIME-02",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "COMMENT-01",
+      "fp": "4787871938c707df",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "COMMENT-02",
+      "fp": "5519e5850fd2016e",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "COMMENT-03",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "COMMENT-04",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "ENC-01",
+      "fp": null,
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "ENC-02",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "DYNAMIC-01",
+      "fp": "f936eab75b8c1b90",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "DYNAMIC-02",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "SECOND-01",
+      "fp": "e03fa093e06b278b",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "OOB-01",
+      "fp": "5ad2e7009e210547",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "ID-01",
+      "fp": "972436e685a7c577",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "QUOTE-01",
+      "fp": "fa2eb3045eebbc93",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "QUOTE-02",
+      "fp": "93af427d9dbef08c",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "CLAUSE-01",
+      "fp": "55d7ac528814bae2",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "CLAUSE-02",
+      "fp": null,
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "NEST-01",
+      "fp": "7c63b36520ddc5e9",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "NEST-02",
+      "fp": "fa92db520ebe2bf5",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "LEX-01",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "LEX-02",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "MODE-01",
+      "fp": "cede10bf0e243794",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "MODE-02",
+      "fp": null,
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "PRED-01",
+      "fp": "ff064df8d00e964c",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "PRED-02",
+      "fp": "cf982213481aa138",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "LIMIT-01",
+      "fp": "812602a1fec7be30",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "LIMIT-02",
+      "fp": "267bb22fb46c39bf",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-01",
+      "fp": "a0ead580058af585",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-02",
+      "fp": "a0ead580058af585",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-03",
+      "fp": "a0ead580058af585",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-04",
+      "fp": "dd919e9f7e1a1a4d",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-05",
+      "fp": "d1486a07b6c2d99e",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-06",
+      "fp": "1f7a7fc372211e14",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-07",
+      "fp": "45d0094155a28e71",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-08",
+      "fp": "45d0094155a28e71",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-09",
+      "fp": "4787871938c707df",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-10",
+      "fp": "8a2173d749e5bd0a",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-11",
+      "fp": "87137d02ad21ac28",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-12",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "crud-13",
+      "fp": "85ee483e5e196ae9",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-14",
+      "fp": "204983902eb0f82f",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-15",
+      "fp": "07681e575f3d174e",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-16",
+      "fp": "a0ead580058af585",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "crud-17",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "crud-18",
+      "fp": "eb6afdd7040bea4c",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "effect-delete",
+      "fp": "d1486a07b6c2d99e",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "effect-truncate",
+      "fp": "8a2173d749e5bd0a",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "lex-drop-comment",
+      "fp": "4787871938c707df",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "effect-drop-cascade",
+      "fp": "87137d02ad21ac28",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "effect-update",
+      "fp": "45d0094155a28e71",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "bool-update-true",
+      "fp": "ac736e30c5158990",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "bool-or",
+      "fp": "dd919e9f7e1a1a4d",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "bool-legitimate",
+      "fp": "dd919e9f7e1a1a4d",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "union-query",
+      "fp": "7502a598c6e8e818",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "stack-delete",
+      "fp": "ebb83abf7a24e1be",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "nested-subquery",
+      "fp": "9ef39b0edaa4c027",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "nested-inner-only",
+      "fp": "1c1b4f883a2d18a8",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "nested-cte",
+      "fp": "b189087996ae0c37",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "lex-nested",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "quote-dollar",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "quote-literal",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "lex-line",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "quote-semicolon",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "time-pg",
+      "fp": "07681e575f3d174e",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "error-cast",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "blind-predicate",
+      "fp": "2063443811fab767",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "union-ordered",
+      "fp": "1fa2ebb361dcf20e",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "effect-create",
+      "fp": "fd9094cc202aeb59",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "effect-alter",
+      "fp": "b3b3a7b3b39d6d72",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "identifier-order",
+      "fp": "972436e685a7c577",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "dynamic-pg",
+      "fp": "f936eab75b8c1b90",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "second-value",
+      "fp": "b80ec4c46c6b700f",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "oob-func",
+      "fp": "5ad2e7009e210547",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "lex-mysql-version",
+      "fp": "50fde20626009aba",
+      "inTemplateAllowlist": true
+    },
+    {
+      "Id": "nested-select",
+      "fp": "fa92db520ebe2bf5",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "quote-double",
+      "fp": "36e2427b9b3ba9f1",
+      "inTemplateAllowlist": false
+    },
+    {
+      "Id": "effect-where-false",
+      "fp": "d1486a07b6c2d99e",
+      "inTemplateAllowlist": false
+    }
+  ]
+}

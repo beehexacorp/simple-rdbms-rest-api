@@ -1,0 +1,380 @@
+{
+  "target": "SAP SQL Anywhere 17.0 SP01 ODBC",
+  "evidence": "Vendor documentation and offline profile design. Exact engine and driver results are pending. SQL is parser input only.",
+  "cases": [
+    {
+      "id": "first-sorts",
+      "sql": "SELECT FIRST id FROM dbo.tasks ORDER BY id;",
+      "expect": {
+        "status": "complete",
+        "action": "SELECT",
+        "limit": 1,
+        "orderPresent": true,
+        "parameters": [],
+        "offsetPresent": false
+      }
+    },
+    {
+      "id": "distinct-first",
+      "sql": "SELECT DISTINCT FIRST id FROM dbo.tasks ORDER BY id",
+      "expect": {
+        "status": "complete",
+        "action": "SELECT",
+        "limit": 1,
+        "parameters": [],
+        "offsetPresent": false
+      }
+    },
+    {
+      "id": "top-start-at",
+      "sql": "SELECT TOP 2 START AT 3 id FROM dbo.tasks ORDER BY id",
+      "expect": {
+        "status": "complete",
+        "action": "SELECT",
+        "limit": 2,
+        "startAt": 3,
+        "inlineValueCount": 2,
+        "parameters": [],
+        "offset": 2
+      }
+    },
+    {
+      "id": "top-zero",
+      "sql": "SELECT TOP 0 id FROM dbo.tasks ORDER BY id",
+      "expect": {
+        "status": "complete",
+        "action": "SELECT",
+        "limit": 0,
+        "startAt": 1,
+        "inlineValueCount": 1,
+        "parameters": [],
+        "offsetPresent": false
+      }
+    },
+    {
+      "id": "top-all",
+      "sql": "SELECT TOP ALL START AT 3 id FROM dbo.tasks ORDER BY id",
+      "expect": {
+        "status": "complete",
+        "action": "SELECT",
+        "limitKind": "no_limit",
+        "startAt": 3,
+        "inlineValueCount": 1,
+        "parameters": [],
+        "offset": 2
+      }
+    },
+    {
+      "id": "top-range",
+      "sql": "SELECT TOP 2 START AT 0 id FROM dbo.tasks ORDER BY id",
+      "expect": {
+        "status": "complete",
+        "action": "SELECT",
+        "limitKind": "unknown",
+        "limitRangeValid": false,
+        "parameters": []
+      }
+    },
+    {
+      "id": "top-marker-unqualified",
+      "sql": "SELECT TOP ? id FROM dbo.tasks ORDER BY id",
+      "expect": {
+        "status": "unsupported"
+      }
+    },
+    {
+      "id": "nested-filter",
+      "sql": "SELECT id FROM dbo.tasks WHERE (tenant_id = ? AND (flag = ? OR flag = ?)) AND id IN (SELECT id FROM dbo.groups WHERE active = ?)",
+      "expect": {
+        "status": "complete",
+        "action": "SELECT",
+        "queryBlocks": 2,
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              44,
+              45
+            ]
+          },
+          {
+            "ordinal": 2,
+            "span": [
+              58,
+              59
+            ]
+          },
+          {
+            "ordinal": 3,
+            "span": [
+              70,
+              71
+            ]
+          },
+          {
+            "ordinal": 4,
+            "span": [
+              126,
+              127
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "trivia-and-quoted-marker",
+      "sql": "SELECT /* outer /* ? */ tail */ \"café?\", `tag`, [name], 'a''?' FROM dbo.tasks // ?\nWHERE id = ? -- tail",
+      "expect": {
+        "status": "complete",
+        "action": "SELECT",
+        "queryBlocks": 1,
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              95,
+              96
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "insert-values",
+      "sql": "INSERT INTO dbo.tasks (id, note) VALUES (?, ?)",
+      "expect": {
+        "status": "complete",
+        "action": "INSERT",
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              41,
+              42
+            ]
+          },
+          {
+            "ordinal": 2,
+            "span": [
+              44,
+              45
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "insert-select",
+      "sql": "INSERT INTO dbo.tasks (id) SELECT id FROM dbo.groups WHERE id = ?",
+      "expect": {
+        "status": "complete",
+        "action": "INSERT",
+        "queryBlocks": 2,
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              64,
+              65
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "update-bound",
+      "sql": "UPDATE dbo.tasks SET note = ? WHERE id = ?",
+      "expect": {
+        "status": "complete",
+        "action": "UPDATE",
+        "predicate": "unknown",
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              28,
+              29
+            ]
+          },
+          {
+            "ordinal": 2,
+            "span": [
+              41,
+              42
+            ]
+          }
+        ],
+        "predicatePresent": true
+      }
+    },
+    {
+      "id": "delete-bound",
+      "sql": "DELETE FROM dbo.tasks WHERE id = ?",
+      "expect": {
+        "status": "complete",
+        "action": "DELETE",
+        "predicate": "unknown",
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              33,
+              34
+            ]
+          }
+        ],
+        "predicatePresent": true
+      }
+    },
+    {
+      "id": "missing-update-target-predicate",
+      "sql": "UPDATE FIRST dbo.tasks SET note = ? ORDER BY id",
+      "expect": {
+        "status": "complete",
+        "action": "UPDATE",
+        "predicate": "absent",
+        "policy": "reject",
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              34,
+              35
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "select-into-table",
+      "sql": "SELECT id INTO TABLE fixture_archive FROM dbo.tasks",
+      "expect": {
+        "status": "unsupported",
+        "effect": "definition",
+        "policy": "reject"
+      }
+    },
+    {
+      "id": "select-into-variable",
+      "sql": "SELECT id INTO VARIABLE fixture_slot FROM dbo.tasks",
+      "expect": {
+        "status": "unsupported",
+        "effect": "session",
+        "policy": "reject"
+      }
+    },
+    {
+      "id": "create-table",
+      "sql": "CREATE TABLE fixture_archive (id INTEGER)",
+      "expect": {
+        "status": "unsupported",
+        "effect": "definition",
+        "policy": "reject"
+      }
+    },
+    {
+      "id": "limit-outside-profile",
+      "sql": "SELECT id FROM dbo.tasks ORDER BY id LIMIT 2",
+      "expect": {
+        "status": "unsupported"
+      }
+    },
+    {
+      "id": "two-selects",
+      "sql": "SELECT id FROM dbo.tasks; SELECT id FROM dbo.groups;",
+      "expect": {
+        "status": "unsupported",
+        "qualifiedRootCount": 2,
+        "policy": "reject",
+        "statementCount": 2
+      }
+    },
+    {
+      "id": "unterminated-comment",
+      "sql": "SELECT id FROM dbo.tasks /* fixture",
+      "expect": {
+        "status": "invalid"
+      }
+    },
+    {
+      "id": "empty",
+      "sql": "-- fixture only",
+      "expect": {
+        "status": "complete",
+        "qualifiedRootCount": 0,
+        "policy": "reject",
+        "parameters": [],
+        "statementCount": 0
+      }
+    },
+    {
+      "id": "first-without-order",
+      "sql": "SELECT FIRST id FROM dbo.tasks",
+      "expect": {
+        "status": "unsupported"
+      }
+    },
+    {
+      "id": "explicit-start-at-one",
+      "sql": "SELECT TOP 2 START AT 1 id FROM dbo.tasks ORDER BY id",
+      "expect": {
+        "status": "complete",
+        "action": "SELECT",
+        "limit": 2,
+        "startAt": 1,
+        "offset": 0,
+        "parameters": []
+      }
+    },
+    {
+      "id": "top-checked-overflow",
+      "sql": "SELECT TOP 9223372036854775806 START AT 3 id FROM dbo.tasks ORDER BY id",
+      "expect": {
+        "status": "complete",
+        "limitKind": "unknown",
+        "limitRangeValid": false,
+        "parameters": []
+      }
+    },
+    {
+      "id": "two-selects-unparsed-tail",
+      "sql": "SELECT id FROM dbo.tasks; SELECT id FROM dbo.groups; SELECT",
+      "expect": {
+        "status": "unsupported",
+        "qualifiedRootCount": 2,
+        "policy": "reject",
+        "statementCount": null
+      }
+    },
+    {
+      "id": "out-of-profile-tail",
+      "sql": "SELECT id FROM dbo.tasks; WITH",
+      "expect": {
+        "status": "unsupported",
+        "qualifiedRootCount": 1,
+        "policy": "indeterminate",
+        "statementCount": null
+      }
+    },
+    {
+      "id": "extra-empty-terminator",
+      "sql": "SELECT id FROM dbo.tasks;;",
+      "expect": {
+        "status": "unsupported",
+        "qualifiedRootCount": 1,
+        "policy": "indeterminate",
+        "statementCount": null
+      }
+    },
+    {
+      "id": "semantic-context-off",
+      "sql": "SELECT id FROM dbo.tasks WHERE id = ?",
+      "expect": {
+        "status": "unsupported"
+      },
+      "contextOverrides": {
+        "ansinull": "Off"
+      }
+    }
+  ]
+}

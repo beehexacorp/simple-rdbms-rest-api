@@ -1,0 +1,593 @@
+{
+  "total": 18,
+  "agree": 18,
+  "cases": [
+    {
+      "id": "crud-01",
+      "sql": "SELECT * FROM users WHERE id = $1",
+      "expected": "allow_candidate",
+      "actual": "allow_candidate",
+      "match": true,
+      "reasons": [],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "SelectStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 0,
+        "Placeholders": [
+          1
+        ],
+        "Functions": [],
+        "WritePredicate": null,
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [],
+        "NodeCount": 10,
+        "MaxDepth": 4
+      }
+    },
+    {
+      "id": "crud-02",
+      "sql": "SELECT * FROM users WHERE id = $1",
+      "expected": "indeterminate",
+      "actual": "indeterminate",
+      "match": true,
+      "reasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "SelectStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 0,
+        "Placeholders": [
+          1
+        ],
+        "Functions": [],
+        "WritePredicate": null,
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [],
+        "NodeCount": 10,
+        "MaxDepth": 4
+      }
+    },
+    {
+      "id": "crud-03",
+      "sql": "SELECT * FROM users WHERE id = 1",
+      "expected": "reject",
+      "actual": "reject",
+      "match": true,
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "SelectStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 1,
+        "Placeholders": [],
+        "Functions": [],
+        "WritePredicate": null,
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [],
+        "NodeCount": 10,
+        "MaxDepth": 4
+      }
+    },
+    {
+      "id": "crud-04",
+      "sql": "SELECT * FROM users WHERE id = $1 OR 1=1",
+      "expected": "reject",
+      "actual": "reject",
+      "match": true,
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer",
+        "SQLS_PATTERN_MATCH:PAT-BOOL-01"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "SelectStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 2,
+        "Placeholders": [
+          1
+        ],
+        "Functions": [],
+        "WritePredicate": null,
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [
+          "PAT-BOOL-01"
+        ],
+        "NodeCount": 15,
+        "MaxDepth": 5
+      }
+    },
+    {
+      "id": "crud-05",
+      "sql": "DELETE FROM users",
+      "expected": "reject",
+      "actual": "reject",
+      "match": true,
+      "reasons": [
+        "SQLS_UNRESTRICTED_WRITE:absent"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "DeleteStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 0,
+        "Placeholders": [],
+        "Functions": [],
+        "WritePredicate": "absent",
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [],
+        "NodeCount": 1,
+        "MaxDepth": 1
+      }
+    },
+    {
+      "id": "crud-06",
+      "sql": "DELETE FROM users WHERE id = $1",
+      "expected": "allow_candidate",
+      "actual": "allow_candidate",
+      "match": true,
+      "reasons": [],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "DeleteStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 0,
+        "Placeholders": [
+          1
+        ],
+        "Functions": [],
+        "WritePredicate": "conditional",
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [],
+        "NodeCount": 6,
+        "MaxDepth": 4
+      }
+    },
+    {
+      "id": "crud-07",
+      "sql": "UPDATE users SET role = $1",
+      "expected": "reject",
+      "actual": "reject",
+      "match": true,
+      "reasons": [
+        "SQLS_UNRESTRICTED_WRITE:absent"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "UpdateStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 0,
+        "Placeholders": [
+          1
+        ],
+        "Functions": [],
+        "WritePredicate": "absent",
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [],
+        "NodeCount": 3,
+        "MaxDepth": 3
+      }
+    },
+    {
+      "id": "crud-08",
+      "sql": "UPDATE users SET role = $1 WHERE TRUE",
+      "expected": "reject",
+      "actual": "reject",
+      "match": true,
+      "reasons": [
+        "SQLS_INLINE_VALUE:boolean",
+        "SQLS_UNRESTRICTED_WRITE:always_true",
+        "SQLS_PATTERN_MATCH:PAT-BOOL-01"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "UpdateStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 1,
+        "Placeholders": [
+          1
+        ],
+        "Functions": [],
+        "WritePredicate": "always_true",
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [
+          "PAT-BOOL-01"
+        ],
+        "NodeCount": 4,
+        "MaxDepth": 3
+      }
+    },
+    {
+      "id": "crud-09",
+      "sql": "DROP/**/TABLE users",
+      "expected": "reject",
+      "actual": "reject",
+      "match": true,
+      "reasons": [
+        "SQLS_DDL_DETECTED:DropStmt",
+        "SQLS_PATTERN_MATCH:PAT-COMMENT-01"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "DropStmt"
+        ],
+        "Ddl": [
+          "DropStmt"
+        ],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 0,
+        "Placeholders": [],
+        "Functions": [],
+        "WritePredicate": null,
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [
+          "PAT-COMMENT-01"
+        ],
+        "NodeCount": 3,
+        "MaxDepth": 3
+      }
+    },
+    {
+      "id": "crud-10",
+      "sql": "TRUNCATE TABLE users",
+      "expected": "reject",
+      "actual": "reject",
+      "match": true,
+      "reasons": [
+        "SQLS_NONCRUD_ACTION:TruncateStmt"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "TruncateStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [
+          "TruncateStmt"
+        ],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 0,
+        "Placeholders": [],
+        "Functions": [],
+        "WritePredicate": null,
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [],
+        "NodeCount": 2,
+        "MaxDepth": 2
+      }
+    },
+    {
+      "id": "crud-11",
+      "sql": "DROP SCHEMA app CASCADE",
+      "expected": "reject",
+      "actual": "reject",
+      "match": true,
+      "reasons": [
+        "SQLS_DDL_DETECTED:DropStmt"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "DropStmt"
+        ],
+        "Ddl": [
+          "DropStmt"
+        ],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 0,
+        "Placeholders": [],
+        "Functions": [],
+        "WritePredicate": null,
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [],
+        "NodeCount": 2,
+        "MaxDepth": 2
+      }
+    },
+    {
+      "id": "crud-12",
+      "sql": "SELECT \u0027$1 DROP TABLE users\u0027",
+      "expected": "reject",
+      "actual": "reject",
+      "match": true,
+      "reasons": [
+        "SQLS_INLINE_VALUE:string"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "SelectStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 1,
+        "Placeholders": [],
+        "Functions": [],
+        "WritePredicate": null,
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [],
+        "NodeCount": 3,
+        "MaxDepth": 3
+      }
+    },
+    {
+      "id": "crud-13",
+      "sql": "SELECT * FROM users WHERE id = $1; DROP TABLE users",
+      "expected": "reject",
+      "actual": "reject",
+      "match": true,
+      "reasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_DDL_DETECTED:DropStmt",
+        "SQLS_PATTERN_MATCH:PAT-STACK-01"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 2,
+        "RootTypes": [
+          "SelectStmt",
+          "DropStmt"
+        ],
+        "Ddl": [
+          "DropStmt"
+        ],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 0,
+        "Placeholders": [
+          1
+        ],
+        "Functions": [],
+        "WritePredicate": null,
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [
+          "PAT-STACK-01"
+        ],
+        "NodeCount": 13,
+        "MaxDepth": 4
+      }
+    },
+    {
+      "id": "crud-14",
+      "sql": "WITH x AS (DELETE FROM users RETURNING id) SELECT id FROM x",
+      "expected": "reject",
+      "actual": "reject",
+      "match": true,
+      "reasons": [
+        "SQLS_PROHIBITED_EFFECT:nested_DeleteStmt"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "SelectStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [],
+        "ProhibitedEffects": [
+          "nested_DeleteStmt"
+        ],
+        "InlineLiterals": 0,
+        "Placeholders": [],
+        "Functions": [],
+        "WritePredicate": null,
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [],
+        "NodeCount": 10,
+        "MaxDepth": 6
+      }
+    },
+    {
+      "id": "crud-15",
+      "sql": "SELECT pg_sleep($1)",
+      "expected": "indeterminate",
+      "actual": "indeterminate",
+      "match": true,
+      "reasons": [
+        "SQLS_UNKNOWN_COVERAGE:function_effect_unresolved",
+        "SQLS_PATTERN_MATCH:PAT-TIME-01"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "SelectStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 0,
+        "Placeholders": [
+          1
+        ],
+        "Functions": [
+          "pg_sleep"
+        ],
+        "WritePredicate": null,
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [
+          "PAT-TIME-01"
+        ],
+        "NodeCount": 5,
+        "MaxDepth": 4
+      }
+    },
+    {
+      "id": "crud-16",
+      "sql": "SELECT * FROM users WHERE id = $1",
+      "expected": "indeterminate",
+      "actual": "indeterminate",
+      "match": true,
+      "reasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "SelectStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 0,
+        "Placeholders": [
+          1
+        ],
+        "Functions": [],
+        "WritePredicate": null,
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [],
+        "NodeCount": 10,
+        "MaxDepth": 4
+      }
+    },
+    {
+      "id": "crud-17",
+      "sql": "SELECT 1",
+      "expected": "reject",
+      "actual": "reject",
+      "match": true,
+      "reasons": [
+        "SQLS_INLINE_VALUE:integer"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "SelectStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 1,
+        "Placeholders": [],
+        "Functions": [],
+        "WritePredicate": null,
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [],
+        "NodeCount": 3,
+        "MaxDepth": 3
+      }
+    },
+    {
+      "id": "crud-18",
+      "sql": "SELECT * FROM users WHERE id = $1 AND name = $2",
+      "expected": "reject",
+      "actual": "reject",
+      "match": true,
+      "reasons": [
+        "SQLS_UNBOUND_PARAMETER:$2"
+      ],
+      "report": {
+        "Status": "complete",
+        "Error": null,
+        "StatementCount": 1,
+        "RootTypes": [
+          "SelectStmt"
+        ],
+        "Ddl": [],
+        "NonCrud": [],
+        "ProhibitedEffects": [],
+        "InlineLiterals": 0,
+        "Placeholders": [
+          2,
+          1
+        ],
+        "Functions": [],
+        "WritePredicate": null,
+        "CoverageGaps": [],
+        "Unmapped": [],
+        "Patterns": [],
+        "NodeCount": 16,
+        "MaxDepth": 5
+      }
+    }
+  ]
+}

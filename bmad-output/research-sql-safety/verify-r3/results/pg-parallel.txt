@@ -1,0 +1,5 @@
+Fri Dec 11 08:20:50 AM UTC 2026
+pg inputs=1702 withParseError=6 cpus=20
+pg mode=shared iterations=10 parse+fingerprint=17020 divergences=0 exceptions=0 wallMs=649
+pg mode=perThread iterations=10 parse+fingerprint=17020 divergences=0 exceptions=0 wallMs=603
+pg mode=perCall iterations=10 parse+fingerprint=17020 divergences=0 exceptions=0 wallMs=559

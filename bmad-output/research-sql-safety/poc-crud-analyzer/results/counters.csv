@@ -1,0 +1,406 @@
+Timestamp,Provider,Counter Name,Counter Type,Mean/Increment
+12/11/2026 15:14:06,System.Runtime,CPU Usage (%),Metric,8.143845385178526E-05
+12/11/2026 15:14:08,System.Runtime,CPU Usage (%),Metric,68.97825473286804
+12/11/2026 15:14:06,System.Runtime,Working Set (MB),Metric,110.46912
+12/11/2026 15:14:06,System.Runtime,GC Heap Size (MB),Metric,16.792816
+12/11/2026 15:14:06,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,127
+12/11/2026 15:14:06,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,9
+12/11/2026 15:14:06,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,3
+12/11/2026 15:14:06,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:06,System.Runtime,ThreadPool Thread Count,Metric,40
+12/11/2026 15:14:06,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,2
+12/11/2026 15:14:06,System.Runtime,ThreadPool Queue Length,Metric,1
+12/11/2026 15:14:06,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,1427
+12/11/2026 15:14:06,System.Runtime,Allocation Rate (B / 2 sec),Rate,1692391280
+12/11/2026 15:14:06,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:06,System.Runtime,GC Fragmentation (%),Metric,31.213679938623248
+12/11/2026 15:14:06,System.Runtime,GC Committed Bytes (MB),Metric,38.412288
+12/11/2026 15:14:06,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:06,System.Runtime,% Time in GC since last GC (%),Metric,33
+12/11/2026 15:14:06,System.Runtime,Time paused by GC (ms / 2 sec),Rate,762.3809999999999
+12/11/2026 15:14:06,System.Runtime,Gen 0 Size (B),Metric,7128240
+12/11/2026 15:14:06,System.Runtime,Gen 1 Size (B),Metric,954640
+12/11/2026 15:14:06,System.Runtime,Gen 2 Size (B),Metric,11919736
+12/11/2026 15:14:06,System.Runtime,LOH Size (B),Metric,5376248
+12/11/2026 15:14:06,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:06,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:06,System.Runtime,IL Bytes Jitted (B),Metric,185457
+12/11/2026 15:14:06,System.Runtime,Number of Methods Jitted,Metric,1423
+12/11/2026 15:14:06,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,27.160300000000007
+12/11/2026 15:14:08,System.Runtime,Working Set (MB),Metric,118.595584
+12/11/2026 15:14:08,System.Runtime,GC Heap Size (MB),Metric,22.931672
+12/11/2026 15:14:08,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,126
+12/11/2026 15:14:08,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,2
+12/11/2026 15:14:08,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,1
+12/11/2026 15:14:08,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:08,System.Runtime,ThreadPool Thread Count,Metric,40
+12/11/2026 15:14:08,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,1
+12/11/2026 15:14:08,System.Runtime,ThreadPool Queue Length,Metric,1
+12/11/2026 15:14:08,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,1337
+12/11/2026 15:14:08,System.Runtime,Allocation Rate (B / 2 sec),Rate,1681542344
+12/11/2026 15:14:08,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:08,System.Runtime,GC Fragmentation (%),Metric,22.380211319061193
+12/11/2026 15:14:08,System.Runtime,GC Committed Bytes (MB),Metric,46.145536
+12/11/2026 15:14:08,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:08,System.Runtime,% Time in GC since last GC (%),Metric,40
+12/11/2026 15:14:08,System.Runtime,Time paused by GC (ms / 2 sec),Rate,642.6140000000003
+12/11/2026 15:14:08,System.Runtime,Gen 0 Size (B),Metric,2513600
+12/11/2026 15:14:08,System.Runtime,Gen 1 Size (B),Metric,5346952
+12/11/2026 15:14:08,System.Runtime,Gen 2 Size (B),Metric,11854176
+12/11/2026 15:14:08,System.Runtime,LOH Size (B),Metric,8916704
+12/11/2026 15:14:08,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:08,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:08,System.Runtime,IL Bytes Jitted (B),Metric,192166
+12/11/2026 15:14:08,System.Runtime,Number of Methods Jitted,Metric,1469
+12/11/2026 15:14:08,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,78.92650000000003
+12/11/2026 15:14:10,System.Runtime,CPU Usage (%),Metric,69.73210893950471
+12/11/2026 15:14:10,System.Runtime,Working Set (MB),Metric,119.046144
+12/11/2026 15:14:10,System.Runtime,GC Heap Size (MB),Metric,31.82156
+12/11/2026 15:14:10,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,130
+12/11/2026 15:14:10,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:10,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:10,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:10,System.Runtime,ThreadPool Thread Count,Metric,40
+12/11/2026 15:14:10,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:10,System.Runtime,ThreadPool Queue Length,Metric,1
+12/11/2026 15:14:10,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,1467
+12/11/2026 15:14:10,System.Runtime,Allocation Rate (B / 2 sec),Rate,1761762432
+12/11/2026 15:14:10,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:10,System.Runtime,GC Fragmentation (%),Metric,21.66137850338006
+12/11/2026 15:14:10,System.Runtime,GC Committed Bytes (MB),Metric,47.198208
+12/11/2026 15:14:10,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:10,System.Runtime,% Time in GC since last GC (%),Metric,19
+12/11/2026 15:14:10,System.Runtime,Time paused by GC (ms / 2 sec),Rate,697.6769999999997
+12/11/2026 15:14:10,System.Runtime,Gen 0 Size (B),Metric,2438952
+12/11/2026 15:14:10,System.Runtime,Gen 1 Size (B),Metric,5346952
+12/11/2026 15:14:10,System.Runtime,Gen 2 Size (B),Metric,11854176
+12/11/2026 15:14:10,System.Runtime,LOH Size (B),Metric,9965728
+12/11/2026 15:14:10,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:10,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:10,System.Runtime,IL Bytes Jitted (B),Metric,195821
+12/11/2026 15:14:10,System.Runtime,Number of Methods Jitted,Metric,1510
+12/11/2026 15:14:10,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,47.28649999999993
+12/11/2026 15:14:12,System.Runtime,CPU Usage (%),Metric,68.93784809025615
+12/11/2026 15:14:12,System.Runtime,Working Set (MB),Metric,119.975936
+12/11/2026 15:14:12,System.Runtime,GC Heap Size (MB),Metric,21.766744
+12/11/2026 15:14:12,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,133
+12/11/2026 15:14:12,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:12,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:12,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:12,System.Runtime,ThreadPool Thread Count,Metric,40
+12/11/2026 15:14:12,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:12,System.Runtime,ThreadPool Queue Length,Metric,1
+12/11/2026 15:14:12,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,1559
+12/11/2026 15:14:12,System.Runtime,Allocation Rate (B / 2 sec),Rate,1788693520
+12/11/2026 15:14:12,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:12,System.Runtime,GC Fragmentation (%),Metric,21.580533942421372
+12/11/2026 15:14:12,System.Runtime,GC Committed Bytes (MB),Metric,47.198208
+12/11/2026 15:14:12,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:12,System.Runtime,% Time in GC since last GC (%),Metric,19
+12/11/2026 15:14:12,System.Runtime,Time paused by GC (ms / 2 sec),Rate,724.3920000000003
+12/11/2026 15:14:12,System.Runtime,Gen 0 Size (B),Metric,2526184
+12/11/2026 15:14:12,System.Runtime,Gen 1 Size (B),Metric,5346952
+12/11/2026 15:14:12,System.Runtime,Gen 2 Size (B),Metric,11854176
+12/11/2026 15:14:12,System.Runtime,LOH Size (B),Metric,9965728
+12/11/2026 15:14:12,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:12,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:12,System.Runtime,IL Bytes Jitted (B),Metric,200449
+12/11/2026 15:14:12,System.Runtime,Number of Methods Jitted,Metric,1568
+12/11/2026 15:14:12,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,42.68640000000005
+12/11/2026 15:14:14,System.Runtime,CPU Usage (%),Metric,71.15244934788943
+12/11/2026 15:14:14,System.Runtime,Working Set (MB),Metric,120.078336
+12/11/2026 15:14:14,System.Runtime,GC Heap Size (MB),Metric,22.607472
+12/11/2026 15:14:14,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,128
+12/11/2026 15:14:14,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:14,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:14,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:14,System.Runtime,ThreadPool Thread Count,Metric,40
+12/11/2026 15:14:14,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:14,System.Runtime,ThreadPool Queue Length,Metric,1
+12/11/2026 15:14:14,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,1532
+12/11/2026 15:14:14,System.Runtime,Allocation Rate (B / 2 sec),Rate,1730617752
+12/11/2026 15:14:14,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:14,System.Runtime,GC Fragmentation (%),Metric,22.178810242082253
+12/11/2026 15:14:14,System.Runtime,GC Committed Bytes (MB),Metric,47.198208
+12/11/2026 15:14:14,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:14,System.Runtime,% Time in GC since last GC (%),Metric,7
+12/11/2026 15:14:14,System.Runtime,Time paused by GC (ms / 2 sec),Rate,741.098
+12/11/2026 15:14:14,System.Runtime,Gen 0 Size (B),Metric,2533136
+12/11/2026 15:14:14,System.Runtime,Gen 1 Size (B),Metric,5346952
+12/11/2026 15:14:14,System.Runtime,Gen 2 Size (B),Metric,11854176
+12/11/2026 15:14:14,System.Runtime,LOH Size (B),Metric,9965728
+12/11/2026 15:14:14,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:14,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:14,System.Runtime,IL Bytes Jitted (B),Metric,201214
+12/11/2026 15:14:14,System.Runtime,Number of Methods Jitted,Metric,1580
+12/11/2026 15:14:14,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,9.548099999999977
+12/11/2026 15:14:16,System.Runtime,CPU Usage (%),Metric,68.96060353936939
+12/11/2026 15:14:16,System.Runtime,Working Set (MB),Metric,120.815616
+12/11/2026 15:14:16,System.Runtime,GC Heap Size (MB),Metric,18.467704
+12/11/2026 15:14:16,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,129
+12/11/2026 15:14:16,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:16,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:16,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:16,System.Runtime,ThreadPool Thread Count,Metric,41
+12/11/2026 15:14:16,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,1
+12/11/2026 15:14:16,System.Runtime,ThreadPool Queue Length,Metric,1
+12/11/2026 15:14:16,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,1423
+12/11/2026 15:14:16,System.Runtime,Allocation Rate (B / 2 sec),Rate,1742334168
+12/11/2026 15:14:16,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:16,System.Runtime,GC Fragmentation (%),Metric,30.970507839919588
+12/11/2026 15:14:16,System.Runtime,GC Committed Bytes (MB),Metric,47.198208
+12/11/2026 15:14:16,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:16,System.Runtime,% Time in GC since last GC (%),Metric,29
+12/11/2026 15:14:16,System.Runtime,Time paused by GC (ms / 2 sec),Rate,713.9129999999996
+12/11/2026 15:14:16,System.Runtime,Gen 0 Size (B),Metric,6706392
+12/11/2026 15:14:16,System.Runtime,Gen 1 Size (B),Metric,5346952
+12/11/2026 15:14:16,System.Runtime,Gen 2 Size (B),Metric,11854176
+12/11/2026 15:14:16,System.Runtime,LOH Size (B),Metric,9965728
+12/11/2026 15:14:16,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:16,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:16,System.Runtime,IL Bytes Jitted (B),Metric,205144
+12/11/2026 15:14:16,System.Runtime,Number of Methods Jitted,Metric,1628
+12/11/2026 15:14:16,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,80.69529999999986
+12/11/2026 15:14:18,System.Runtime,CPU Usage (%),Metric,69.28707381005907
+12/11/2026 15:14:18,System.Runtime,Working Set (MB),Metric,121.81504
+12/11/2026 15:14:18,System.Runtime,GC Heap Size (MB),Metric,23.804432
+12/11/2026 15:14:18,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,118
+12/11/2026 15:14:18,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,1
+12/11/2026 15:14:18,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:18,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:18,System.Runtime,ThreadPool Thread Count,Metric,42
+12/11/2026 15:14:18,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:18,System.Runtime,ThreadPool Queue Length,Metric,1
+12/11/2026 15:14:18,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,1484
+12/11/2026 15:14:18,System.Runtime,Allocation Rate (B / 2 sec),Rate,1594456904
+12/11/2026 15:14:18,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:18,System.Runtime,GC Fragmentation (%),Metric,21.962355574638583
+12/11/2026 15:14:18,System.Runtime,GC Committed Bytes (MB),Metric,48.021504
+12/11/2026 15:14:18,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:18,System.Runtime,% Time in GC since last GC (%),Metric,16
+12/11/2026 15:14:18,System.Runtime,Time paused by GC (ms / 2 sec),Rate,716.7480000000005
+12/11/2026 15:14:18,System.Runtime,Gen 0 Size (B),Metric,2391264
+12/11/2026 15:14:18,System.Runtime,Gen 1 Size (B),Metric,621304
+12/11/2026 15:14:18,System.Runtime,Gen 2 Size (B),Metric,16333032
+12/11/2026 15:14:18,System.Runtime,LOH Size (B),Metric,10227984
+12/11/2026 15:14:18,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:18,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:18,System.Runtime,IL Bytes Jitted (B),Metric,206841
+12/11/2026 15:14:18,System.Runtime,Number of Methods Jitted,Metric,1633
+12/11/2026 15:14:18,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,51.08850000000007
+12/11/2026 15:14:20,System.Runtime,CPU Usage (%),Metric,71.00238694088503
+12/11/2026 15:14:20,System.Runtime,Working Set (MB),Metric,122.191872
+12/11/2026 15:14:20,System.Runtime,GC Heap Size (MB),Metric,21.948472
+12/11/2026 15:14:20,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,119
+12/11/2026 15:14:20,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:20,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:20,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:20,System.Runtime,ThreadPool Thread Count,Metric,43
+12/11/2026 15:14:20,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:20,System.Runtime,ThreadPool Queue Length,Metric,1
+12/11/2026 15:14:20,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,1592
+12/11/2026 15:14:20,System.Runtime,Allocation Rate (B / 2 sec),Rate,1604515416
+12/11/2026 15:14:20,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:20,System.Runtime,GC Fragmentation (%),Metric,22.508393821469323
+12/11/2026 15:14:20,System.Runtime,GC Committed Bytes (MB),Metric,48.152576
+12/11/2026 15:14:20,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:20,System.Runtime,% Time in GC since last GC (%),Metric,20
+12/11/2026 15:14:20,System.Runtime,Time paused by GC (ms / 2 sec),Rate,806.5529999999999
+12/11/2026 15:14:20,System.Runtime,Gen 0 Size (B),Metric,2857008
+12/11/2026 15:14:20,System.Runtime,Gen 1 Size (B),Metric,621304
+12/11/2026 15:14:20,System.Runtime,Gen 2 Size (B),Metric,16333032
+12/11/2026 15:14:20,System.Runtime,LOH Size (B),Metric,10359112
+12/11/2026 15:14:20,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:20,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:20,System.Runtime,IL Bytes Jitted (B),Metric,206913
+12/11/2026 15:14:20,System.Runtime,Number of Methods Jitted,Metric,1635
+12/11/2026 15:14:20,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,3.126800000000003
+12/11/2026 15:14:22,System.Runtime,CPU Usage (%),Metric,71.63338125575659
+12/11/2026 15:14:22,System.Runtime,Working Set (MB),Metric,122.724352
+12/11/2026 15:14:22,System.Runtime,GC Heap Size (MB),Metric,23.833016
+12/11/2026 15:14:22,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,114
+12/11/2026 15:14:22,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:22,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:22,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:22,System.Runtime,ThreadPool Thread Count,Metric,44
+12/11/2026 15:14:22,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:22,System.Runtime,ThreadPool Queue Length,Metric,1
+12/11/2026 15:14:22,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,1407
+12/11/2026 15:14:22,System.Runtime,Allocation Rate (B / 2 sec),Rate,1541570808
+12/11/2026 15:14:22,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:22,System.Runtime,GC Fragmentation (%),Metric,22.669134813386826
+12/11/2026 15:14:22,System.Runtime,GC Committed Bytes (MB),Metric,48.41472
+12/11/2026 15:14:22,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:22,System.Runtime,% Time in GC since last GC (%),Metric,15
+12/11/2026 15:14:22,System.Runtime,Time paused by GC (ms / 2 sec),Rate,723.7089999999998
+12/11/2026 15:14:22,System.Runtime,Gen 0 Size (B),Metric,3067232
+12/11/2026 15:14:22,System.Runtime,Gen 1 Size (B),Metric,621304
+12/11/2026 15:14:22,System.Runtime,Gen 2 Size (B),Metric,16333032
+12/11/2026 15:14:22,System.Runtime,LOH Size (B),Metric,10621368
+12/11/2026 15:14:22,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:22,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:22,System.Runtime,IL Bytes Jitted (B),Metric,207271
+12/11/2026 15:14:22,System.Runtime,Number of Methods Jitted,Metric,1639
+12/11/2026 15:14:22,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,15.021600000000035
+12/11/2026 15:14:24,System.Runtime,CPU Usage (%),Metric,71.65512658815189
+12/11/2026 15:14:24,System.Runtime,Working Set (MB),Metric,123.02336
+12/11/2026 15:14:24,System.Runtime,GC Heap Size (MB),Metric,22.993752
+12/11/2026 15:14:24,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,116
+12/11/2026 15:14:24,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:24,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:24,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:24,System.Runtime,ThreadPool Thread Count,Metric,45
+12/11/2026 15:14:24,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,6
+12/11/2026 15:14:24,System.Runtime,ThreadPool Queue Length,Metric,1
+12/11/2026 15:14:24,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,1658
+12/11/2026 15:14:24,System.Runtime,Allocation Rate (B / 2 sec),Rate,1563454856
+12/11/2026 15:14:24,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:24,System.Runtime,GC Fragmentation (%),Metric,21.028175302708522
+12/11/2026 15:14:24,System.Runtime,GC Committed Bytes (MB),Metric,48.545792
+12/11/2026 15:14:24,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:24,System.Runtime,% Time in GC since last GC (%),Metric,8
+12/11/2026 15:14:24,System.Runtime,Time paused by GC (ms / 2 sec),Rate,814.786000000001
+12/11/2026 15:14:24,System.Runtime,Gen 0 Size (B),Metric,2172880
+12/11/2026 15:14:24,System.Runtime,Gen 1 Size (B),Metric,1473128
+12/11/2026 15:14:24,System.Runtime,Gen 2 Size (B),Metric,16333032
+12/11/2026 15:14:24,System.Runtime,LOH Size (B),Metric,10752496
+12/11/2026 15:14:24,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:24,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:24,System.Runtime,IL Bytes Jitted (B),Metric,208693
+12/11/2026 15:14:24,System.Runtime,Number of Methods Jitted,Metric,1654
+12/11/2026 15:14:24,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,25.08809999999994
+12/11/2026 15:14:26,System.Runtime,CPU Usage (%),Metric,72.49937822393892
+12/11/2026 15:14:26,System.Runtime,Working Set (MB),Metric,124.059648
+12/11/2026 15:14:26,System.Runtime,GC Heap Size (MB),Metric,24.4146
+12/11/2026 15:14:26,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,115
+12/11/2026 15:14:26,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:26,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:26,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:26,System.Runtime,ThreadPool Thread Count,Metric,48
+12/11/2026 15:14:26,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:26,System.Runtime,ThreadPool Queue Length,Metric,1
+12/11/2026 15:14:26,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,1549
+12/11/2026 15:14:26,System.Runtime,Allocation Rate (B / 2 sec),Rate,1553243240
+12/11/2026 15:14:26,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:26,System.Runtime,GC Fragmentation (%),Metric,21.678979455607806
+12/11/2026 15:14:26,System.Runtime,GC Committed Bytes (MB),Metric,48.807936
+12/11/2026 15:14:26,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:26,System.Runtime,% Time in GC since last GC (%),Metric,34
+12/11/2026 15:14:26,System.Runtime,Time paused by GC (ms / 2 sec),Rate,791.3039999999983
+12/11/2026 15:14:26,System.Runtime,Gen 0 Size (B),Metric,3193272
+12/11/2026 15:14:26,System.Runtime,Gen 1 Size (B),Metric,1473128
+12/11/2026 15:14:26,System.Runtime,Gen 2 Size (B),Metric,16333032
+12/11/2026 15:14:26,System.Runtime,LOH Size (B),Metric,11014752
+12/11/2026 15:14:26,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:26,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:26,System.Runtime,IL Bytes Jitted (B),Metric,208853
+12/11/2026 15:14:26,System.Runtime,Number of Methods Jitted,Metric,1657
+12/11/2026 15:14:26,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,1.9569000000001324
+12/11/2026 15:14:28,System.Runtime,CPU Usage (%),Metric,72.53486013011195
+12/11/2026 15:14:28,System.Runtime,Working Set (MB),Metric,118.833152
+12/11/2026 15:14:28,System.Runtime,GC Heap Size (MB),Metric,27.193992
+12/11/2026 15:14:28,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,119
+12/11/2026 15:14:28,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,8
+12/11/2026 15:14:28,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,3
+12/11/2026 15:14:28,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:28,System.Runtime,ThreadPool Thread Count,Metric,49
+12/11/2026 15:14:28,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,1
+12/11/2026 15:14:28,System.Runtime,ThreadPool Queue Length,Metric,1
+12/11/2026 15:14:28,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,1808
+12/11/2026 15:14:28,System.Runtime,Allocation Rate (B / 2 sec),Rate,1575861040
+12/11/2026 15:14:28,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:28,System.Runtime,GC Fragmentation (%),Metric,26.591560602143158
+12/11/2026 15:14:28,System.Runtime,GC Committed Bytes (MB),Metric,45.494272
+12/11/2026 15:14:28,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:28,System.Runtime,% Time in GC since last GC (%),Metric,16
+12/11/2026 15:14:28,System.Runtime,Time paused by GC (ms / 2 sec),Rate,844.2050000000017
+12/11/2026 15:14:28,System.Runtime,Gen 0 Size (B),Metric,3004440
+12/11/2026 15:14:28,System.Runtime,Gen 1 Size (B),Metric,3667984
+12/11/2026 15:14:28,System.Runtime,Gen 2 Size (B),Metric,14949832
+12/11/2026 15:14:28,System.Runtime,LOH Size (B),Metric,6687528
+12/11/2026 15:14:28,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:28,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:28,System.Runtime,IL Bytes Jitted (B),Metric,210650
+12/11/2026 15:14:28,System.Runtime,Number of Methods Jitted,Metric,1668
+12/11/2026 15:14:28,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,28.96699999999987
+12/11/2026 15:14:30,System.Runtime,CPU Usage (%),Metric,75.66438037491795
+12/11/2026 15:14:30,System.Runtime,Working Set (MB),Metric,125.059072
+12/11/2026 15:14:30,System.Runtime,GC Heap Size (MB),Metric,22.971608
+12/11/2026 15:14:30,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,127
+12/11/2026 15:14:30,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:30,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:30,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:30,System.Runtime,ThreadPool Thread Count,Metric,51
+12/11/2026 15:14:30,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,1
+12/11/2026 15:14:30,System.Runtime,ThreadPool Queue Length,Metric,0
+12/11/2026 15:14:30,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,2004
+12/11/2026 15:14:30,System.Runtime,Allocation Rate (B / 2 sec),Rate,1708561280
+12/11/2026 15:14:30,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:30,System.Runtime,GC Fragmentation (%),Metric,22.82477457034391
+12/11/2026 15:14:30,System.Runtime,GC Committed Bytes (MB),Metric,52.178944
+12/11/2026 15:14:30,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:30,System.Runtime,% Time in GC since last GC (%),Metric,23
+12/11/2026 15:14:30,System.Runtime,Time paused by GC (ms / 2 sec),Rate,808.7699999999986
+12/11/2026 15:14:30,System.Runtime,Gen 0 Size (B),Metric,2325376
+12/11/2026 15:14:30,System.Runtime,Gen 1 Size (B),Metric,5489392
+12/11/2026 15:14:30,System.Runtime,Gen 2 Size (B),Metric,14949832
+12/11/2026 15:14:30,System.Runtime,LOH Size (B),Metric,9178960
+12/11/2026 15:14:30,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:30,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:30,System.Runtime,IL Bytes Jitted (B),Metric,211844
+12/11/2026 15:14:30,System.Runtime,Number of Methods Jitted,Metric,1685
+12/11/2026 15:14:30,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,23.580600000000004
+12/11/2026 15:14:32,System.Runtime,CPU Usage (%),Metric,66.17591143581875
+12/11/2026 15:14:32,System.Runtime,Working Set (MB),Metric,126.308352
+12/11/2026 15:14:32,System.Runtime,GC Heap Size (MB),Metric,28.391376
+12/11/2026 15:14:32,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,110
+12/11/2026 15:14:32,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:32,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:32,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:32,System.Runtime,ThreadPool Thread Count,Metric,52
+12/11/2026 15:14:32,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:32,System.Runtime,ThreadPool Queue Length,Metric,1
+12/11/2026 15:14:32,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,1708
+12/11/2026 15:14:32,System.Runtime,Allocation Rate (B / 2 sec),Rate,1488838616
+12/11/2026 15:14:32,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:32,System.Runtime,GC Fragmentation (%),Metric,22.42319005607617
+12/11/2026 15:14:32,System.Runtime,GC Committed Bytes (MB),Metric,52.441088
+12/11/2026 15:14:32,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:32,System.Runtime,% Time in GC since last GC (%),Metric,10
+12/11/2026 15:14:32,System.Runtime,Time paused by GC (ms / 2 sec),Rate,773.4520000000011
+12/11/2026 15:14:32,System.Runtime,Gen 0 Size (B),Metric,2517024
+12/11/2026 15:14:32,System.Runtime,Gen 1 Size (B),Metric,5489392
+12/11/2026 15:14:32,System.Runtime,Gen 2 Size (B),Metric,14949832
+12/11/2026 15:14:32,System.Runtime,LOH Size (B),Metric,9441216
+12/11/2026 15:14:32,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:32,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:32,System.Runtime,IL Bytes Jitted (B),Metric,212573
+12/11/2026 15:14:32,System.Runtime,Number of Methods Jitted,Metric,1693
+12/11/2026 15:14:32,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,10.946500000000015
+12/11/2026 15:14:34,System.Runtime,CPU Usage (%),Metric,65.61015681948521
+12/11/2026 15:14:34,System.Runtime,Working Set (MB),Metric,128.094208
+12/11/2026 15:14:34,System.Runtime,GC Heap Size (MB),Metric,29.639816
+12/11/2026 15:14:34,System.Runtime,Gen 0 GC Count (Count / 2 sec),Rate,97
+12/11/2026 15:14:34,System.Runtime,Gen 1 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:34,System.Runtime,Gen 2 GC Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:34,System.Runtime,Gen 0 GC Budget (MB),Metric,14
+12/11/2026 15:14:34,System.Runtime,ThreadPool Thread Count,Metric,55
+12/11/2026 15:14:34,System.Runtime,Monitor Lock Contention Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:34,System.Runtime,ThreadPool Queue Length,Metric,1
+12/11/2026 15:14:34,System.Runtime,ThreadPool Completed Work Item Count (Count / 2 sec),Rate,1677
+12/11/2026 15:14:34,System.Runtime,Allocation Rate (B / 2 sec),Rate,1308124200
+12/11/2026 15:14:34,System.Runtime,Number of Active Timers,Metric,0
+12/11/2026 15:14:34,System.Runtime,GC Fragmentation (%),Metric,21.28734926246115
+12/11/2026 15:14:34,System.Runtime,GC Committed Bytes (MB),Metric,52.707328
+12/11/2026 15:14:34,System.Runtime,Exception Count (Count / 2 sec),Rate,0
+12/11/2026 15:14:34,System.Runtime,% Time in GC since last GC (%),Metric,22
+12/11/2026 15:14:34,System.Runtime,Time paused by GC (ms / 2 sec),Rate,949.9259999999995
+12/11/2026 15:14:34,System.Runtime,Gen 0 Size (B),Metric,2299808
+12/11/2026 15:14:34,System.Runtime,Gen 1 Size (B),Metric,6360216
+12/11/2026 15:14:34,System.Runtime,Gen 2 Size (B),Metric,14949832
+12/11/2026 15:14:34,System.Runtime,LOH Size (B),Metric,9703472
+12/11/2026 15:14:34,System.Runtime,POH (Pinned Object Heap) Size (B),Metric,32712
+12/11/2026 15:14:34,System.Runtime,Number of Assemblies Loaded,Metric,18
+12/11/2026 15:14:34,System.Runtime,IL Bytes Jitted (B),Metric,212742
+12/11/2026 15:14:34,System.Runtime,Number of Methods Jitted,Metric,1696
+12/11/2026 15:14:34,System.Runtime,Time spent in JIT (ms / 2 sec),Rate,24.016399999999976

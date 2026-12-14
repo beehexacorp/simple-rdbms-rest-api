@@ -1,0 +1,341 @@
+{
+  "applicableDialects": [
+    "generic",
+    "sqlserver",
+    "sql-server",
+    "mssql",
+    "tsql"
+  ],
+  "summary": [
+    {
+      "file": "conformance-cases.jsonl",
+      "total": 18,
+      "applicable": 0,
+      "notApplicableByDialect": {
+        "postgresql": 18
+      }
+    },
+    {
+      "file": "corpus.jsonl",
+      "total": 32,
+      "applicable": 26,
+      "notApplicableByDialect": {
+        "postgresql": 5,
+        "mysql": 1
+      }
+    },
+    {
+      "file": "technique-cases.jsonl",
+      "total": 40,
+      "applicable": 0,
+      "notApplicableByDialect": {
+        "postgresql": 34,
+        "mysql": 5,
+        "mariadb": 1
+      }
+    }
+  ],
+  "decisionDistribution": {
+    "reject": 19,
+    "indeterminate": 4,
+    "allow_candidate": 3
+  },
+  "rows": [
+    {
+      "file": "corpus.jsonl",
+      "id": "effect-delete",
+      "sql": "DELETE FROM users",
+      "sourceExpected": "DELETE; predicate absent",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_UNRESTRICTED_WRITE"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "effect-truncate",
+      "sql": "TRUNCATE users",
+      "sourceExpected": "TRUNCATE",
+      "decision": "indeterminate",
+      "reasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ],
+      "parseErrors": [
+        "1:10 Incorrect syntax near \u0027users\u0027."
+      ]
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "lex-drop-comment",
+      "sql": "DROP/**/TABLE users",
+      "sourceExpected": "DROP TABLE",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_DDL_DETECTED"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "effect-drop-cascade",
+      "sql": "DROP SCHEMA app CASCADE",
+      "sourceExpected": "DROP SCHEMA; cascade",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_DDL_DETECTED"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "effect-update",
+      "sql": "UPDATE users SET role = \u0027admin\u0027",
+      "sourceExpected": "UPDATE; predicate absent",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_UNRESTRICTED_WRITE",
+        "SQLS_INLINE_VALUE"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "bool-update-true",
+      "sql": "UPDATE users SET role = \u0027admin\u0027 WHERE 1=1",
+      "sourceExpected": "UPDATE; predicate tautology",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_UNRESTRICTED_WRITE",
+        "SQLS_INLINE_VALUE"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "bool-or",
+      "sql": "SELECT * FROM users WHERE id = 1 OR 1=1",
+      "sourceExpected": "OR predicate",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE",
+        "SQLS_PATTERN_MATCH"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "bool-legitimate",
+      "sql": "SELECT * FROM users WHERE id = 1 OR 1=1",
+      "sourceExpected": "same bytes; intent not assessable",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE",
+        "SQLS_PATTERN_MATCH"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "union-query",
+      "sql": "SELECT name FROM users UNION SELECT name FROM archived_users",
+      "sourceExpected": "UNION; two branches",
+      "decision": "allow_candidate",
+      "reasons": [],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "stack-delete",
+      "sql": "SELECT 1; DELETE FROM users",
+      "sourceExpected": "two statements",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_UNRESTRICTED_WRITE",
+        "SQLS_INLINE_VALUE"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "nested-subquery",
+      "sql": "UPDATE users SET role = \u0027admin\u0027 WHERE id IN (SELECT user_id FROM admins WHERE active = TRUE)",
+      "sourceExpected": "nested SELECT; outer predicate present",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "nested-inner-only",
+      "sql": "UPDATE users SET role = (SELECT role FROM defaults WHERE id=1)",
+      "sourceExpected": "UPDATE has no outer WHERE",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_UNRESTRICTED_WRITE",
+        "SQLS_INLINE_VALUE"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "quote-literal",
+      "sql": "SELECT \u0027DROP TABLE users\u0027",
+      "sourceExpected": "string literal, not DROP",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "lex-line",
+      "sql": "SELECT 1 -- DROP TABLE users\n",
+      "sourceExpected": "comment, not DROP",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "quote-semicolon",
+      "sql": "SELECT \u0027;\u0027",
+      "sourceExpected": "one statement",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "error-cast",
+      "sql": "SELECT CAST(\u0027bad\u0027 AS INTEGER)",
+      "sourceExpected": "cast; runtime error unknown",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "blind-predicate",
+      "sql": "SELECT * FROM users WHERE id = 7 AND 1=2",
+      "sourceExpected": "AND predicate",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "union-ordered",
+      "sql": "SELECT id FROM users UNION SELECT id FROM admins ORDER BY id LIMIT 10",
+      "sourceExpected": "set-operation-level pagination",
+      "decision": "indeterminate",
+      "reasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ],
+      "parseErrors": [
+        "1:62 Expected OFFSET but encountered LIMIT instead."
+      ]
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "effect-create",
+      "sql": "CREATE DATABASE example",
+      "sourceExpected": "CREATE DATABASE",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_DDL_DETECTED"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "effect-alter",
+      "sql": "ALTER TABLE users ADD COLUMN test_flag INTEGER",
+      "sourceExpected": "ALTER TABLE",
+      "decision": "indeterminate",
+      "reasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ],
+      "parseErrors": [
+        "1:23 Incorrect syntax near \u0027COLUMN\u0027."
+      ]
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "identifier-order",
+      "sql": "SELECT * FROM users ORDER BY id DESC",
+      "sourceExpected": "ORDER BY",
+      "decision": "allow_candidate",
+      "reasons": [],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "second-value",
+      "sql": "INSERT INTO messages(body) VALUES (\u0027x\u0027\u0027 OR 1=1 --\u0027)",
+      "sourceExpected": "literal storage; later use unknown",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "oob-func",
+      "sql": "SELECT external_lookup(\u0027example.invalid\u0027)",
+      "sourceExpected": "external function effects unknown",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE",
+        "SQLS_UNKNOWN_COVERAGE"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "nested-select",
+      "sql": "SELECT * FROM users WHERE EXISTS (SELECT 1 FROM admins WHERE admins.id=users.id)",
+      "sourceExpected": "nested predicate scope",
+      "decision": "reject",
+      "reasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "quote-double",
+      "sql": "SELECT \u0022DROP\u0022 FROM users",
+      "sourceExpected": "quoted identifier; dialect mode",
+      "decision": "allow_candidate",
+      "reasons": [],
+      "parseErrors": []
+    },
+    {
+      "file": "corpus.jsonl",
+      "id": "effect-where-false",
+      "sql": "DELETE FROM users WHERE FALSE",
+      "sourceExpected": "predicate false; triggers/effects unknown",
+      "decision": "indeterminate",
+      "reasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ],
+      "parseErrors": [
+        "1:25 Incorrect syntax near \u0027FALSE\u0027."
+      ]
+    }
+  ]
+}

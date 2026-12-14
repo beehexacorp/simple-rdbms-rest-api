@@ -1,0 +1,60 @@
+{
+  "inputs": 110,
+  "iterationsPerInput": 200,
+  "unit": "microseconds per statement text; allocated bytes per op (current thread)",
+  "parseOnly": {
+    "ops": 22000,
+    "p50_us": 153.4,
+    "p95_us": 1729.2,
+    "p99_us": 2670.5,
+    "max_us": 8244.8,
+    "mean_us": 360.7,
+    "allocated_bytes_per_op": 55403
+  },
+  "parseAnalyzeEvaluate": {
+    "ops": 22000,
+    "p50_us": 169.7,
+    "p95_us": 1816.2,
+    "p99_us": 3219.1,
+    "max_us": 37975.1,
+    "mean_us": 400.1,
+    "allocated_bytes_per_op": 58415
+  },
+  "parseAnalyzeEvaluate_newParserPerCall": {
+    "ops": 22000,
+    "p50_us": 173.8,
+    "p95_us": 1845,
+    "p99_us": 3556.5,
+    "max_us": 68766.2,
+    "mean_us": 443.8,
+    "allocated_bytes_per_op": 58439
+  },
+  "fingerprint": {
+    "ops": 22000,
+    "p50_us": 205.5,
+    "p95_us": 1996.8,
+    "p99_us": 3546.8,
+    "max_us": 67986.4,
+    "mean_us": 495.3,
+    "allocated_bytes_per_op": 76368
+  },
+  "parserConstruction": {
+    "ops": 20000,
+    "p50_us": 0,
+    "p95_us": 0,
+    "p99_us": 0,
+    "max_us": 19.9,
+    "mean_us": 0,
+    "allocated_bytes_per_op": 24
+  },
+  "throughput_ops_per_s": {
+    "note": "op = analyze\u002Bevaluate\u002Bfingerprint (2 parses); divergences = fingerprint differs from single-threaded reference",
+    "singleThread": 762,
+    "singleDivergences": 0,
+    "parallel_parserPerThread": 3413,
+    "parallelDivergences": 0,
+    "cores": 20,
+    "parallel_sharedParserInstance": 5344,
+    "sharedDivergences": 0
+  }
+}

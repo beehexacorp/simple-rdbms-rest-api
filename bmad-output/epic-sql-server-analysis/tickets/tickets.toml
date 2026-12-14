@@ -1,0 +1,55 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Parse T-SQL offline"
+description = "A caller submits a T-SQL script with a session profile and gets every batch statement with byte spans, parsed by the declared target version's parser (SQL Server 2008 TSql100 to 2022 TSql160), or a typed parse, consumer-limit or unsupported-GO failure."
+verify = "Run the Story1 test slice: QUOTED_IDENTIFIER ON and OFF goldens, a no-semicolon two-statement script, GO, a syntax error, OFFSET/FETCH on TSql100 versus TSql110, an input over a supplied limit and deep input with no limits."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04"]
+invariants = ["INV-1", "INV-3", "INV-4"]
+context = ["simple-rdbms-rest-api/bmad-output/research-sql-safety/poc-mssql-analyzer/README.md", "simple-rdbms-rest-api/bmad-output/research-sql-safety/verify-r3/README.md", "simple-rdbms-rest-api/bmad-output/architecture-v1.md"]
+after = []
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Report T-SQL facts and effects"
+description = "The adapter maps the ScriptDom AST to the shared report: action, targets, scopes, predicate, @name placeholders, TOP and OFFSET-FETCH bounds, prohibited effects and allowlisted functions."
+verify = "Run the Story2 test slice and compare facts for four CRUD actions, each prohibited effect, pagination and the three function classes."
+covers = ["REQ-05", "REQ-06", "REQ-07", "REQ-08"]
+invariants = ["INV-1", "INV-2"]
+context = ["simple-rdbms-rest-api/bmad-output/research-sql-safety/poc-mssql-analyzer/README.md", "simple-rdbms-rest-api/bmad-output/research-sql-safety/poc-mssql-analyzer/cases.jsonl", "simple-rdbms-rest-api/bmad-output/architecture-v1.md"]
+after = [1]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Evaluate T-SQL with name binding"
+description = "The shared strict evaluator decides T-SQL reports, matching @name placeholders to binding evidence by name."
+verify = "Run the Story3 test slice and compare decisions and reasons for bound, unbound, unverified and prohibited cases."
+covers = ["REQ-09", "REQ-10"]
+invariants = ["INV-1", "INV-2"]
+context = ["simple-rdbms-rest-api/bmad-output/research-sql-safety/poc-mssql-analyzer/cases.jsonl", "simple-rdbms-rest-api/bmad-output/architecture-v1.md"]
+after = [2]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Qualify SQL Server"
+description = "Record independently reviewed offline goldens, the 60-template distribution, a BenchmarkDotNet report and a licensed isolated SQL Server parity run. An operator provisions the licensed server and a reviewer approves golden expectations."
+verify = "Open the qualification manifest and confirm golden results, reviewer sign-off, template distribution, benchmark and parity rows with exact versions; offline goldens cover at least TSql100 and TSql160."
+covers = ["REQ-11", "REQ-12"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+context = ["simple-rdbms-rest-api/bmad-output/corpus/sql-server/manifest.jsonl", "simple-rdbms-rest-api/bmad-output/research-sql-safety/poc-mssql-analyzer/README.md"]
+after = [3]
+hitl = true
+risk = "high"
+refine = true

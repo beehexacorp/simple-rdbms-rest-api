@@ -1,0 +1,121 @@
+next_id = 10
+
+[[entry]]
+id = 3
+type = "story"
+title = "Developers analyze a connection from the Connect stepper"
+description = "After saving a connection, the developer sees the Connect stepper analyze its schema into a versioned snapshot and retries only the analyze step when it fails."
+verify = "In the console, Connect a connection on the fake pack: step 3 Analyze reaches ✅ Done and the row shows 🟢 Healthy; a stubbed failed run offers Retry analyze, which re-runs only step 3; a second concurrent `POST /api/v1/analyze` returns 409 `analyze-already-running`."
+covers = ["REQ-03", "REQ-05", "REQ-06"]
+okrs = []
+invariants = ["INV-7", "INV-17", "INV-18", "INV-19", "INV-24"]
+after = ["4.2", "2.4", "3.1"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Developers browse the analyzed schema in the Schema explorer"
+description = "A developer browses an analyzed connection's tables and columns in the Schema explorer and sees what changed after a refresh; a never-analyzed connection offers Run analyze."
+verify = "In the console, open the Schema explorer of an analyzed connection on the fake pack, search the tree, select a table and read its columns, then click Refresh (analyze) after the fake schema gains a table and see it listed as added in the diff dialog; a never-analyzed connection shows Run analyze."
+covers = ["REQ-05", "REQ-06"]
+okrs = []
+invariants = ["INV-24"]
+after = [3]
+hitl = false
+risk = "low"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Developers annotate tables and columns in the Schema explorer"
+description = "A developer annotates tables and columns inline in the Schema explorer, sees each change's author in its history and reverts a version."
+verify = "In the console, edit a column note inline twice and revert it to the first version: the history popover shows three versions with author; `q` and the author filter on the annotations list return only the matching annotations."
+covers = ["REQ-04", "REQ-05", "REQ-06"]
+okrs = []
+invariants = ["INV-2", "INV-24"]
+after = [5]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Developers read the generated GraphQL SDL and OData $metadata"
+description = "A developer reads the GraphQL SDL and OData $metadata generated from the snapshot and annotations, and `/graphql` and `/odata` answer dry runs without touching the database."
+verify = "In the console, open the GraphQL SDL and OData `$metadata` tabs of an analyzed connection on the fake pack and see the generated documents (a never-analyzed connection shows `not-analyzed`); `X-Dry-Run: true` on `/graphql` and `/odata` returns the compiled SQL with parameter types and zero target calls."
+covers = ["REQ-02", "REQ-06"]
+okrs = []
+invariants = ["INV-1", "INV-2", "INV-4", "INV-15", "INV-19", "INV-24"]
+after = [4, "3.2", "3.3", "3.4", "3.5", "3.6", "3.8"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md"]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Operators see the background jobs run on schedule"
+description = "An operator sees the four seeded jobs and the run history of `retention-cleanup` on a read-only Background jobs page while the gateway runs jobs on schedule after store-ready."
+verify = "Before store-ready the scheduler is not started; after migration the store has the job tables and no `QRTZ_*` table, and the Background jobs page lists four jobs with only `retention-cleanup` scheduled; editing `retention-cleanup` in the store to a 60 s interval and signalling the reconciler reschedules it without a restart, and its runs appear in the page's history."
+covers = ["REQ-07"]
+okrs = []
+invariants = ["INV-21", "INV-24"]
+after = ["2.1", "2.4"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/12-background-jobs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md"]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Operators edit, enable, disable and run background jobs now"
+description = "An operator searches, edits, enables, disables and runs background jobs now from the Background jobs page, and changes apply without a restart."
+verify = "PUT an interval on `retention-cleanup` with a stale ETag returns 412; Run now on `retention-cleanup` while its run is still running returns 409 `job-run-in-progress`; in the console, disable `retention-cleanup` and see next run become `—`, then Run now and see a ✅ Succeeded row in history."
+covers = ["REQ-08"]
+okrs = []
+invariants = ["INV-19", "INV-24"]
+after = [6]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/12-background-jobs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md"]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Operators watch connection health on the Connections monitor"
+description = "An operator reads each connection's health, problem and recommended action on the Connections monitor, kept current by a background reachability check that can be tuned per connection."
+verify = "With a mocked driver on the fake pack that starts failing, within one interval the Connections monitor shows 🔴 Failing with `connect-network-unreachable` and the Retest action, then the check backs off; disabling the check for that connection on its Checks tab stops its runs and never marks it stale."
+covers = ["REQ-09"]
+okrs = []
+invariants = ["INV-17", "INV-19", "INV-21", "INV-24"]
+after = [4, 7, "3.1", "4.4", "4.5", "4.6"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/12-background-jobs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md"]
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "Operators see schema drift and stalled analyze runs"
+description = "An operator sees schema drift and stalled analyze runs on the Connections monitor without any analyze starting on its own, and old runs and snapshots are cleaned up."
+verify = "After analyze, make the fake schema reader's fingerprint change: Run now on the drift job sets `SchemaCurrent` false and the monitor offers Refresh schema; no new analyze run exists."
+covers = ["REQ-10"]
+okrs = []
+invariants = ["INV-24"]
+after = [3, 7, 8]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/12-background-jobs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md"]
+refine = true

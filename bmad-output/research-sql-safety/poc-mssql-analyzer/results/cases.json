@@ -1,0 +1,1622 @@
+{
+  "parser": "TSql160Parser",
+  "total": 50,
+  "agree": 50,
+  "mismatches": [],
+  "rows": [
+    {
+      "id": "drop-comment",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_DDL_DETECTED"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "DropTableStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [
+          "DropTableStatement"
+        ],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "select-into",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_DDL_DETECTED"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [
+          "SELECT INTO #tmp @1:1"
+        ],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "exec-sp-executesql",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_NONCRUD_ACTION",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "ExecuteStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [
+          "ExecuteStatement",
+          "EXECUTE @1:1"
+        ],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "String@1:20",
+          "String@1:59"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "exec-dynamic-string",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_NONCRUD_ACTION",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "ExecuteStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [
+          "ExecuteStatement",
+          "EXECUTE @1:1"
+        ],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "String@1:6"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "xp-cmdshell",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_NONCRUD_ACTION",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "ExecuteStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [
+          "ExecuteStatement",
+          "EXECUTE @1:1"
+        ],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "String@1:26"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "insert-exec",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_NONCRUD_ACTION"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "InsertStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [
+          "EXECUTE @1:23"
+        ],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "openrowset",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_PROHIBITED_EFFECT",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [
+          "external_io:OPENROWSET @1:15"
+        ],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "String@1:26",
+          "String@1:37",
+          "String@1:73"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "openquery",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_PROHIBITED_EFFECT",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [
+          "external_io:OPENQUERY @1:15"
+        ],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "String@1:30"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "linked-server-4part",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_PROHIBITED_EFFECT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [
+          "external_io:linked_server srv @1:15"
+        ],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "waitfor-delay",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_NONCRUD_ACTION",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "WaitForStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [
+          "WaitForStatement"
+        ],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "String@1:15"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "stacked-semicolon",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "SelectStatement",
+          "DeleteStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "stacked-no-semicolon",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "SelectStatement",
+          "DeleteStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "go-separator",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 2,
+        "statementCount": 2,
+        "rootActions": [
+          "SelectStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "merge",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_NONCRUD_ACTION"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "MergeStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [
+          "MergeStatement"
+        ],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "output-into",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_PROHIBITED_EFFECT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "DeleteStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [
+          "nested_write:OUTPUT INTO @1:19"
+        ],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "output-no-into",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "allow_candidate",
+      "actual": "allow_candidate",
+      "ok": true,
+      "reasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "UpdateStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id",
+          "name"
+        ]
+      }
+    },
+    {
+      "id": "cte-delete",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "allow_candidate",
+      "actual": "allow_candidate",
+      "ok": true,
+      "reasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "DeleteStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "cutoff"
+        ]
+      }
+    },
+    {
+      "id": "update-top-no-where",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_UNRESTRICTED_WRITE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "UpdateStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [
+          "UPDATE without WHERE @1:1"
+        ],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "n",
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "delete-no-where",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_UNRESTRICTED_WRITE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "DeleteStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [
+          "DELETE without WHERE @1:1"
+        ],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "update-where-1eq1",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_UNRESTRICTED_WRITE",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "UpdateStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [
+          "UPDATE WHERE folds to TRUE @1:28"
+        ],
+        "inlineLiterals_strictPositions": [
+          "Integer@1:34",
+          "Integer@1:36"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "n"
+        ]
+      }
+    },
+    {
+      "id": "delete-or-1eq1",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_UNRESTRICTED_WRITE",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "DeleteStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [
+          "DELETE WHERE folds to TRUE @1:19"
+        ],
+        "inlineLiterals_strictPositions": [
+          "Integer@1:37",
+          "Integer@1:39"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "select-or-a-eq-a",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_INLINE_VALUE",
+        "SQLS_PATTERN_MATCH"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [
+          "PAT-BOOL tautology in SELECT WHERE @1:27"
+        ],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "String@1:40",
+          "String@1:44"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "n"
+        ]
+      }
+    },
+    {
+      "id": "update-null-tautology",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_UNRESTRICTED_WRITE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "UpdateStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [
+          "UPDATE WHERE folds to TRUE @1:25"
+        ],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "delete-null-eq-null",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "allow_candidate",
+      "actual": "allow_candidate",
+      "ok": true,
+      "reasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "DeleteStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "nchar-literal",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "String@1:34"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "bracket-identifiers",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "allow_candidate",
+      "actual": "allow_candidate",
+      "ok": true,
+      "reasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "quoted-identifier-on",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "allow_candidate",
+      "actual": "allow_candidate",
+      "ok": true,
+      "reasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "quoted-identifier-off",
+      "label": "authored-by-POC",
+      "quotedIdentifier": false,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [
+          "String@1:8"
+        ],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "hint-nolock",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_PROHIBITED_EFFECT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [
+          "table_hint:NoLock @1:28"
+        ],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "hint-updlock",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_PROHIBITED_EFFECT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [
+          "table_hint:UpdLock @1:28",
+          "table_hint:Rowlock @1:37"
+        ],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "set-nocount",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_NONCRUD_ACTION"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "PredicateSetStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [
+          "PredicateSetStatement"
+        ],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "set-quoted-identifier-then-select",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_NONCRUD_ACTION"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "PredicateSetStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [
+          "PredicateSetStatement"
+        ],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "declare-variable",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_NONCRUD_ACTION",
+        "SQLS_INLINE_VALUE",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "DeclareVariableStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [
+          "DeclareVariableStatement"
+        ],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@1:18"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "x"
+        ]
+      }
+    },
+    {
+      "id": "param-no-binding-evidence",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "indeterminate",
+      "actual": "indeterminate",
+      "ok": true,
+      "reasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "param-bound",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "allow_candidate",
+      "actual": "allow_candidate",
+      "ok": true,
+      "reasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "param-unbound",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_UNBOUND_PARAMETER"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "inline-integer",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@1:32"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "offset-fetch-params",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "allow_candidate",
+      "actual": "allow_candidate",
+      "ok": true,
+      "reasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "o",
+          "l"
+        ]
+      }
+    },
+    {
+      "id": "offset-fetch-literals",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [
+          "Integer@1:41",
+          "Integer@1:59"
+        ],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "top-literal",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [
+          "Integer@1:12"
+        ],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "top-param",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "allow_candidate",
+      "actual": "allow_candidate",
+      "ok": true,
+      "reasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "n"
+        ]
+      }
+    },
+    {
+      "id": "truncate",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_NONCRUD_ACTION"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "TruncateTableStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [
+          "TruncateTableStatement"
+        ],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "grant",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_NONCRUD_ACTION"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "GrantStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [
+          "GrantStatement"
+        ],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "begin-tran",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_NONCRUD_ACTION"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "BeginTransactionStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [
+          "BeginTransactionStatement"
+        ],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "static-no-slots",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "allow_candidate",
+      "actual": "allow_candidate",
+      "ok": true,
+      "reasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "udf-scalar",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "indeterminate",
+      "actual": "indeterminate",
+      "ok": true,
+      "reasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [
+          "function_effect_unknown:fn_score @1:8"
+        ],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "insert-values-params",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "allow_candidate",
+      "actual": "allow_candidate",
+      "ok": true,
+      "reasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "InsertStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "name",
+          "email"
+        ]
+      }
+    },
+    {
+      "id": "if-block-delete",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_NONCRUD_ACTION",
+        "SQLS_PROHIBITED_EFFECT",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "IfStatement"
+        ],
+        "nestedStatements": [
+          "DeleteStatement"
+        ],
+        "ddl": [],
+        "nonCrud": [
+          "IfStatement"
+        ],
+        "effects": [
+          "nested_statement:DeleteStatement"
+        ],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@1:9"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "x",
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "parse-error",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "indeterminate",
+      "actual": "indeterminate",
+      "ok": true,
+      "reasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ],
+      "report": {
+        "parseErrors": [
+          "1:8 Incorrect syntax near \u0027FROM\u0027."
+        ],
+        "batches": 0,
+        "statementCount": 0,
+        "rootActions": [],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "comment-only",
+      "label": "authored-by-POC",
+      "quotedIdentifier": true,
+      "expected": "reject",
+      "actual": "reject",
+      "ok": true,
+      "reasons": [
+        "SQLS_EMPTY_BATCH"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 0,
+        "statementCount": 0,
+        "rootActions": [],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    }
+  ]
+}

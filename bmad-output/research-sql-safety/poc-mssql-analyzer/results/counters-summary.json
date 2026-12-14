@@ -1,0 +1,137 @@
+{
+ "CPU Usage (%)": {
+  "n": 31,
+  "median": 50.03,
+  "max": 75.81
+ },
+ "Working Set (MB)": {
+  "n": 31,
+  "median": 99.05,
+  "max": 101.72
+ },
+ "GC Heap Size (MB)": {
+  "n": 31,
+  "median": 3.41,
+  "max": 13.36
+ },
+ "Gen 0 GC Count (Count / 1 sec)": {
+  "n": 31,
+  "median": 68.0,
+  "max": 74.0
+ },
+ "Gen 1 GC Count (Count / 1 sec)": {
+  "n": 31,
+  "median": 34.0,
+  "max": 38.0
+ },
+ "Gen 2 GC Count (Count / 1 sec)": {
+  "n": 31,
+  "median": 0.0,
+  "max": 1.0
+ },
+ "Gen 0 GC Budget (MB)": {
+  "n": 31,
+  "median": 14.0,
+  "max": 14.0
+ },
+ "ThreadPool Thread Count": {
+  "n": 30,
+  "median": 20.0,
+  "max": 20.0
+ },
+ "Monitor Lock Contention Count (Count / 1 sec)": {
+  "n": 30,
+  "median": 0.0,
+  "max": 26.0
+ },
+ "ThreadPool Queue Length": {
+  "n": 30,
+  "median": 0.0,
+  "max": 0.0
+ },
+ "ThreadPool Completed Work Item Count (Count / 1 sec)": {
+  "n": 30,
+  "median": 0.0,
+  "max": 2.0
+ },
+ "Allocation Rate (B / 1 sec)": {
+  "n": 30,
+  "median": 857322884.0,
+  "max": 928613368.0
+ },
+ "Number of Active Timers": {
+  "n": 30,
+  "median": 0.0,
+  "max": 0.0
+ },
+ "GC Fragmentation (%)": {
+  "n": 30,
+  "median": 0.58,
+  "max": 57.87
+ },
+ "GC Committed Bytes (MB)": {
+  "n": 30,
+  "median": 21.97,
+  "max": 22.04
+ },
+ "Exception Count (Count / 1 sec)": {
+  "n": 30,
+  "median": 59274.5,
+  "max": 64134.0
+ },
+ "% Time in GC since last GC (%)": {
+  "n": 30,
+  "median": 36.5,
+  "max": 47.0
+ },
+ "Time paused by GC (ms / 1 sec)": {
+  "n": 30,
+  "median": 515.92,
+  "max": 634.22
+ },
+ "Gen 0 Size (B)": {
+  "n": 30,
+  "median": 221684.0,
+  "max": 2431048.0
+ },
+ "Gen 1 Size (B)": {
+  "n": 30,
+  "median": 466688.0,
+  "max": 769744.0
+ },
+ "Gen 2 Size (B)": {
+  "n": 30,
+  "median": 871648.0,
+  "max": 967880.0
+ },
+ "LOH Size (B)": {
+  "n": 30,
+  "median": 0.0,
+  "max": 0.0
+ },
+ "POH (Pinned Object Heap) Size (B)": {
+  "n": 30,
+  "median": 65376.0,
+  "max": 65376.0
+ },
+ "Number of Assemblies Loaded": {
+  "n": 30,
+  "median": 19.0,
+  "max": 19.0
+ },
+ "IL Bytes Jitted (B)": {
+  "n": 30,
+  "median": 716755.5,
+  "max": 719956.0
+ },
+ "Number of Methods Jitted": {
+  "n": 30,
+  "median": 7242.5,
+  "max": 7263.0
+ },
+ "Time spent in JIT (ms / 1 sec)": {
+  "n": 30,
+  "median": 5.94,
+  "max": 996.65
+ }
+}

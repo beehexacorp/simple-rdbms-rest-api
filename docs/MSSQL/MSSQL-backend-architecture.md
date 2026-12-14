@@ -1,7 +1,9 @@
 # MSSQL Backend Architecture for Simple RDBMS RESTful API
 
+> Historical SQL Server design material. See the [current database operations](../DatabaseCompatibility.md) and [planning status](../NextPlans.md#historical-proposals).
+
 ## 1. Overview
-This document describes the backend architecture for integrating Microsoft SQL Server (MSSQL) into the Simple RDBMS RESTful API. It synthesizes current codebase structure and brainstormed design considerations to guide robust, scalable, and secure MSSQL support.
+This document describes the backend architecture for integrating Microsoft SQL Server (MSSQL) into the Simple RDBMS RESTful API. It synthesizes current codebase structure and brainstormed design considerations to guide the MSSQL data access, scaling, and security design.
 
 ## 2. Architectural Components
 
@@ -11,7 +13,7 @@ This document describes the backend architecture for integrating Microsoft SQL S
 - **IDataHelper.cs**: Interface for data helpers, ensuring consistent API for all RDBMS types.
 
 ### 2.2. API Layer
-- **EntityController.cs**: Routes DSL-based requests to the appropriate data helper (MSSQL, PostgreSQL, etc.). Handles entity CRUD operations.
+- **EntityController.cs**: Routes DSL-based requests to the data helper selected by connection type. Handles entity CRUD operations.
 - **SqlController.cs**: Handles raw SQL requests, enforcing parameterization and security.
 - **ConnectionController.cs**: Manages connection info, supports multi-tenancy and secure storage.
 - **HistoryController.cs**: Provides access to query and change history for auditing.

@@ -1,0 +1,65 @@
+next_id = 9
+
+[[entry]]
+id = 6
+type = "story"
+title = "Connect to SAP SQL Anywhere"
+description = "A developer tests an SAP SQL Anywhere 17 connection string from the console and gets its version and capabilities, through the SAP provider on Windows or ODBC on Linux. A host without the SAP client gets a clear `driver-not-installed` answer while every other dialect keeps working."
+verify = "POST /api/v1/connect with `dialect=sqlanywhere` and a mocked provider factory returning 17.0.11 returns the SQL Anywhere capabilities; ODBC mode returns the same; with no SAP client it returns `driver-not-installed` while Firebird still connects; `InitString` is rejected."
+covers = ["REQ-01"]
+okrs = []
+invariants = ["INV-7", "INV-19", "INV-20", "INV-26", "INV-27"]
+after = []
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/sql-anywhere.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+unknown = "On the product roadmap, not in release 1 (Decisions Z2 and Z3, 2026-12-14); does the user bring it back into a plan?"
+
+[[entry]]
+id = 1
+type = "story"
+title = "Analyze SAP SQL Anywhere"
+description = "An analyze run on an SAP SQL Anywhere connection reads its tables, views, columns, keys, comments and row estimates into the snapshot, with every native type mapped for GraphQL and OData. The drift check gets a stable fingerprint of the same catalog scope."
+verify = "The SAP SQL Anywhere catalog SQL, type-map, SDL and CSDL golden tests pass with no database, and analyzing the fixture through a mocked driver gives 6 tables, 1 view, 1 table without a PK, 2 unsupported columns and a stable scoped fingerprint."
+covers = ["REQ-02"]
+okrs = []
+invariants = ["INV-7", "INV-19", "INV-26", "INV-27"]
+after = [6]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/sql-anywhere.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-sql-anywhere.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/12-background-jobs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md"]
+refine = true
+unknown = "On the product roadmap, not in release 1 (Decisions Z2 and Z3, 2026-12-14); does the user bring it back into a plan?"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Read SQL for SAP SQL Anywhere"
+description = "Every validated read from GraphQL or OData becomes one parameterized SAP SQL Anywhere query with a keyset seek, and each value is bound and read by its native type in both driver modes. Page sequences return each row exactly once."
+verify = "The SAP SQL Anywhere read goldens (`SELECT TOP n`, positional `?`, `CASE` NULL keys, `ESCAPE '\\\\'`) pass with no database, the GraphQL and OData examples produce the same SQL with and without a cursor, and a mocked driver pages 120 rows with no duplicate or skipped row."
+covers = ["REQ-03", "REQ-05"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-2", "INV-4", "INV-6", "INV-15", "INV-19", "INV-26", "INV-27"]
+after = [1]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/sql-anywhere.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-sql-anywhere.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true
+unknown = "On the product roadmap, not in release 1 (Decisions Z2 and Z3, 2026-12-14); does the user bring it back into a plan?"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Write SQL and errors for SAP SQL Anywhere"
+description = "Every validated GraphQL mutation or OData key write becomes parameterized SAP SQL Anywhere DML that returns the written rows, with generated keys captured and supplied keys kept. Driver failures reach the caller as registry error codes."
+verify = "The SAP SQL Anywhere write goldens (one `INSERT` per row, `SELECT @@identity` for an omitted key, a supplied key read back by that key, `ON EXISTING UPDATE` and `ON EXISTING SKIP`) pass with no database, each GraphQL mutation equals its OData key write, and mocked driver errors map to the registry codes of the design error map."
+covers = ["REQ-04"]
+okrs = []
+invariants = ["INV-1", "INV-2", "INV-4", "INV-6", "INV-7", "INV-12", "INV-13", "INV-15", "INV-19", "INV-20", "INV-26", "INV-27"]
+after = [7]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/sql-anywhere.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-sql-anywhere.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+unknown = "On the product roadmap, not in release 1 (Decisions Z2 and Z3, 2026-12-14); does the user bring it back into a plan?"

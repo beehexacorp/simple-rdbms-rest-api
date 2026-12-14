@@ -17,15 +17,18 @@ companions:
   - simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md
   - simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md
 after: []
+status: dropped
 refined: true
 risk: medium
 ---
 
 # Operators open the gateway console shell and see the gateway is up
 
+> **Dropped 2026-12-14 (Decision Z4).** Superseded by the release-1 slices U1–U9; see the [initiative](../../initiative-data-gateway.md) and the Notes below. Kept as history.
+
 ## Description
 
-The first vertical slice: the gateway runs on one port with its health API, and the console opens through the BFF in the beehexa.design app frame with navigation to every planned page. Slice R1 of the [data gateway plan](../../../arch-data-gateway/arch-data-gateway.md#delivery-slices) (Decision N3); it owns CAP-1 of the [PRD](../../../prd-data-gateway/prd-data-gateway.md#e01-console-shell-and-bff-r1).
+The first vertical slice: the gateway runs on one port with its health API, and the console opens through the BFF in the beehexa.design app frame with navigation to every planned page. Slice R1 of the [data gateway plan](../../../arch-data-gateway/arch-data-gateway.md#delivery-slices) (Decision N3); it owns CAP-1 of the [PRD](../../../prd-data-gateway/prd-data-gateway.md#epic-map).
 
 ## Outcome
 
@@ -72,8 +75,8 @@ PRD trace: CAP-1, OKR-1, INV-20, INV-23, INV-24, INV-25 (former FR-24, FR-32, NF
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **1** [Operators open the console through the BFF and see gateway health](tickets/story-open-console-through-bff-and-see-gateway-health.md) | Gateway on one port with health API, probes and registry ProblemDetails; BFF proxy; app frame; home gateway health card; legacy architecture test | REQ-01, REQ-02, REQ-04, REQ-05 | INV-20, INV-23, INV-24, INV-25 | OKR-1 |
-| **2** [Operators navigate every planned page under the system-mode bar](tickets/story-navigate-every-planned-page-under-system-mode-bar.md) | Navigation to every planned page, labelled empty states, read-only mode bar placeholder | REQ-03 | INV-24 | none |
+| **1** [Operators open the console through the BFF and see gateway health](../epic-gw-u1-console-shell-and-health/tickets/story-open-console-through-bff-and-see-gateway-health.md) | Gateway on one port with health API, probes and registry ProblemDetails; BFF proxy; app frame; home gateway health card; legacy architecture test | REQ-01, REQ-02, REQ-04, REQ-05 | INV-20, INV-23, INV-24, INV-25 | OKR-1 |
+| **2** [Operators navigate every planned page under the system-mode bar](../epic-gw-u1-console-shell-and-health/tickets/story-navigate-every-planned-page-of-the-console.md) | Navigation to every planned page, labelled empty states, read-only mode bar placeholder | REQ-03 | INV-24 | none |
 
 ## Done when
 
@@ -94,7 +97,7 @@ PRD trace: CAP-1, OKR-1, INV-20, INV-23, INV-24, INV-25 (former FR-24, FR-32, NF
 ## References
 
 - parent — [initiative-data-gateway.md](../../initiative-data-gateway.md), sections Capabilities, Invariants
-- prd — [prd-data-gateway.md](../../../prd-data-gateway/prd-data-gateway.md#e01-console-shell-and-bff-r1), sections OKRs, Invariants, E01
+- prd — [prd-data-gateway.md](../../../prd-data-gateway/prd-data-gateway.md#epic-map), sections OKRs, Invariants, E01
 - design — [08-bff-and-client.md](../../../arch-data-gateway/detail-design/08-bff-and-client.md#app-frame-navigation-and-home-r1), sections BFF configuration, App frame, navigation and home (R1)
 - design — [09-structure-fsd-ddd.md](../../../arch-data-gateway/detail-design/09-structure-fsd-ddd.md#backend-fsd--ddd), sections Backend FSD + DDD, Frontend FSD
 - design — [10-minimal-api-catalog.md](../../../arch-data-gateway/detail-design/10-minimal-api-catalog.md#error-code-registry), sections Control plane, Data plane, Error-code registry
@@ -107,3 +110,4 @@ PRD trace: CAP-1, OKR-1, INV-20, INV-23, INV-24, INV-25 (former FR-24, FR-32, NF
 - Decision: 2026-12-14 (user, UX basis, initiative Notes). The console follows the dashboard-v2 FSD patterns and beehexa.design (INV-24); screens and states are those of [08](../../../arch-data-gateway/detail-design/08-bff-and-client.md#pages). No `DESIGN.md` or `EXPERIENCE.md` is planned.
 - Decision: 2026-12-14 (PRD id reshape). Local invariants replaced by PRD ids: "Legacy untouched" → INV-25; "No secrets out" → INV-19, not bound here because R1 handles no secret; "Hard limits" → INV-5 and INV-7, enforced where pages and commands run (E02 list kernel, E03).
 - Decision: 2026-12-14 (Decisions N4 and O2, testing policy). Every check in this epic runs without any database; see the [spine testing policy](../../../arch-data-gateway/arch-data-gateway.md#testing-policy-decisions-n4-and-o2).
+- Dropped: 2026-12-14 (Decision Z4, user; Decisions Z2 and Z3). This epic is superseded by the UI-visible slices U1–U9 (initiative epics 17–25). Its stories moved with `tickets.py move` (old story → new ref): 1 → 17.1, 2 → 17.2. The epic file is kept unchanged below as history; the requirements now live in the U-slice epics.

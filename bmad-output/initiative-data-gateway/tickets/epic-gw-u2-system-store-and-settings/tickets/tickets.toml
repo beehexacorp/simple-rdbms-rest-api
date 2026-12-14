@@ -1,0 +1,61 @@
+# System store, key ring and settings (U2): table order is build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Start with zero config on a SQLite system store"
+description = "An operator starts the gateway with no configuration and it runs on a migrated SQLite system store; health and the console setup page show which store is in use and whether it is ready."
+verify = "Start the gateway against an empty data dir with no environment variables: `GET /api/v1/system/health` shows provider sqlite, source default, state ready and the latest migration, and the console setup page shows the SQLite store with ✅ Ready and the offer to switch the store."
+covers = ["E02-REQ-01"]
+okrs = ["OKR-1"]
+invariants = []
+after = ["17.1", "17.2"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/09-structure-fsd-ddd.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Protect secrets with a machine-bound key ring"
+description = "The gateway protects its secrets with a key ring bound to the machine and kept outside the store, and still starts when the key ring cannot read old secrets; the operator sees the canary state on the console Key ring card."
+verify = "Start twice on the same data dir and `/readyz` is 200 with canary OK; then start with a swapped machine-id seed: the gateway still starts, health reports a canary mismatch and the console Key ring card shows ⚠️ Mismatch."
+covers = ["E02-REQ-02", "E02-REQ-03"]
+okrs = []
+invariants = ["INV-19"]
+after = [1]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/09-structure-fsd-ddd.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Configure the system store from the setup wizard"
+description = "An operator who does not want SQLite moves the gateway to PostgreSQL or SQL Server from the console setup wizard: test, save (the candidate is migrated) and restart onto it. The switch applies only after a restart and can be rolled back by hand."
+verify = "In the console, run the wizard with a second SQLite file: the test succeeds, save reports the candidate migrated and restart required while health still shows the old store; after a restart health shows source system.env; restoring `system.env.prev` and restarting returns to the previous store."
+covers = ["E02-REQ-04"]
+okrs = []
+invariants = ["INV-19", "INV-27"]
+after = [1, 2]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/09-structure-fsd-ddd.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Operators read and change runtime settings"
+description = "An operator lists, searches, filters and edits runtime settings on the Settings page. The shared list contract and the data-plane read-through cache that later slices reuse ship with this story."
+verify = "In the console, search and filter the Settings page and edit `defaults.maxPageSize`: 1001 shows an inline error and 200 is saved; the settings API pages settings with q and filter across two cursor pages with no duplicates, and the cache contract test serves a cached entry and answers an uncached read with 503 store-unavailable while the store is down."
+covers = ["E02-REQ-05", "E02-REQ-06", "E02-REQ-07"]
+okrs = ["OKR-2"]
+invariants = ["INV-5", "INV-22"]
+after = [1, "17.2"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/09-structure-fsd-ddd.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md"]
+refine = true

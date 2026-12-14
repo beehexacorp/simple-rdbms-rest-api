@@ -1,5 +1,7 @@
 # 07 — MCP server
 
+> **Roadmap — not in this plan (Decisions Z2 and Z5, user, 2026-12-14).** This whole document is the design of the Product Roadmap item [MCP agent access](../../../docs/ProductRoadmap.md#mcp-agent-access): the MCP tools (learn, validate, annotate, sample, execute, mutate), MCP API keys, the MCP install page, and the system mode × connection environment execution rule with OKR-3 and INV-16. It is kept unchanged for when that item is scheduled and binds no release-1 slice (U1–U9 in the [spine delivery slices](../arch-data-gateway.md#delivery-slices)). Release 1 has no `/mcp` route, no system mode and no connection environment; the dry-run use case, annotations, the 1,000-row write limit and the query language this document reuses ship for humans and API callers. Every "R7" below means the former R7 epic (MCP and remaining), whose MCP stories moved to the roadmap.
+
 **Answer first.** The gateway hosts a stateless streamable-HTTP MCP server at `/mcp` on the gateway's one port; ingress exposes only this path. It uses `ModelContextProtocol.AspNetCore` 2.4.1. Agents can learn schemas, read the query guide, validate queries (dry run: the compiled SQL is returned, nothing is executed) and write annotations on **any** connection. Agents can execute queries or read sample data only when the global **system mode** allows the connection's **environment** (decision 2026-12-11). System mode `sandbox` allows sandbox connections only. System mode `production` allows sandbox and production connections. Each execute handler checks this server-side; tool annotations are hints only. The purpose of the MCP in this phase is to let an AI agent read the analyzed schema, build GraphQL and OData requests and execute them to test the results; data sensitivity tagging and masking are deferred (Decision P4). Security hardening (IAM) is deferred because the tool is installed privately and used by authorized people. An API key from the console authenticates the agent until SSO exists. Basis: D7, D13 and the Role Storming ideas in [ideas.md](../../brainstorm-data-gateway/ideas.md); [web-r1-1.md](../../research-data-gateway/digests/web-r1-1.md) C17–C19; [web-r2-1.md](../../research-data-gateway/digests/web-r2-1.md) C10–C12; AD-11, AD-18 and AD-20 in the [spine](../arch-data-gateway.md).
 
 ## Hosting
@@ -33,7 +35,7 @@ app.MapMcp("/mcp").AddEndpointFilter<McpApiKeyFilter>();   // one port; no Requi
 
 ### Key contract and verification (R7 story 1)
 
-Moved from [R7 story 1](../../initiative-data-gateway/tickets/epic-gw-r7-mcp-and-remaining/tickets/story-issue-and-revoke-mcp-keys.md) on 2026-12-14; the story keeps the acceptance criteria.
+Moved from [R7 story 1](../../initiative-data-gateway-roadmap/tickets/epic-gw-mcp-agent-access/tickets/story-issue-and-revoke-mcp-keys.md) on 2026-12-14; the story keeps the acceptance criteria.
 
 | Item | Rule |
 |---|---|
@@ -109,7 +111,7 @@ SDK note (probe 2026-12-14, `ModelContextProtocol.AspNetCore` 2.4.1): a handler 
 | `rdbms_mutate_graphql` | run a GraphQL mutation: create, update, delete or upsert | | ✅ | false | true | false |
 | `rdbms_mutate_odata` | OData POST, PATCH, PUT (upsert) or DELETE | | ✅ | false | true | false |
 
-Delivery (Decision N, 2026-12-14, supersedes the 2026-12-12 split): the whole MCP surface — keys, learn/validate/annotate tools, read execute tools, both mutate tools under the system-mode rule, and the install page — ships in [R7](../../initiative-data-gateway/tickets/epic-gw-r7-mcp-and-remaining/epic-gw-r7-mcp-and-remaining.md), after the read pipeline (R5) and the write pipeline with upsert (R6) exist.
+Delivery (Decision N, 2026-12-14, supersedes the 2026-12-12 split): the whole MCP surface — keys, learn/validate/annotate tools, read execute tools, both mutate tools under the system-mode rule, and the install page — ships in [R7](../../initiative-data-gateway-roadmap/tickets/epic-gw-mcp-agent-access/epic-gw-mcp-agent-access.md), after the read pipeline (R5) and the write pipeline with upsert (R6) exist.
 
 **Why `rdbms_validate_query` stays** (decision 2026-12-12): the HTTP API has no validate endpoint; callers send `X-Dry-Run: true`. The MCP tool is kept because an agent cannot execute on a connection blocked by the system mode and still needs the compiled-SQL preview to write a correct query. It calls the same `DryRunQuery` use case as `X-Dry-Run: true` ([03](03-graphql.md#dry-run-decision-2026-12-12)), so there is one implementation.
 
@@ -145,7 +147,7 @@ Parameter **values** are omitted from the preview, so validation reveals no data
 
 ### Tool input and output schemas (R7 stories 2 and 3)
 
-Moved from [R7 story 2](../../initiative-data-gateway/tickets/epic-gw-r7-mcp-and-remaining/tickets/story-mcp-learn-validate-annotate.md) and [R7 story 3](../../initiative-data-gateway/tickets/epic-gw-r7-mcp-and-remaining/tickets/story-mcp-execute-under-system-mode.md) on 2026-12-14; the stories keep the acceptance criteria. Access and state failures use `McpToolResult.Error` with `structuredContent { code, connectionId }`; execution-rule denials add `environment` and `systemMode`; pipeline errors carry `{ code, message, target? }` and never SQL, a parameter value or a driver message.
+Moved from [R7 story 2](../../initiative-data-gateway-roadmap/tickets/epic-gw-mcp-agent-access/tickets/story-mcp-learn-validate-annotate.md) and [R7 story 3](../../initiative-data-gateway-roadmap/tickets/epic-gw-mcp-agent-access/tickets/story-mcp-execute-under-system-mode.md) on 2026-12-14; the stories keep the acceptance criteria. Access and state failures use `McpToolResult.Error` with `structuredContent { code, connectionId }`; execution-rule denials add `environment` and `systemMode`; pipeline errors carry `{ code, message, target? }` and never SQL, a parameter value or a driver message.
 
 | Tool | Input (JSON schema essentials) | `structuredContent` |
 |---|---|---|
@@ -272,7 +274,7 @@ Clients that cannot send custom headers (ChatGPT connectors) are flagged as "nee
 
 ### MCP info and recipes (R7 story 4)
 
-Moved from [R7 story 4](../../initiative-data-gateway/tickets/epic-gw-r7-mcp-and-remaining/tickets/story-mcp-install-page.md) on 2026-12-14 and aligned with the URL rule above (no null URL); the story keeps the acceptance criteria. Screens and states are in [08 MCP install](08-bff-and-client.md#mcp-install).
+Moved from [R7 story 4](../../initiative-data-gateway-roadmap/tickets/epic-gw-mcp-agent-access/tickets/story-mcp-install-page.md) on 2026-12-14 and aligned with the URL rule above (no null URL); the story keeps the acceptance criteria. Screens and states are in [08 MCP install](08-bff-and-client.md#mcp-install).
 
 `GET /api/v1/system/mcp-info` returns `McpInfoDto`:
 
@@ -334,3 +336,4 @@ sequenceDiagram
 - Decision: 2026-12-14 (Decision P5, user). The mutate tools use the fixed 1,000-row write limit (`Limits.MaxWriteRows`); per-connection caps are deferred.
 - Decision: 2026-12-14 (product owner, R7 ticket fix). The contracts that existed only in the R7 stories moved here without a decision change: [key contract](#key-contract-and-verification-r7-story-1), [tool schemas](#tool-input-and-output-schemas-r7-stories-2-and-3) and [MCP info and recipes](#mcp-info-and-recipes-r7-story-4). Where a story differed from this design or 00, the design text was kept: re-revoking a key returns 404 `mcp-key-not-found`; an unset `RDBMS_PUBLIC_URL` falls back to the request host (no null `mcpUrl`); the MCP key cache entry is keyed by the secret hash; an uncached key during a store outage gives 503 `store-unavailable`.
 - Decision: 2026-12-14 (Decision Y1, user). The gateway is an automation library: no MCP tool asks for a confirmation before a write. The execution rule (system mode × environment, OKR-3) stays the only gate and is a policy; a client-side approval prompt is outside the gateway.
+- Decision: 2026-12-14 (Decisions Z2–Z5, user; architect r15). The whole document is marked roadmap (MCP agent access) by the banner under the title; its content is unchanged. OKR-3 and INV-16 move to the roadmap with it (Decision Z5).

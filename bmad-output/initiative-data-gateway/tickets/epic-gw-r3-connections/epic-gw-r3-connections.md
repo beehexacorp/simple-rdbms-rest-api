@@ -19,11 +19,14 @@ companions:
   - simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md
   - simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md
 after: []
+status: dropped
 refined: true
 risk: high
 ---
 
 # Developers manage Firebird connections in the console
+
+> **Dropped 2026-12-14 (Decision Z4).** Superseded by the release-1 slices U1–U9; see the [initiative](../../initiative-data-gateway.md) and the Notes below. Kept as history.
 
 ## Description
 
@@ -85,18 +88,18 @@ Build order: 1, 2, 5, 3, 4, 6.
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **1** [Developers test a connection string from the Connect sheet](tickets/story-developers-test-a-connection-string-from-the-connect-sheet.md) | Neutral connect endpoint on the fake pack + Connect sheet, dialect picker, stepper step 1 | REQ-01, REQ-07, REQ-09 | INV-7, INV-18, INV-19, INV-24 | none |
-| **2** [Developers save a tested connection from the stepper and see it listed](tickets/story-developers-save-a-tested-connection-from-the-stepper-and-see-it-listed.md) | Encrypted create, `never-tested` conditions, first list page + stepper step 2, Connections list | REQ-02, REQ-10, REQ-11, REQ-16 | INV-18, INV-19, INV-24 | none |
-| **5** [Developers view, edit, retest and delete a connection](tickets/story-developers-view-edit-retest-and-delete-a-connection.md) | Get, replace with `If-Match`, retest, delete, pool and cache invalidation + detail sheet and row actions | REQ-03, REQ-12, REQ-16 | INV-17, INV-19, INV-24 | none |
-| **3** [Developers set a connection's environment and policy](tickets/story-developers-set-a-connections-environment-and-policy.md) | Environment and policy PATCH, defaults, cache invalidation + environment radio (no confirmation), MCP badge | REQ-04, REQ-05, REQ-13, REQ-14 | INV-5, INV-7, INV-17, INV-24 | OKR-3 |
-| **4** [Developers find connections by search, filter and cursor pages](tickets/story-developers-find-connections-by-search-filter-and-cursor-pages.md) | `q`, filter tree, cursor pages + search box, filter builder, chips, Load more | REQ-06, REQ-15 | INV-5, INV-24 | none |
-| **6** [Developers recover connections after a key mismatch](tickets/story-developers-recover-connections-after-a-key-mismatch.md) | `credentials-unreadable` flag, isolation, re-entry, canary reset + 🔑 badge and re-entry action | REQ-08 | INV-19, INV-24 | none |
+| **1** [Developers test a connection string from the Connect sheet](../epic-gw-u3-connect-to-postgresql/tickets/story-developers-test-a-connection-string-from-the-connect-sheet.md) | Neutral connect endpoint on the fake pack + Connect sheet, dialect picker, stepper step 1 | REQ-01, REQ-07, REQ-09 | INV-7, INV-18, INV-19, INV-24 | none |
+| **2** [Developers save a tested connection from the stepper and see it listed](../epic-gw-u3-connect-to-postgresql/tickets/story-developers-save-a-tested-connection-from-the-stepper-and-see-it-listed.md) | Encrypted create, `never-tested` conditions, first list page + stepper step 2, Connections list | REQ-02, REQ-10, REQ-11, REQ-16 | INV-18, INV-19, INV-24 | none |
+| **5** [Developers view, edit, retest and delete a connection](../epic-gw-u3-connect-to-postgresql/tickets/story-developers-view-edit-retest-and-delete-a-connection.md) | Get, replace with `If-Match`, retest, delete, pool and cache invalidation + detail sheet and row actions | REQ-03, REQ-12, REQ-16 | INV-17, INV-19, INV-24 | none |
+| **3** [Developers set a connection's environment and policy](../epic-gw-u3-connect-to-postgresql/tickets/story-developers-see-a-connections-policy-and-change-it-through-the-api.md) | Environment and policy PATCH, defaults, cache invalidation + environment radio (no confirmation), MCP badge | REQ-04, REQ-05, REQ-13, REQ-14 | INV-5, INV-7, INV-17, INV-24 | OKR-3 |
+| **4** [Developers find connections by search, filter and cursor pages](../epic-gw-u3-connect-to-postgresql/tickets/story-developers-find-connections-by-search-filter-and-cursor-pages.md) | `q`, filter tree, cursor pages + search box, filter builder, chips, Load more | REQ-06, REQ-15 | INV-5, INV-24 | none |
+| **6** [Developers recover connections after a key mismatch](../epic-gw-u3-connect-to-postgresql/tickets/story-developers-recover-connections-after-a-key-mismatch.md) | `credentials-unreadable` flag, isolation, re-entry, canary reset + 🔑 badge and re-entry action | REQ-08 | INV-19, INV-24 | none |
 
 ## Done when
 
 - Every story's Verify line passes in CI with the default test command, which runs without any database (INV-26).
 - On the fake dialect pack, a developer tests, saves, retests, edits, finds, switches to sandbox and recovers a connection in the console.
-- After [Connect to Firebird](../epic-gw-dialect-firebird/tickets/story-connect-firebird.md) ships, the Connect stepper on Firebird reaches step 2 ✅ and Retest shows ✅ `Connected` with the mocked FirebirdClient (a check, not an `after`).
+- After [Connect to Firebird](../epic-gw-u9-firebird-end-to-end/tickets/story-connect-firebird.md) ships, the Connect stepper on Firebird reaches step 2 ✅ and Retest shows ✅ `Connected` with the mocked FirebirdClient (a check, not an `after`).
 - OKR-3 input holds: a new connection reads `production`, and an environment change reaches the read cache before the answer (story 3).
 - Limits hold: connect ≤ 10 s, `timeoutSeconds` ≤ 30, `maxPageSize` and `first` ≤ 1,000 (INV-5, INV-7).
 - No change under `src/SimpleRDBMSRestfulAPI` (INV-25), proven by the E01 story 1 architecture test.
@@ -115,7 +118,7 @@ Build order: 1, 2, 5, 3, 4, 6.
 ## References
 
 - parent — [initiative-data-gateway](../../initiative-data-gateway.md), sections Capabilities, Invariants, Notes
-- prd — [prd-data-gateway.md](../../../prd-data-gateway/prd-data-gateway.md#e04-connections-r3), section E04
+- prd — [prd-data-gateway.md](../../../prd-data-gateway/prd-data-gateway.md#epic-map), section E04
 - design — [01-connections.md](../../../arch-data-gateway/detail-design/01-connections.md)
 - design — [08-bff-and-client.md](../../../arch-data-gateway/detail-design/08-bff-and-client.md#connections), sections Connections, Connection monitor, Connect flow
 - design — [11-system-entity-list-contract.md](../../../arch-data-gateway/detail-design/11-system-entity-list-contract.md)
@@ -127,15 +130,16 @@ Build order: 1, 2, 5, 3, 4, 6.
 
 - Decision: 2026-12-12 Decision F (each endpoint does one thing; the console orchestrates) and Decision E (one error-code registry) apply; binding user decisions are in the [spine decisions log](../../../arch-data-gateway/arch-data-gateway.md#decisions-log).
 - Decision: 2026-12-14 (Decision N3). Replaces former epic S1 (`epic-gw-s1-connections`); former S1 story 6 (background health check) and the monitor part of story 2 moved to [E05](../epic-gw-r4-schema-and-monitoring/epic-gw-r4-schema-and-monitoring.md).
-- Decision: 2026-12-14 (Decisions O1 and P1). Firebird is the reference dialect; the connect endpoint is dialect-neutral and every dialect's builder, allowlist, version query and error map live in its pack's Connect story, Firebird first ([Connect to Firebird](../epic-gw-dialect-firebird/tickets/story-connect-firebird.md)).
+- Decision: 2026-12-14 (Decisions O1 and P1). Firebird is the reference dialect; the connect endpoint is dialect-neutral and every dialect's builder, allowlist, version query and error map live in its pack's Connect story, Firebird first ([Connect to Firebird](../epic-gw-u9-firebird-end-to-end/tickets/story-connect-firebird.md)).
 - Decision: 2026-12-14 (Decision N3, re-slice by the product owner on the lead's entry map). The API-layer stories 1–4 and the single screen story 5 became six vertical journeys, each with its gateway endpoint, console surface and rows; ids are kept and the build order is 1, 2, 5, 3, 4, 6. Former REQ-07 (Connections page) was split into REQ-07 and REQ-09–REQ-13 and REQ-15; the search-index clause of REQ-06 became REQ-16; REQ-14 is the OKR-3 measurement.
-- Decision: 2026-12-14 (brief §5). E04 never waits on a dialect pack story: story 1 completes on the fake pack (E03 story 8), the Firebird acceptance is case CF-13 of [Connect to Firebird](../epic-gw-dialect-firebird/tickets/story-connect-firebird.md) and a Done-when check here, and retest is verified on the fake pack. This removes the wait cycle between story 1 and Connect to Firebird.
+- Decision: 2026-12-14 (brief §5). E04 never waits on a dialect pack story: story 1 completes on the fake pack (E03 story 8), the Firebird acceptance is case CF-13 of [Connect to Firebird](../epic-gw-u9-firebird-end-to-end/tickets/story-connect-firebird.md) and a Done-when check here, and retest is verified on the fake pack. This removes the wait cycle between story 1 and Connect to Firebird.
 - Decision: 2026-12-14 (entry pins). Story 1 waits on "1.2" (console navigation), "3.1" (registry and pack contract), "3.7" (scripted ADO.NET doubles) and "3.8" (fake dialect pack); story 2 waits on "2.2" (key ring) and "2.4" (list kernel and read-through cache).
 - Decision: 2026-12-14 (handoff with E02). E02 story 4 owns the INV-22 read-through cache kernel; this epic registers its Connection entry in that kernel (story 5, the first story that changes a saved connection); stories 5 and 3 invalidate a connection's entry on replace, delete, environment and policy changes before they answer. E02 story 2 flags undecryptable connections at startup; story 6 proves the per-connection flag, isolation, re-entry and canary re-creation.
 - Decision: 2026-12-14 (Decision P5, user; supersedes P4 item 1). The policy holds only `maxPageSize`, `timeoutSeconds`, `allowWrites` and `allowCount`; the write caps `maxInsertRows` / `maxAffectedRows` and the 10,000 ceiling are removed, and every write is limited to 1,000 rows by a core constant ([01 write limit](../../../arch-data-gateway/detail-design/01-connections.md#write-limit-and-policy-limits-decision-p5)). A PATCH that still sends the removed fields follows the `UpdatePolicy` row of [10](../../../arch-data-gateway/detail-design/10-minimal-api-catalog.md#control-plane-route-group-apiv1) and its P5 Note.
 - Decision: 2026-12-14 (user, UX basis; initiative Notes). The console follows the dashboard-v2 FSD patterns and beehexa.design (INV-24), with screens and states from [08](../../../arch-data-gateway/detail-design/08-bff-and-client.md#connections); no `DESIGN.md` or `EXPERIENCE.md` is planned.
-- Decision: 2026-12-14 (Decisions N4 and O2, testing policy). Implement from each database's specification; verify with unit, mocked-driver and golden tests. A real-database test is opt-in (`[Trait("Category","RealDb")]`), runs only on a DevOps environment the user designates, and removes everything it created; open claims go to the [Real-DB claims list](../epic-gw-r7-mcp-and-remaining/tickets/spike-real-db-verification.md) and never block a story ([spine testing policy](../../../arch-data-gateway/arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
+- Decision: 2026-12-14 (Decisions N4 and O2, testing policy). Implement from each database's specification; verify with unit, mocked-driver and golden tests. A real-database test is opt-in (`[Trait("Category","RealDb")]`), runs only on a DevOps environment the user designates, and removes everything it created; open claims go to the [Real-DB claims list](../epic-gw-u9-firebird-end-to-end/tickets/spike-real-db-verification.md) and never block a story ([spine testing policy](../../../arch-data-gateway/arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
 - Decision: 2026-12-14. The C# connect contract and its sequence diagram moved from story 1 to [01 connect endpoint contract](../../../arch-data-gateway/detail-design/01-connections.md#connect-endpoint-contract); stories keep requirements and rows only.
 - Decision: 2026-12-14 (Decision Y9, user; closes open question S2; [01 API contract](../../../arch-data-gateway/detail-design/01-connections.md#api-contract)). The Save step stores the completed connection string: `POST /api/v1/connections` and a `PUT` with a new string open the target once, run `DetectAsync` and `IConnectionProvider.Complete`, and store the completed string with the detected version; a failed open or detect returns the categorized 422 code and stores nothing. `/connect` only displays the redacted form, and Retest does not re-store the string (stories 2 and 5).
 - Decision: 2026-12-14 (Decision Y8, user; closes open question S1). The console policy form is deferred: the policy is changed through `PATCH /api/v1/connections/{id}/policy`, and the connection detail shows it read-only (story 3).
 - Decision: 2026-12-14 (Decision Y1, user). An environment change applies at once with no confirmation step; the environment tag and the MCP badge are display only (story 3, REQ-13).
+- Dropped: 2026-12-14 (Decision Z4, user; Decisions Z2 and Z3). This epic is superseded by the UI-visible slices U1–U9 (initiative epics 17–25). Its stories moved with `tickets.py move` (old story → new ref): 1 → 19.3, 2 → 19.5, 5 → 19.6, 3 → 19.7, 4 → 19.8, 6 → 19.9; story 3 keeps only the policy part, the environment parts are on the product roadmap (Decision Z2). The epic file is kept unchanged below as history; the requirements now live in the U-slice epics.

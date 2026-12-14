@@ -22,19 +22,12 @@ After a designated test runs against a DevOps-provided database, remove **everyt
 
 Do not write product code until the plan for that work is complete (every story refined) and the user says to start implementation.
 
-## Dialect order
+## Plan shape (user decisions 2026-12-14, Z2–Z5)
 
-Work on dialects in this order (user decision 2026-12-14):
-
-1. Firebird
-2. SAP SQL Anywhere
-3. PostgreSQL
-4. MySQL
-5. MariaDB
-6. SQL Server 2012 and later (installable on Linux)
-7. Other engines installable on Linux
-8. SQL Server 2008 (last supported: no real environment exists for it)
-9. Oracle — ignored for now: kept in the plan as a placeholder, not refined or scheduled until the user brings it back.
+- **Architecture first.** Design the core pipeline and its extension points (dialect adapters as extensions) before any dialect-specific work.
+- **UI/UX and functionality first.** Every slice must end with something a person can see, click and test in the console. Do not plan an epic or story that only builds code underneath with nothing visible.
+- **Data gateway dialects in this plan:** 1. PostgreSQL (reference dialect), 2. Firebird. No other dialect is in this plan.
+- **Roadmap, not in this plan** ([docs/ProductRoadmap.md](docs/ProductRoadmap.md)): MCP (agent access: MCP tools, API keys, install page, and the system mode and connection environment that exist only to gate MCP execution); further dialect adapters in this order: SAP SQL Anywhere, MySQL, MariaDB, SQL Server 2012 and later, SQL Server 2008; Oracle is set aside.
 
 SQL Analysis (the SQL Safety analyzers) is a separate plan for the legacy SQL endpoints, not part of the data gateway plan (user decision 2026-12-14, revised the same day: it is not deferred). Keep it out of the gateway epics. Its plan is in [docs/ProductRoadmap.md](docs/ProductRoadmap.md#sql-endpoints); owners follow [docs/SqlEndpointUsagePolicy.md](docs/SqlEndpointUsagePolicy.md) until its controls ship.
 

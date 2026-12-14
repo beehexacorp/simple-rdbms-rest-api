@@ -34,7 +34,8 @@ public static class ErrorCodes {                                       // one co
         NotNullViolation = "not-null-violation", CheckViolation = "check-violation",
         IdentityOverrideDenied = "identity-override-denied", ConnectTimeout = "connect-timeout",
         ConnectDriverError = "connect-driver-error", IntrospectionPermissionDenied = "introspection-permission-denied",
-        McpKeyNotFound = "mcp-key-not-found", WriteLimitExceeded = "write-limit-exceeded";
+        WriteLimitExceeded = "write-limit-exceeded";
+    // Roadmap (Decision Z2): McpKeyNotFound = "mcp-key-not-found" returns with MCP agent access; release 1 does not declare it
     public static int? HttpStatus(string code);                        // the registry status of 10; null for run errors and condition reasons; unknown code → 500
 }
 
@@ -46,7 +47,7 @@ public static class GatewayLimits { public const int MaxPageSize = 1000; public 
 public static class Limits { public const int MaxWriteRows = 1000; }
 ```
 
-`ErrorCodes.HttpStatus` equals the registry status of [10](10-minimal-api-catalog.md#error-code-registry): `dialect-read-not-available` 501, `dialect-write-not-available` 501, `table-read-only` 405, `writes-disabled` 403, `identity-override-denied` 403, `statement-timeout` 504, `database-error` 502, `schema-drift` 409, `cursor-stale-schema` 409, `unique-violation` 409, `foreign-key-violation` 409, `unknown-entity` 404, `key-not-found` 404, `mcp-key-not-found` 404, `write-limit-exceeded` 400, `connect-timeout` 422, `connect-driver-error` 422, `introspection-permission-denied` null (run error), and 400 for every other listed code (`not-null-violation` and `check-violation` included).
+`ErrorCodes.HttpStatus` equals the registry status of [10](10-minimal-api-catalog.md#error-code-registry): `dialect-read-not-available` 501, `dialect-write-not-available` 501, `table-read-only` 405, `writes-disabled` 403, `identity-override-denied` 403, `statement-timeout` 504, `database-error` 502, `schema-drift` 409, `cursor-stale-schema` 409, `unique-violation` 409, `foreign-key-violation` 409, `unknown-entity` 404, `key-not-found` 404, `write-limit-exceeded` 400, `connect-timeout` 422, `connect-driver-error` 422, `introspection-permission-denied` null (run error), and 400 for every other listed code (`not-null-violation` and `check-violation` included). The roadmap code `mcp-key-not-found` (404) is not a release-1 constant; it joins this list when MCP agent access returns from the roadmap (Decision Z2).
 
 ## Schema read model and catalog types
 
@@ -179,6 +180,8 @@ public sealed record TranslationContext(SchemaSnapshot Snapshot, EntityNameMap N
 
 `KeysetOrderResolver.Resolve` applies [05 tie-breaker and uniqueness](05-cursor-pagination.md#tie-breaker-and-uniqueness) rules 1–6 and returns the final `OrderBy` and the `PagingMode`. A unique key with an empty column list (a functional or expression index) is skipped when choosing the tie-breaker. An order column whose type is Binary, Json or Xml, or whose `NativeColumnType.IsLob` is true, returns `cursor-column-type`. `NullsOrder` is `Last` for ASC and `First` for DESC ([05 NULL handling](05-cursor-pagination.md#null-handling)).
 
+Cursor codec before U6 (architect r16, 2026-12-14). The signed codec of [05 token format](05-cursor-pagination.md#token-format) ships with U6 story 22.4. Until then the U5 composition root binds `ICursorCodec` to a codec whose `Decode` returns `cursor-invalid` for every token and whose `Encode` is never called, because a dry run issues no `endCursor` or `@odata.nextLink`. So a U5 dry run that carries `after` or `$skiptoken` answers 400 `cursor-invalid`, which is also what the signed codec answers for any token a client can hold before U6: no endpoint has issued one, so its signature cannot verify ([05 invalidation rules](05-cursor-pagination.md#invalidation-rules), first row). Story 22.4 replaces the binding; from then on a dry run with a valid cursor previews the seek SQL. No new registry code.
+
 `ScalarValues.Convert(raw, column)` converts a protocol value to the canonical CLR type of the column's `ScalarType` ([CLR types](#canonical-clr-types)), or returns `type-mismatch`. Accepted inputs are string, long, double, decimal, bool, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `Guid`, `byte[]` and null.
 
 ## Neutral service contracts
@@ -228,7 +231,7 @@ Owned by core story 1; it refines the [13 sketch](13-core-pipeline-and-dialect-p
 public readonly record struct DialectId(string Value) {
     public static readonly DialectId Firebird = new("firebird"), SqlAnywhere = new("sqlanywhere"), PostgreSql = new("postgresql"),
         MySql = new("mysql"), MariaDb = new("mariadb"), SqlServer = new("sqlserver"), Oracle = new("oracle");
-    public static IReadOnlyList<DialectId> Scheduled { get; }          // Decision O1 order, without oracle
+    public static IReadOnlyList<DialectId> Scheduled { get; }          // release 1 in Decision Z3 order: PostgreSql, Firebird; the other ids are reserved for roadmap packs (Oracle set aside)
 }
 [Flags] public enum DialectParts { None = 0, Connect = 1, Analyze = 2, Read = 4, Write = 8 }
 public enum PipelineOperation { Connect, Read, Write }
@@ -372,11 +375,11 @@ public sealed class DialectRegistry(IEnumerable<IDialectPack> packs) : IDialectR
 | Condition for `Resolve(id, operation)` | Result |
 |---|---|
 | A pack with the id is registered and its `Parts` hold the operation | The pack |
-| No pack with the `Connect` part is registered for the id (including `oracle` while Oracle is ignored, and unknown ids such as `db2`) | 400 `dialect-not-supported` |
+| No pack with the `Connect` part is registered for the id (in release 1 this includes the reserved roadmap ids `sqlanywhere`, `mysql`, `mariadb` and `sqlserver` until their packs return, `oracle` while Oracle is set aside, and unknown ids such as `db2`) | 400 `dialect-not-supported` |
 | The pack lacks the `Read` part | 501 `dialect-read-not-available` |
 | The pack lacks the `Write` part | 501 `dialect-write-not-available` |
 
-`sqlserver` serves both 2012+ and `serverGeneration=2008`, through `SyntaxFor(ServerInfo)`. A pack declares what it has shipped through `IDialectPack.Parts`, and the registry derives the three codes from it.
+When its roadmap pack returns, `sqlserver` serves both 2012+ and `serverGeneration=2008`, through `SyntaxFor(ServerInfo)`. A pack declares what it has shipped through `IDialectPack.Parts`, and the registry derives the three codes from it.
 
 ## Canonical JSON and hashes
 
@@ -459,7 +462,7 @@ public sealed class QueryValidator : IQueryValidator
 | V7 | `Compare` or an `In` item with a null value (Decision Y6) | `use-is-null` |
 | V8 | `In` with zero values | `empty-in-list` |
 | V9 | `CountFilterNodes(Where) > 100` or any `In` with more than 500 values | `query-too-complex` |
-| V10 | Update or Delete with `Where == null`, from every QueryIR producer (GraphQL, MCP; OData writes are key-addressed) | `unbounded-write` |
+| V10 | Update or Delete with `Where == null`, from every QueryIR producer (GraphQL, and MCP when it returns from the roadmap; OData writes are key-addressed) | `unbounded-write` |
 | V11 | Upsert, `caps.UpsertMatchesAnyUniqueKey` and the table has a unique key whose column set differs from the PK | `upsert-ambiguous-key` |
 | V12 | Select: `Limit < 1` → `validation-failed`; `Limit > policy.MaxPageSize` (≤ 1,000 by construction) → `page-size-exceeded`; `TotalCap < 1` → `validation-failed` | as named |
 | V13 | Select with `IncludeTotalCount` and `!policy.AllowCount` | `count-disabled` |
@@ -759,7 +762,7 @@ public static class GoldenCaseRunner
 }
 public abstract class GoldenSuite<TPack> where TPack : IDialectPack, new()
 {
-    protected abstract string Folder { get; }                              // "fake", "firebird", or a sub-path such as "mysql/sql-read"
+    protected abstract string Folder { get; }                              // "fake", "postgresql", "firebird", or a sub-path such as "postgresql/sql-read"
     protected virtual LiteralAllowance? Allowance => null;                 // the pack's EscapeClause and declared type texts (story 5)
     [Theory, MemberData(nameof(Cases))] public Task Golden(string path);  // Cases => GoldenCaseRunner.Discover(Folder)
 }
@@ -767,7 +770,7 @@ public abstract class GoldenSuite<TPack> where TPack : IDialectPack, new()
 
 ### Pipeline steps
 
-`RunAsync` runs these steps and returns the first failure unchanged, calling no later step. `RunIrAsync` starts at step 2, for callers that translate themselves (R5 GraphQL response shaping, MCP).
+`RunAsync` runs these steps and returns the first failure unchanged, calling no later step. `RunIrAsync` starts at step 2, for callers that translate themselves (R5 GraphQL response shaping; MCP when it returns from the roadmap, Decision Z2).
 
 1. `translator.Translate(input, TranslationContext(snapshot, EntityNaming.Build(snapshot), connectionId, options, cursors))`;
 2. `validator.Validate(ir, snapshot, policy, server.Capabilities)`;
@@ -777,7 +780,7 @@ public abstract class GoldenSuite<TPack> where TPack : IDialectPack, new()
 6. a dry run returns `PipelineOutcome.DryRun(ir, command)` here, and the connection factory is never called ([03 dry run](03-graphql.md#dry-run-decision-2026-12-12)); its output form is `CompiledCommandJson.Write(command, includeValues: false)`: SQL, parameter names and types, no values;
 7. `executor.QueryAsync` or `ExecuteAsync` with `ConnectionHandle(connectionId, pack, policy)`.
 
-`FakeDialectPack` has `Id = new DialectId("fake")` and `Parts = Connect | Analyze | Read | Write`. `SyntaxFor` returns `FakeSqlSyntax`, or the variant named by `ServerInfo.ProductVersion` (`fake-top`, `fake-reselect`, `fake-case-nulls`, `fake-positional`). `Types` and `Errors` use the defaults. Its `Connections.Parse` and `DetectAsync` return fixed values, and `Schema.ReadAsync` returns the raw catalog behind the fixture snapshot.
+`FakeDialectPack` is a unit-test seam that isolates the core from every dialect; no UI-visible slice is accepted on it (Decision Z4). The core's end-to-end acceptance runs the same `GoldenSuite<TPack>` on the PostgreSQL reference pack inside slices U5 (dry run), U6 (reads) and U7 (writes), and on Firebird in U9. `FakeDialectPack` has `Id = new DialectId("fake")` and `Parts = Connect | Analyze | Read | Write`. `SyntaxFor` returns `FakeSqlSyntax`, or the variant named by `ServerInfo.ProductVersion` (`fake-top`, `fake-reselect`, `fake-case-nulls`, `fake-positional`). `Types` and `Errors` use the defaults. Its `Connections.Parse` and `DetectAsync` return fixed values, and `Schema.ReadAsync` returns the raw catalog behind the fixture snapshot.
 
 ### Golden case file
 
@@ -883,3 +886,5 @@ An architecture test (created by core story 1, extended by stories 3, 4 and 8 an
 - Decision: 2026-12-14 (Decision Y16, architect; PR review finding 4). `ISqlGenerator.Generate` takes the validated `TableInfo`; pipeline step 5 passes it, because the write shape builder and the `ReselectByKey` planner need the primary key, the column order and the identity flags, which `QueryIR` does not carry.
 - Decision: 2026-12-14 (Decision Y17, architect R&D; PR review finding 5). A `ReselectByKey` update or delete runs one key-bound `Main` per captured key with the filter repeated, so the response lists exactly the mutated rows; `CompiledStatement.KeyParameters` names the key positions; more than 1,000 captured keys stop before any `Main` with `write-limit-exceeded` ([ReselectByKey plan](#reselectbykey-plan), [Read and write execution](#read-and-write-execution)).
 - Decision: 2026-12-14 (Decision Y18, architect R&D; PR review finding 6). `RawTable` and `TableInfo` carry `TransactionalWrites` (default true); validator V3 refuses every write to a table whose storage engine cannot roll back (MySQL 8.4 §15.3.1: "Changes to transaction-safe tables are rolled back, but not changes to nontransaction-safe tables"), so the P5 rollback and the failure rollback hold for every accepted write.
+- Decision: 2026-12-14 (Decisions Z2–Z5, user; architect r15). `ErrorCodes.McpKeyNotFound` is removed from the release-1 constants and kept as a roadmap comment (Decision Z2). `DialectId.Scheduled` holds the release-1 dialects in Decision Z3 order, PostgreSQL then Firebird; the other ids stay as reserved values and resolve to `dialect-not-supported` until their roadmap packs register. V10 and `RunIrAsync` name MCP only as a roadmap caller. `FakeDialectPack` stays a unit-test seam; end-to-end acceptance runs the golden suite on the PostgreSQL pack in slices U5–U7 and on Firebird in U9 (Decision Z4).
+- Decision: 2026-12-14 (architect r16). (1) The `ErrorCodes.HttpStatus` sentence no longer lists the roadmap `mcp-key-not-found`, matching the code block (Decision Z2). (2) Before story 22.4 ships the signed cursor codec, a U5 dry run with `after` or `$skiptoken` answers 400 `cursor-invalid` through an interim codec that refuses every token ([cursor port](#keyset-order-values-cursor-port-and-translation-context)); no new code. (3) `database-error` carries the extension `sqlState` from `IErrorMapper.SqlStateOf` (PostgreSQL `PostgresException.SqlState`; Firebird `FbException.SQLSTATE`), never a provider or GDS error number; `providerErrorNumber` stays a connect-failure field of [01](01-connections.md#categorized-connect-failures). Design [03 error mapping](03-graphql.md#error-mapping) now says the same.

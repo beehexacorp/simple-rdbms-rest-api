@@ -43,7 +43,7 @@ flowchart LR
 
 ```mermaid
 sequenceDiagram
-  participant C as Caller (API or MCP)
+  participant C as Caller (API or console; MCP on the roadmap)
   participant T as Translator (GraphQL or OData)
   participant V as QueryValidator
   participant G as SqlGenerator + ISqlSyntax
@@ -111,7 +111,7 @@ The base `SqlGenerator` owns everything that is the same in every engine: the `S
 
 ```csharp
 interface IDialectPack {
-    DialectId Id { get; }                       // firebird, sqlanywhere, postgresql, mysql, mariadb, sqlserver
+    DialectId Id { get; }                       // release 1: postgresql, firebird (Decision Z3); reserved for roadmap packs: sqlanywhere, mysql, mariadb, sqlserver
     DialectParts Parts { get; }                 // Connect | Analyze | Read | Write shipped; drives dialect-*-not-available
     IConnectionProvider Connections { get; }
     ISqlSyntax SyntaxFor(ServerInfo server);    // version variants, e.g. SQL Server 2008 vs 2012+
@@ -169,20 +169,20 @@ interface IErrorMapper {
 
 Each pack is data plus small methods. Keyset paging never uses `OFFSET` (OData `$skip` returns 400 `skip-not-supported`, [04](04-odata.md)), so the pagination difference is only how the engine writes "first n rows".
 
-| Pack member | Firebird | SQL Anywhere | PostgreSQL | MySQL / MariaDB | SQL Server 2012+ / 2008 |
+| Pack member | PostgreSQL (release 1, reference) | Firebird (release 1) | SQL Anywhere (roadmap) | MySQL / MariaDB (roadmap) | SQL Server 2012+ / 2008 (roadmap) |
 |---|---|---|---|---|---|
 | `QuoteIdentifier` | `"x"` | `"x"` | `"x"` | `` `x` `` | `[x]` |
-| `LimitClause` | `FETCH FIRST n ROWS ONLY` (3.0+, the language reference's recommended form) | `TOP n` | `LIMIT n` | `LIMIT n` | `TOP (n)` (both versions; keyset needs no `OFFSET`) |
-| NULL ordering | explicit `NULLS FIRST` / `NULLS LAST` | CASE sort key (NULLs sort low) | `NULLS FIRST` / `NULLS LAST` | CASE sort key | CASE sort key |
-| Parameters | `@p0` | positional `?` | `@p0` | `@p0` | `@p0` |
-| LIKE escape (a pack choice) | `ESCAPE '\'`, escapes `\ % _`; `[` and `]` not escaped | `ESCAPE '\\'` (one backslash in the value), escapes `\ % _ [`; `]` not escaped (the escape may precede only `%`, `_`, `[` or itself) | no clause (backslash is the default escape), escapes `\ % _` | `ESCAPE '\|'`, escapes `\| % _`; backslash is ordinary | `ESCAPE '\'`, escapes `\ % _ [`; `]` alone is a literal |
-| Write result | `RETURNING`: singleton on 3.0/4.0 (one statement per inserted row; update and delete by `ReselectByKey`), multi-row on 5.0 (`UPDATE`, `DELETE`, `UPDATE OR INSERT`); no multi-row `VALUES` | re-select by PK | `RETURNING` | MariaDB `RETURNING` on insert/delete (10.5+) and on update (13.0+); MySQL re-select by PK (`LAST_INSERT_ID()` per row) | `OUTPUT … INTO @out` table variable, then `SELECT … FROM @out` (never plain `OUTPUT`, which fails on tables with enabled triggers) |
-| `Upsert` | `UPDATE OR INSERT … MATCHING` | `INSERT … ON EXISTING UPDATE` | `INSERT … ON CONFLICT … DO UPDATE` | `ON DUPLICATE KEY UPDATE` | `UPDATE … WITH (UPDLOCK, SERIALIZABLE)` then `INSERT … SELECT … WHERE NOT EXISTS`; no `MERGE` |
-| Supplied identity value (Decision P3) | 3.0: accepted as written (`BY DEFAULT` only); 4.0+: `OVERRIDING SYSTEM VALUE` for `GENERATED ALWAYS` | accepted as written (`DEFAULT AUTOINCREMENT`) | `OVERRIDING SYSTEM VALUE` for `GENERATED ALWAYS` | accepted as written (`AUTO_INCREMENT`); a supplied `0` follows the server's native behaviour (a new key is generated unless `sql_mode` has `NO_AUTO_VALUE_ON_ZERO`) and the generated key is returned through `WriteForm.SuppliedKeyQuery` `SELECT IF(@p0, @p0, LAST_INSERT_ID())` (MySQL inserts and upserts, MariaDB upserts; MariaDB inserts use `RETURNING`; Decision P5 item 2) | `SET IDENTITY_INSERT t ON; …; SET IDENTITY_INSERT t OFF` in the same batch; refused → `identity-override-denied` (403) |
+| `LimitClause` | `LIMIT n` | `FETCH FIRST n ROWS ONLY` (3.0+, the language reference's recommended form) | `TOP n` | `LIMIT n` | `TOP (n)` (both versions; keyset needs no `OFFSET`) |
+| NULL ordering | `NULLS FIRST` / `NULLS LAST` | explicit `NULLS FIRST` / `NULLS LAST` | CASE sort key (NULLs sort low) | CASE sort key | CASE sort key |
+| Parameters | `@p0` | `@p0` | positional `?` | `@p0` | `@p0` |
+| LIKE escape (a pack choice) | no clause (backslash is the default escape), escapes `\ % _` | `ESCAPE '\'`, escapes `\ % _`; `[` and `]` not escaped | `ESCAPE '\\'` (one backslash in the value), escapes `\ % _ [`; `]` not escaped (the escape may precede only `%`, `_`, `[` or itself) | `ESCAPE '\|'`, escapes `\| % _`; backslash is ordinary | `ESCAPE '\'`, escapes `\ % _ [`; `]` alone is a literal |
+| Write result | `RETURNING` | `RETURNING`: singleton on 3.0/4.0 (one statement per inserted row; update and delete by `ReselectByKey`), multi-row on 5.0 (`UPDATE`, `DELETE`, `UPDATE OR INSERT`); no multi-row `VALUES` | re-select by PK | MariaDB `RETURNING` on insert/delete (10.5+) and on update (13.0+); MySQL re-select by PK (`LAST_INSERT_ID()` per row) | `OUTPUT … INTO @out` table variable, then `SELECT … FROM @out` (never plain `OUTPUT`, which fails on tables with enabled triggers) |
+| `Upsert` | `INSERT … ON CONFLICT … DO UPDATE` | `UPDATE OR INSERT … MATCHING` | `INSERT … ON EXISTING UPDATE` | `ON DUPLICATE KEY UPDATE` | `UPDATE … WITH (UPDLOCK, SERIALIZABLE)` then `INSERT … SELECT … WHERE NOT EXISTS`; no `MERGE` |
+| Supplied identity value (Decision P3) | `OVERRIDING SYSTEM VALUE` for `GENERATED ALWAYS` | 3.0: accepted as written (`BY DEFAULT` only); 4.0+: `OVERRIDING SYSTEM VALUE` for `GENERATED ALWAYS` | accepted as written (`DEFAULT AUTOINCREMENT`) | accepted as written (`AUTO_INCREMENT`); a supplied `0` follows the server's native behaviour (a new key is generated unless `sql_mode` has `NO_AUTO_VALUE_ON_ZERO`) and the generated key is returned through `WriteForm.SuppliedKeyQuery` `SELECT IF(@p0, @p0, LAST_INSERT_ID())` (MySQL inserts and upserts, MariaDB upserts; MariaDB inserts use `RETURNING`; Decision P5 item 2) | `SET IDENTITY_INSERT t ON; …; SET IDENTITY_INSERT t OFF` in the same batch; refused → `identity-override-denied` (403) |
 | `COUNT` | `COUNT(*)` | `COUNT(*)` | `COUNT(*)` | `COUNT(*)` | `COUNT_BIG(*)` |
-| `ISchemaReader` | `RDB$` system tables | `SYS` catalog views | `pg_catalog` / `information_schema` | `information_schema` | `sys` catalog views |
+| `ISchemaReader` | `pg_catalog` / `information_schema` | `RDB$` system tables | `SYS` catalog views | `information_schema` | `sys` catalog views |
 
-The values in this table restate the per-dialect designs and [01 capabilities](01-connections.md); each dialect pack story verifies them against the official reference before acceptance.
+The values in this table restate the per-dialect designs and [01 capabilities](01-connections.md); each dialect pack story verifies them against the official reference before acceptance. Columns are in plan order (Decision Z3): PostgreSQL is the reference pack and Firebird the second release-1 pack; the roadmap columns are kept as design input for the [Further dialect adapters](../../../docs/ProductRoadmap.md#further-dialect-adapters) roadmap item and bind no release-1 story.
 
 ## Prior art (verified 2026-12-14)
 
@@ -225,11 +225,13 @@ Golden root (one for the whole gateway, 2026-12-14): every golden file lives und
 | Today | After approval |
 |---|---|
 | R4 story 1 "QueryIR + validator + registry", R5 story 1 "read-compiler contract", R6 stories 1–3 pipelines, spread over three epics | One **core pipeline** epic, first: neutral contracts above, translators, validator, base generator, executor, golden harness, a fake dialect pack that runs the pipeline end to end |
-| 8 dialect epics × 5 stories split by protocol (40 stories) | One **dialect pack** epic per dialect in Decision O1 order, about 4 stories each: connect (`IConnectionProvider`, `DetectAsync`), Analyze (`ISchemaReader`, `ITypeMapper`), reads (`ISqlSyntax` read parts), writes (`ISqlSyntax` write and upsert forms, `IErrorMapper`) |
+| 8 dialect epics × 5 stories split by protocol (40 stories) | One **dialect pack** epic per dialect (release 1: PostgreSQL, the reference, then Firebird, Decision Z3; the other packs are roadmap), about 4 stories each: connect (`IConnectionProvider`, `DetectAsync`), Analyze (`ISchemaReader`, `ITypeMapper`), reads (`ISqlSyntax` read parts), writes (`ISqlSyntax` write and upsert forms, `IErrorMapper`) |
 | `IDialect` in [02](02-query-ir-and-dialects.md#dialect-compiler-contract) | Replaced by this document; 02 keeps QueryIR, validator rules, binding and upsert contract |
 | `Beehexa.Rdbms.Dialects.*` projects ([09](09-structure-fsd-ddd.md)) | Unchanged layout; each project implements one `IDialectPack` |
 
 Applied to the plan on 2026-12-14: the [core pipeline epic](../../initiative-data-gateway/tickets/epic-gw-core-pipeline/epic-gw-core-pipeline.md) (8 stories) took R4 story 1, R5 story 1, R6 story 3 and the contract parts of R6 stories 1–2; R4–R6 keep the endpoint and feature stories; each dialect epic is now a dialect pack epic with Connect, Analyze, Read SQL, and Write SQL and errors stories; the former R3.1 epic was folded into the packs' Connect stories, and R3 story 1 became the neutral "Test a connection string" ([spine delivery slices](../arch-data-gateway.md#delivery-slices)).
+
+Revised 2026-12-14 by Decision Z4 (UI/UX and functionality first) and Decision Z3 (architecture first, then dialects). This document and [13a](13-core-pipeline-contracts.md) are the design that comes first: the neutral contracts and the dialect pack extension contract are settled here before any dialect work (contracts-first, Decision P6). The code of the core pipeline is then built inside the UI-visible slices that first use it, each on the PostgreSQL reference pack: U3 (contracts, dialect pack interfaces, registry, connection open and classification, with the PostgreSQL Connect sheet), U5 (validator, GraphQL and OData translators, base read generator, golden harness, with the playground's dry-run SQL preview), U6 (read execution, with real reads and Next page) and U7 (base write and upsert generator, write execution, with playground writes). `FakeDialectPack` and the fake `ISqlSyntax` stay unit-test seams that isolate the core from any dialect; no slice is accepted on the fake pack. Firebird is the second pack on the same contracts (U9). Slice list: [spine delivery slices](../arch-data-gateway.md#delivery-slices).
 
 ## Open items
 
@@ -263,7 +265,7 @@ Decision: 2026-12-14 (P1 consolidation). Changes requested by the dialect pack r
 | `ITypeMapper.PrepareCommand(DbCommand, CompiledStatement)`, default no-op, called after binding | PostgreSQL reads big `numeric` as text through `NpgsqlCommand.UnknownResultTypeList` | 1, 7 |
 | `ISqlSyntax.ProjectColumn`, default the quoted name | SQL-side cast for a value no driver getter can read (SQL Anywhere `numeric(p > 28)` if `GetValue` overflows). Packs try a `Read` override with driver getters first (Firebird `INT128`, `DECFLOAT`) | 1, 5 |
 | Optional `RawTable.Comment`, `RawTable.RowEstimate`, `RawColumn.Comment` | 06 `DbComment` and `RowEstimate` (SQL Server `MS_Description`, PostgreSQL comments, Firebird `RDB$DESCRIPTION`, SQL Anywhere `REMARKS`) | 1; R4 story 3 |
-| `ErrorCodes` for `unique-violation`, `foreign-key-violation`, `not-null-violation`, `check-violation`, `identity-override-denied`, `connect-timeout`, `connect-driver-error`, `introspection-permission-denied`, `mcp-key-not-found`; `HttpStatus` returns `int?` | The registry ([10](10-minimal-api-catalog.md#error-code-registry)) already had the violation codes; packs and R7 need the constants | 1 |
+| `ErrorCodes` for `unique-violation`, `foreign-key-violation`, `not-null-violation`, `check-violation`, `identity-override-denied`, `connect-timeout`, `connect-driver-error`, `introspection-permission-denied` (`mcp-key-not-found` is roadmap with MCP, Decision Z2, and not a release-1 constant); `HttpStatus` returns `int?` | The registry ([10](10-minimal-api-catalog.md#error-code-registry)) already had the violation codes; the packs need the constants | 1 |
 | `ReturningTypes` on the four write shapes, from `QueryIR.Select[i].Native`; `WriteStatement.ReturnsRows` | SQL Server declares `@out` with native types; Firebird 3/4 singleton `RETURNING` and SQL Anywhere need one row-returning statement per inserted row | 1, 6, 7 |
 | `IConnectionProvider.ClearPool`, default no-op | R3 retries a connect-category failure once after clearing the pool (PostgreSQL) | 1; R3 |
 | `IConnectionProvider.Complete`, default unchanged | MySqlConnector does not read `sql_mode`; the MySQL pack sets `No Backslash Escapes` from the detected `NO_BACKSLASH_ESCAPES`, so no blocking registry code is needed | 1; R3 |
@@ -309,3 +311,5 @@ Decision: 2026-12-14 (Decision P3 clarification, user). An `UpsertShape` that om
 Decision: 2026-12-14 (Decision P6, user; follows P1). This epic is sliced contracts-first: story 1 (neutral contracts, dialect pack interfaces, registry) comes before every story that needs dialect detail, and dialect detail arrives only through the dialect pack epics.
 
 Decision: 2026-12-14 (Decisions Y16 and Y17, architect; PR review findings 4 and 5). `ISqlGenerator.Generate` receives the validated `TableInfo`, and `CompiledStatement` gains `KeyParameters` for the key-bound `Main` of a `ReselectByKey` update or delete; the contracts and reasons are in [13a](13-core-pipeline-contracts.md#notes).
+
+Decision: 2026-12-14 (Decisions Z2–Z5, user; architect r15). The core pipeline is still designed first and contracts-first; its code is built inside the visible slices U3, U5, U6 and U7 on the PostgreSQL reference pack, and the fake pack is a unit-test seam, never an acceptance surface (Decision Z4; see [Plan impact](#plan-impact-decision-p1)). The dialect pack table lists PostgreSQL (reference) and Firebird first as release 1; SQL Anywhere, MySQL / MariaDB and SQL Server columns are marked roadmap (Decision Z3); `DialectId` keeps the roadmap ids as reserved values. The `mcp-key-not-found` registry code added by the P1 consolidation is roadmap with MCP (Decision Z2); the pipeline sequence names MCP only as a roadmap caller. No pipeline contract changed.

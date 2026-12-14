@@ -1,0 +1,92 @@
+# Firebird end to end (U9): table order is build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Connect to Firebird"
+description = "A developer tests a standard Firebird connection string, including an SQL Account database, and gets back the server version and the Firebird capabilities, or one categorized error that never shows the password. Firebird becomes the second dialect, after PostgreSQL, that a developer can pick and test in the Connect sheet (Decision Z3)."
+verify = "In the console, the Connect sheet lists Firebird, and **Test** on a Firebird string against a mocked FirebirdClient (engine 5.0.1, dialect 3) shows ✅ `Connected` with version 5.0.1 and the Firebird capabilities (`limitStyle` `fetch-first`, `returningRows` `multiple`); behind it, 2.5 returns `server-version-unsupported`, dialect 1 returns `server-dialect-mismatch`, and each mocked GDS failure maps to its own code without the secret."
+covers = ["E09-REQ-01", "E09-REQ-05", "E09-REQ-06", "E09-REQ-07", "E09-REQ-08", "E09-REQ-19"]
+okrs = []
+invariants = ["INV-7", "INV-19", "INV-20", "INV-26", "INV-27"]
+after = ["19.1", "19.2", "19.3", "19.4"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/firebird.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-firebird.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Analyze Firebird"
+description = "Analyzing a Firebird database gives the gateway its tables, views, columns, keys and native types, with a GraphQL and OData type for every supported column, so a developer can analyze a Firebird connection from the Connect stepper and browse it in the Schema explorer. The drift check gets a catalog fingerprint that is equal on Firebird 3.0, 4.0 and 5.0."
+verify = "In the console, analyzing a Firebird connection from the Connect stepper against a mocked FirebirdClient scripted with the 5.0 fixture ends ✅ `Done`, and the Schema explorer lists its 6 tables and 1 view with their columns and native types; behind it, golden tests fix the catalog SQL, the native type map and the SDL and CSDL fragments, and the drift fingerprint is equal on 5.0, 4.0 and 3.0."
+covers = ["E09-REQ-02", "E09-REQ-09", "E09-REQ-10", "E09-REQ-11", "E09-REQ-12"]
+okrs = []
+invariants = ["INV-7", "INV-19", "INV-26", "INV-27"]
+after = [1, "20.1", "20.2", "21.6"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/firebird.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-firebird.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/12-background-jobs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Read SQL for Firebird"
+description = "A GraphQL or OData read of a Firebird table becomes one parameterized Firebird `SELECT` that pages with keyset cursors and returns each row exactly once, so a developer can preview, run and page Firebird reads in the playground. Large numbers, zoned timestamps and other Firebird-specific types bind and read without loss."
+verify = "In the playground, a Firebird read of `orders` with **Dry run** on shows the compiled Firebird SQL and parameter types with no driver call, and with **Dry run** off against a mocked FirebirdClient it shows ids 1–50, and **Next page** shows 51–100 and 101–120 with no duplicate or skipped row; behind it, golden tests fix the Firebird read and seek SQL on 5.0 and 3.0, GraphQL and OData compile the same SQL, and driver-type bind and read tests pass without a connection."
+covers = ["E09-REQ-03", "E09-REQ-13", "E09-REQ-14", "E09-REQ-15"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-2", "INV-4", "INV-6", "INV-19", "INV-26", "INV-27"]
+after = [2, "21.4", "21.5", "21.7", "22.2", "22.4"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/firebird.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-firebird.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Write SQL and errors for Firebird"
+description = "GraphQL mutations and OData key writes on a Firebird table become parameterized Firebird inserts, updates, deletes and upserts that return the written rows on Firebird 3.0, 4.0 and 5.0, so a developer can write Firebird rows from the playground. Firebird constraint, drift, type and timeout errors reach the developer as registry codes without the failing value."
+verify = "In the playground, a GraphQL `createOrders` on a Firebird connection against a mocked FirebirdClient shows `affectedRows` 1 and the returned item with the generated `id`, and the same write with **Dry run** on shows the Firebird `INSERT … RETURNING` preview; behind it, golden tests fix the Firebird DML and returned-row strategy for insert, update, delete and upsert on 5.0 and 3.0, `OVERRIDING SYSTEM VALUE` appears only for a supplied `GENERATED ALWAYS` key on 4.0+, and mocked driver errors map to their registry codes or `database-error`."
+covers = ["E09-REQ-04", "E09-REQ-16", "E09-REQ-17", "E09-REQ-18"]
+okrs = []
+invariants = ["INV-1", "INV-2", "INV-4", "INV-12", "INV-13", "INV-19", "INV-20", "INV-26", "INV-27"]
+after = [3, "23.1", "23.2", "23.3"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/firebird.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-firebird.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Operators see the Firebird store provider verified before its experimental flag is removed"
+description = "An operator who chooses a system store in the setup wizard sees the Firebird card marked experimental until the Firebird store provider is verified. The Firebird store migrations assembly gets every release-1 store migration, proven by reviewed golden DDL in CI, and the flag is removed only after its real-database claim is confirmed."
+verify = "In the setup wizard, the Firebird store card shows `experimental` and stays disabled unless health reports the experimental flag, and no MySQL, MariaDB or Oracle card shows; in CI without any database, the four release-1 Firebird store migration scripts equal their reviewed goldens, and the catalog and real-database pre-check tests pass."
+covers = ["E09-REQ-20"]
+okrs = []
+invariants = ["INV-19", "INV-26"]
+after = ["18.1", "18.3", "19.5", "20.1", "24.1"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md"]
+refine = true
+
+[[entry]]
+id = 6
+type = "spike"
+title = "Real-DB claims list: which claims hold on DevOps-provided databases?"
+description = "A non-blocking register of the 35 release-1 claims that only a real database can confirm, in plan order PostgreSQL then Firebird, with the roadmap claims kept aside; DevOps provides each database, and the user designates the claims and signs off each run."
+verify = "Each designated run records, per claim, confirmed or refuted with the observed result and the cleanup evidence query result of 0, and the user signs off the run log row."
+covers = ["E09-REQ-21"]
+okrs = []
+invariants = ["INV-19", "INV-27"]
+after = []
+hitl = true
+risk = "low"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/arch-data-gateway.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md"]
+unknown = "Which DevOps environment does the user provide, and which claims does the user designate for the next run?"
+refine = true

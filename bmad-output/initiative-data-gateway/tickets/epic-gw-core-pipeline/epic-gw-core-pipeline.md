@@ -21,15 +21,18 @@ companions:
   - simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md
   - simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md
 after: []
+status: dropped
 refined: true
 risk: high
 ---
 
 # Every GraphQL and OData request runs through one dialect-neutral core pipeline
 
+> **Dropped 2026-12-14 (Decision Z4).** Superseded by the release-1 slices U1–U9; see the [initiative](../../initiative-data-gateway.md) and the Notes below. Kept as history.
+
 ## Description
 
-Every GraphQL and OData request becomes one neutral query model, is validated once, is compiled to SQL by one base generator and runs through one executor, so each dialect only adds its pack. The pipeline is proven end to end on a fake dialect pack with no database. It owns CAP-9 and the CAP-10 and CAP-11 contracts of the [PRD](../../../prd-data-gateway/prd-data-gateway.md#e03-core-pipeline-decision-p1); the design is [13](../../../arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md) with its contracts in [13a](../../../arch-data-gateway/detail-design/13-core-pipeline-contracts.md).
+Every GraphQL and OData request becomes one neutral query model, is validated once, is compiled to SQL by one base generator and runs through one executor, so each dialect only adds its pack. The pipeline is proven end to end on a fake dialect pack with no database. It owns CAP-9 and the CAP-10 and CAP-11 contracts of the [PRD](../../../prd-data-gateway/prd-data-gateway.md#epic-map); the design is [13](../../../arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md) with its contracts in [13a](../../../arch-data-gateway/detail-design/13-core-pipeline-contracts.md).
 
 ## Outcome
 
@@ -98,14 +101,14 @@ PRD trace: CAP-9, CAP-10, CAP-11, OKR-2, INV-1, INV-2, INV-3, INV-4, INV-5, INV-
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **1** [Define the neutral pipeline contracts, QueryIR and the dialect registry](tickets/story-define-neutral-contracts-and-registry.md) | Query model, service and pack contracts, registry, error codes, write limit value | REQ-01 | INV-2, INV-19, INV-20 | none |
-| **2** [Validate QueryIR against the snapshot, policy and capabilities](tickets/story-validate-queryir.md) | Validator rules, write and upsert guards, insert write limit | REQ-02 | INV-2, INV-5, INV-8, INV-10, INV-11, INV-12, INV-13, INV-19 | none |
-| **3** [Translate GraphQL requests into QueryIR](tickets/story-translate-graphql-to-queryir.md) | GraphQL reads and mutations to QueryIR | REQ-03 | INV-2, INV-19 | none |
-| **4** [Translate OData requests into QueryIR](tickets/story-translate-odata-to-queryir.md) | Runtime model, OData reads and key writes to the same QueryIR | REQ-04 | INV-2, INV-11, INV-19 | none |
-| **5** [Generate read SQL in the base SqlGenerator](tickets/story-generate-read-sql.md) | Select, filter, NULL-aware keyset seek, `Limit+1`, count | REQ-05, REQ-09 | INV-1, INV-4 | OKR-2 |
-| **6** [Generate write and upsert SQL in the base SqlGenerator](tickets/story-generate-write-sql.md) | Insert, update, delete and upsert forms, identity keys, read-back plan | REQ-06 | INV-1, INV-4, INV-12, INV-13 | none |
-| **7** [Execute compiled commands in the CommandExecutor](tickets/story-execute-compiled-commands.md) | ADO.NET executor, time budget, transactions, affected-row write limit, error mapping | REQ-07 | INV-6, INV-7, INV-9, INV-19 | none |
-| **8** [Run GraphQL and OData end to end through a fake dialect pack](tickets/story-run-pipeline-end-to-end-with-fake-pack.md) | Pipeline wiring, fake pack, dry run, shared golden harness | REQ-08 | INV-1, INV-3, INV-4, INV-15, INV-19, INV-26 | none |
+| **1** [Define the neutral pipeline contracts, QueryIR and the dialect registry](../epic-gw-u3-connect-to-postgresql/tickets/story-define-neutral-contracts-and-registry.md) | Query model, service and pack contracts, registry, error codes, write limit value | REQ-01 | INV-2, INV-19, INV-20 | none |
+| **2** [Validate QueryIR against the snapshot, policy and capabilities](../epic-gw-u5-preview-postgresql-sql/tickets/story-validate-queryir.md) | Validator rules, write and upsert guards, insert write limit | REQ-02 | INV-2, INV-5, INV-8, INV-10, INV-11, INV-12, INV-13, INV-19 | none |
+| **3** [Translate GraphQL requests into QueryIR](../epic-gw-u5-preview-postgresql-sql/tickets/story-translate-graphql-to-queryir.md) | GraphQL reads and mutations to QueryIR | REQ-03 | INV-2, INV-19 | none |
+| **4** [Translate OData requests into QueryIR](../epic-gw-u5-preview-postgresql-sql/tickets/story-translate-odata-to-queryir.md) | Runtime model, OData reads and key writes to the same QueryIR | REQ-04 | INV-2, INV-11, INV-19 | none |
+| **5** [Generate read SQL in the base SqlGenerator](../epic-gw-u5-preview-postgresql-sql/tickets/story-generate-read-sql.md) | Select, filter, NULL-aware keyset seek, `Limit+1`, count | REQ-05, REQ-09 | INV-1, INV-4 | OKR-2 |
+| **6** [Generate write and upsert SQL in the base SqlGenerator](../epic-gw-u7-write-postgresql-rows/tickets/story-generate-write-sql.md) | Insert, update, delete and upsert forms, identity keys, read-back plan | REQ-06 | INV-1, INV-4, INV-12, INV-13 | none |
+| **7** [Execute compiled commands in the CommandExecutor](../epic-gw-u3-connect-to-postgresql/tickets/story-open-target-connections-and-classify-open-failures.md) | ADO.NET executor, time budget, transactions, affected-row write limit, error mapping | REQ-07 | INV-6, INV-7, INV-9, INV-19 | none |
+| **8** [Run GraphQL and OData end to end through a fake dialect pack](../epic-gw-u5-preview-postgresql-sql/tickets/story-compile-graphql-and-odata-through-the-golden-harness-and-dry-run-pipeline.md) | Pipeline wiring, fake pack, dry run, shared golden harness | REQ-08 | INV-1, INV-3, INV-4, INV-15, INV-19, INV-26 | none |
 
 ## Done when
 
@@ -128,7 +131,7 @@ PRD trace: CAP-9, CAP-10, CAP-11, OKR-2, INV-1, INV-2, INV-3, INV-4, INV-5, INV-
 ## References
 
 - parent — [initiative-data-gateway.md](../../initiative-data-gateway.md), sections Capabilities, Invariants
-- prd — [prd-data-gateway.md](../../../prd-data-gateway/prd-data-gateway.md#e03-core-pipeline-decision-p1), sections OKRs, Invariants, E03
+- prd — [prd-data-gateway.md](../../../prd-data-gateway/prd-data-gateway.md#epic-map), sections OKRs, Invariants, E03
 - design — [13-core-pipeline-and-dialect-packs.md](../../../arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md#testing-at-the-seams), sections Pipeline, Dialect pack, Testing at the seams, Notes
 - design — [13-core-pipeline-contracts.md](../../../arch-data-gateway/detail-design/13-core-pipeline-contracts.md), every section (the contracts the stories build)
 - design — [02-query-ir-and-dialects.md](../../../arch-data-gateway/detail-design/02-query-ir-and-dialects.md), sections QueryIR, Validator rules, Upsert contract, Execution
@@ -152,3 +155,4 @@ PRD trace: CAP-9, CAP-10, CAP-11, OKR-2, INV-1, INV-2, INV-3, INV-4, INV-5, INV-
 - Decision: 2026-12-14 (Decision O1). The first real pack is [Firebird](../epic-gw-dialect-firebird/epic-gw-dialect-firebird.md); console acceptance of E05–E07 runs on it.
 - Decision: 2026-12-14 (Decision Y4, architect R&D; closes validation finding S7). Create idempotency is not supported in this phase: a retried `POST` or `create` may insert twice, the gateway ignores `Idempotency-Key`, and clients read by key before retrying; the owner is E07 ([03 mutation endpoint contract](../../../arch-data-gateway/detail-design/03-graphql.md#mutation-endpoint-contract-r6), [04 idempotency of creates](../../../arch-data-gateway/detail-design/04-odata.md#idempotency-of-creates)).
 - Parked: new Analyze registry codes (validation finding S8); the core adds no registry code for Analyze.
+- Dropped: 2026-12-14 (Decision Z4, user; Decisions Z2 and Z3). This epic is superseded by the UI-visible slices U1–U9 (initiative epics 17–25). Its stories moved with `tickets.py move` (old story → new ref): 1 → 19.1, 7 → 19.2, 2 → 21.1, 3 → 21.2, 4 → 21.3, 5 → 21.4, 8 → 21.5, 6 → 23.1; story 7 split into 19.2 (open and classification), 22.1 (read execution) and 23.2 (write execution); story 8 split into 21.5 (golden harness and dry-run pipeline), 22.3 (end-to-end read) and 23.4 (end-to-end write). The epic file is kept unchanged below as history; the requirements now live in the U-slice epics.

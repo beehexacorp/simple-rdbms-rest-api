@@ -18,15 +18,18 @@ companions:
   - simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md
   - simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md
 after: []
+status: dropped
 refined: true
 risk: high
 ---
 
 # Operators run the gateway on a configured system store
 
+> **Dropped 2026-12-14 (Decision Z4).** Superseded by the release-1 slices U1–U9; see the [initiative](../../initiative-data-gateway.md) and the Notes below. Kept as history.
+
 ## Description
 
-The gateway runs with zero configuration on a SQLite system store, protects secrets with a machine-bound key ring, lets an operator move to PostgreSQL or SQL Server through a restart-only setup wizard, and keeps the system mode and runtime settings editable in the console. Slice R2 of the [data gateway plan](../../../arch-data-gateway/arch-data-gateway.md#delivery-slices) (Decision N3); it owns CAP-2, CAP-3, CAP-4 and the CAP-5 list kernel of the [PRD](../../../prd-data-gateway/prd-data-gateway.md#e02-system-store-r2).
+The gateway runs with zero configuration on a SQLite system store, protects secrets with a machine-bound key ring, lets an operator move to PostgreSQL or SQL Server through a restart-only setup wizard, and keeps the system mode and runtime settings editable in the console. Slice R2 of the [data gateway plan](../../../arch-data-gateway/arch-data-gateway.md#delivery-slices) (Decision N3); it owns CAP-2, CAP-3, CAP-4 and the CAP-5 list kernel of the [PRD](../../../prd-data-gateway/prd-data-gateway.md#epic-map).
 
 ## Outcome
 
@@ -91,10 +94,10 @@ PRD trace: CAP-2, CAP-3, CAP-4, CAP-5, OKR-1, OKR-2, OKR-3, INV-5, INV-19, INV-2
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **1** [Start with zero config on a SQLite system store](tickets/story-start-with-zero-config.md) | SQLite store, migrations and lock, store-ready, boot retry, health store section, setup page store status | REQ-01 | none | OKR-1 |
-| **2** [Protect secrets with a machine-bound key ring](tickets/story-protect-secrets-with-key-ring.md) | Key ring, protector per OS, container guard, canary and mismatch, Key ring card; per-connection flag proven by E04 story 6 | REQ-02, REQ-03 | INV-19 | none |
-| **3** [Configure the system store from the setup wizard](tickets/story-switch-system-store.md) | Store test and save API, `system.env` and `system.env.prev`, restart-only switch, flagged providers, five-step wizard | REQ-04 | INV-19, INV-27 | none |
-| **4** [Read and change system mode and settings](tickets/story-manage-system-mode-and-settings.md) | Mode API and mode bar switch, settings API and Settings page, list contract kernel, data-plane read-through cache kernel | REQ-05, REQ-06, REQ-07, REQ-08 | INV-5, INV-22 | OKR-2, OKR-3 |
+| **1** [Start with zero config on a SQLite system store](../epic-gw-u2-system-store-and-settings/tickets/story-start-with-zero-config.md) | SQLite store, migrations and lock, store-ready, boot retry, health store section, setup page store status | REQ-01 | none | OKR-1 |
+| **2** [Protect secrets with a machine-bound key ring](../epic-gw-u2-system-store-and-settings/tickets/story-protect-secrets-with-key-ring.md) | Key ring, protector per OS, container guard, canary and mismatch, Key ring card; per-connection flag proven by E04 story 6 | REQ-02, REQ-03 | INV-19 | none |
+| **3** [Configure the system store from the setup wizard](../epic-gw-u2-system-store-and-settings/tickets/story-switch-system-store.md) | Store test and save API, `system.env` and `system.env.prev`, restart-only switch, flagged providers, five-step wizard | REQ-04 | INV-19, INV-27 | none |
+| **4** [Read and change system mode and settings](../epic-gw-u2-system-store-and-settings/tickets/story-read-and-change-runtime-settings.md) | Mode API and mode bar switch, settings API and Settings page, list contract kernel, data-plane read-through cache kernel | REQ-05, REQ-06, REQ-07, REQ-08 | INV-5, INV-22 | OKR-2, OKR-3 |
 
 ## Done when
 
@@ -119,7 +122,7 @@ PRD trace: CAP-2, CAP-3, CAP-4, CAP-5, OKR-1, OKR-2, OKR-3, INV-5, INV-19, INV-2
 ## References
 
 - parent — [initiative-data-gateway.md](../../initiative-data-gateway.md), sections Capabilities, Invariants
-- prd — [prd-data-gateway.md](../../../prd-data-gateway/prd-data-gateway.md#e02-system-store-r2), sections OKRs, Invariants, E02
+- prd — [prd-data-gateway.md](../../../prd-data-gateway/prd-data-gateway.md#epic-map), sections OKRs, Invariants, E02
 - design — [00-system-store-and-bootstrap.md](../../../arch-data-gateway/detail-design/00-system-store-and-bootstrap.md#startup-sequence), sections Startup sequence, Store switch sequence, Data-plane read cache, System mode, Key management
 - design — [08-bff-and-client.md](../../../arch-data-gateway/detail-design/08-bff-and-client.md#setup-wizard), sections Pages, Setup wizard, System mode switch
 - design — [10-minimal-api-catalog.md](../../../arch-data-gateway/detail-design/10-minimal-api-catalog.md#control-plane-route-group-apiv1), sections Control plane, Error-code registry
@@ -133,8 +136,9 @@ PRD trace: CAP-2, CAP-3, CAP-4, CAP-5, OKR-1, OKR-2, OKR-3, INV-5, INV-19, INV-2
 - Decision: 2026-12-14 (Decision N3). Replaces former epic S0: former S0 stories 1–4 moved here, the shell went to E01, background jobs went to E05. REQ ids renumbered then (old REQ-04/05 → REQ-02/03, REQ-06 → REQ-04, REQ-07/08/09 → REQ-05/06/07).
 - Decision: 2026-12-14 (product owner, validation report R2). Story 3 waits on story 2: it encrypts `system.env` under the key ring's `store-connection` purpose, and both change the startup sequence.
 - Decision: 2026-12-14 (source: design 00 Data-plane read cache; spine Decision L item 6). Story 4 owns the INV-22 read-through cache kernel with the system mode entry; REQ-08 added. E04, E05 and E08 add their own entries and invalidations.
-- Decision: 2026-12-14 (handoff with E04 story 6). Story 2 sets the canary mismatch and the startup flag step; [E04 story 6](../epic-gw-r3-connections/tickets/story-developers-recover-connections-after-a-key-mismatch.md) proves the per-connection `credentials-unreadable` flag and the re-entry, because connection rows arrive with E04.
+- Decision: 2026-12-14 (handoff with E04 story 6). Story 2 sets the canary mismatch and the startup flag step; [E04 story 6](../epic-gw-u3-connect-to-postgresql/tickets/story-developers-recover-connections-after-a-key-mismatch.md) proves the per-connection `credentials-unreadable` flag and the re-entry, because connection rows arrive with E04.
 - Decision: 2026-12-14 (cross-epic pins). Story 1 waits on E01 stories 1 and 2 ("1.1", "1.2": health API, app frame and the setup page route); story 4 waits on E01 story 2 ("1.2": the mode bar placeholder and the Settings page route it replaces).
 - Decision: 2026-12-14 (user, UX basis, initiative Notes). The console follows the dashboard-v2 FSD patterns and beehexa.design (INV-24); screens and states are those of [08](../../../arch-data-gateway/detail-design/08-bff-and-client.md#pages). No `DESIGN.md` or `EXPERIENCE.md` is planned.
 - Decision: 2026-12-14 (PRD id reshape). Local invariants replaced by PRD ids: "Legacy untouched" → INV-25 (proven by E01 story 1); "No secrets out" → INV-19; "Hard limits" → INV-5 for the list kernel. E02 has no write path, so the write limit (INV-8, INV-9) does not apply.
-- Decision: 2026-12-14 (Decisions N4 and O2, testing policy). Default tests use SQLite in a temp directory and mocked providers; the one designated real-database test (story 3) runs only on a DevOps-provided environment, removes what it created and is listed in the [Real-DB claims list](../epic-gw-r7-mcp-and-remaining/tickets/spike-real-db-verification.md).
+- Decision: 2026-12-14 (Decisions N4 and O2, testing policy). Default tests use SQLite in a temp directory and mocked providers; the one designated real-database test (story 3) runs only on a DevOps-provided environment, removes what it created and is listed in the [Real-DB claims list](../epic-gw-u9-firebird-end-to-end/tickets/spike-real-db-verification.md).
+- Dropped: 2026-12-14 (Decision Z4, user; Decisions Z2 and Z3). This epic is superseded by the UI-visible slices U1–U9 (initiative epics 17–25). Its stories moved with `tickets.py move` (old story → new ref): 1 → 18.1, 2 → 18.2, 3 → 18.3, 4 → 18.4. The epic file is kept unchanged below as history; the requirements now live in the U-slice epics.

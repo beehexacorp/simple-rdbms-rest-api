@@ -1,5 +1,7 @@
 # Dialect — SQL Server 2012+
 
+**Roadmap — not in this plan (Decision Z3, user, 2026-12-14).** Release 1 ships only the PostgreSQL (reference) and Firebird dialect packs. This design is kept for the Product Roadmap item [Further dialect adapters](../../../../docs/ProductRoadmap.md#further-dialect-adapters); SQL Server 2012+ is roadmap position 4 (order: SAP SQL Anywhere 1, MySQL 2, MariaDB 3, SQL Server 2012+ 4, SQL Server 2008 / 2008 R2 5; Oracle set aside). It binds no release-1 slice, and its sources, versions and decisions are rechecked before the pack returns to a plan. The roadmap position line below replaces the former plan slot.
+
 **Answer first.** This file is the canonical detail design of the `sqlserver` dialect pack. It covers how the gateway connects, reads the catalog, maps native types to the normalized snapshot (and so to GraphQL SDL and OData CSDL), and turns QueryIR reads and writes into SQL Server SQL with parameters only. The dialect-neutral pipeline (QueryIR, validator, translators, base SQL generator, executor) is in [02](../02-query-ir-and-dialects.md) and [13](../13-core-pipeline-and-dialect-packs.md). This dialect supplies only its pack (`IConnectionProvider`, `ISqlSyntax`, `ISchemaReader`, `ITypeMapper`, `IErrorMapper`; Decision P1).
 
 The pack uses only syntax that SQL Server 2008 already has, so the [SQL Server 2008 variant](sql-server-2008.md) emits the same SQL. The design choices below are:
@@ -12,7 +14,7 @@ The pack uses only syntax that SQL Server 2008 already has, so the [SQL Server 2
 
 Evidence is in the [research digest](../../../research-data-gateway/digests/dialect-sql-server.md) (claims C1–C22).
 
-Plan slot 6 in the order Firebird (1) → SAP SQL Anywhere (2) → PostgreSQL (3) → MySQL (4) → MariaDB (5) → SQL Server 2012+ (6) → other Linux-installable engines in the PRD list (7, none today) → SQL Server 2008 / 2008 R2 (8); Oracle (9) is ignored for now (Decision O1).
+Roadmap position 4 (Decision Z3, 2026-12-14; supersedes plan slot 6 of Decision O1): after release 1 (PostgreSQL, Firebird), the roadmap order is SAP SQL Anywhere (1) → MySQL (2) → MariaDB (3) → SQL Server 2012+ (4) → SQL Server 2008 / 2008 R2 (5); Oracle is set aside.
 
 Status: refined 2026-12-14 from the official references in the digest. Rows marked "real DB" are claims for the opt-in tests in [Testing](#testing).
 
@@ -22,8 +24,8 @@ Status: refined 2026-12-14 from the official references in the digest. Rows mark
 | Versions | SQL Server 2025 (17.x) first, down to 2012 (11.x) as `serverGeneration=2012+`; 2008 / 2008 R2 (10.x) is the `2008` variant of the same pack |
 | Driver | Microsoft.Data.SqlClient 8.0.0 (`net10.0`, published 2026-11-26; digest C1) |
 | Pack project | `gateway/src/Beehexa.Rdbms.Dialects.SqlServer` ([09](../09-structure-fsd-ddd.md)) |
-| Connect story | [Connect to SQL Server 2012 and later](../../../initiative-data-gateway/tickets/epic-gw-dialect-sql-server/tickets/story-connect-sql-server.md) (Decision P1) |
-| Delivery epic (dialect pack) | [epic-gw-dialect-sql-server](../../../initiative-data-gateway/tickets/epic-gw-dialect-sql-server/epic-gw-dialect-sql-server.md) |
+| Connect story | [Connect to SQL Server 2012 and later](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-server/tickets/story-connect-sql-server.md) (Decision P1) |
+| Delivery epic (dialect pack) | [epic-gw-dialect-sql-server](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-server/epic-gw-dialect-sql-server.md) |
 | Research digest | [dialect-sql-server](../../../research-data-gateway/digests/dialect-sql-server.md) |
 
 ## Pack members
@@ -32,7 +34,7 @@ Status: refined 2026-12-14 from the official references in the digest. Rows mark
 |---|---|---|
 | `IDialectPack` | `SqlServerPack` (`Id = sqlserver`; `Parts` grows `Connect` → `Analyze` → `Read` → `Write` as the stories ship) | Connect |
 | `IConnectionProvider` | `SqlServerConnectionProvider` (`Factory = SqlClientFactory.Instance`) | Connect |
-| `SyntaxFor(ServerInfo)` | `SqlServerSyntax.V2012Plus` for `serverGeneration=2012+`; `SqlServerSyntax.V2008` for `2008` | Read (`V2012Plus`); the [2008 Read SQL story](../../../initiative-data-gateway/tickets/epic-gw-dialect-sql-server-2008/tickets/story-read-sql-sql-server-2008.md) owns `V2008` |
+| `SyntaxFor(ServerInfo)` | `SqlServerSyntax.V2012Plus` for `serverGeneration=2012+`; `SqlServerSyntax.V2008` for `2008` | Read (`V2012Plus`); the [2008 Read SQL story](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-server-2008/tickets/story-read-sql-sql-server-2008.md) owns `V2008` |
 | `ISchemaReader` | `SqlServerSchemaReader` | Analyze |
 | `ITypeMapper` | `SqlServerTypeMapper` | Analyze (map), Read (bind, read) |
 | `IErrorMapper` | `SqlServerErrorMapper`: `Map` (connect phase) and `MapExecution` (statements) | Connect, Write SQL and errors |
@@ -42,7 +44,7 @@ Status: refined 2026-12-14 from the official references in the digest. Rows mark
 | `ServerInfo` | `serverGeneration` | Syntax instance | Difference in generated SQL |
 |---|---|---|---|
 | Major 11–17 (2012, 2014, 2016, 2017, 2019, 2022, 2025) | `2012+` | `SqlServerSyntax.V2012Plus` | — |
-| Major 10 (10.0 = 2008, 10.50 = 2008 R2) | `2008` | `SqlServerSyntax.V2008` | None: every read and write form already avoids 2012-only syntax ([2008 design](sql-server-2008.md#differences-from-sql-server-2012)). A guard test proves that no golden contains a `disallowedFunctions` token. Until the [2008 Connect story](../../../initiative-data-gateway/tickets/epic-gw-dialect-sql-server-2008/tickets/story-connect-sql-server-2008.md) ships, the 2012+ pack answers major 10 at connect with 422 `server-version-unsupported` ("SQL Server 2012 or later is required") and `SyntaxFor` is never reached for it; from then on major 10 routes to `V2008` (Decision Y10) |
+| Major 10 (10.0 = 2008, 10.50 = 2008 R2) | `2008` | `SqlServerSyntax.V2008` | None: every read and write form already avoids 2012-only syntax ([2008 design](sql-server-2008.md#differences-from-sql-server-2012)). A guard test proves that no golden contains a `disallowedFunctions` token. Until the [2008 Connect story](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-server-2008/tickets/story-connect-sql-server-2008.md) ships, the 2012+ pack answers major 10 at connect with 422 `server-version-unsupported` ("SQL Server 2012 or later is required") and `SyntaxFor` is never reached for it; from then on major 10 routes to `V2008` (Decision Y10) |
 | Major < 10 | — | — | 422 `server-version-unsupported` at connect |
 
 Catalog SQL has one variant point that does not depend on `serverGeneration`: the columns query for major ≥ 13 also reads `generated_always_type`, which exists from SQL Server 2016 (digest C20).
@@ -273,7 +275,7 @@ INSERT INTO [sales].[orders] ([id], [customer_id], [status], [total], [created_a
 SELECT [id], [customer_id], [status], [total], [created_at], [shipped_at] FROM @out;
 ```
 
-The complete golden set, with parameters, is in the [Read SQL story](../../../initiative-data-gateway/tickets/epic-gw-dialect-sql-server/tickets/story-read-sql-sql-server.md#goldens) and the [Write SQL and errors story](../../../initiative-data-gateway/tickets/epic-gw-dialect-sql-server/tickets/story-write-sql-sql-server.md#goldens).
+The complete golden set, with parameters, is in the [Read SQL story](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-server/tickets/story-read-sql-sql-server.md#goldens) and the [Write SQL and errors story](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-server/tickets/story-write-sql-sql-server.md#goldens).
 
 ## Error map — driver error number → registry code
 
@@ -329,8 +331,9 @@ Moved verbatim from the Analyze story (2026-12-14, Refined Story standard). The 
 
 `orders.id` is a sequence-default `bigint`, not an identity, so the shared core upsert inputs (`id 7`) stay valid on SQL Server; the identity paths use `tags`. `order_lines.qty` is nullable so a key-only upsert can insert. The Analyze story writes the normalized snapshot of this schema as `sqlserver/fixtures/sales-snapshot.json`, which the Read SQL and Write SQL goldens read.
 
-A designated real-DB test runs only when the user provides a DevOps environment and designates the test. It is opt-in (`[Trait("Category","RealDb")]`) and checks the claims RD-SS-1 … RD-SS-10 of the [digest](../../../research-data-gateway/digests/dialect-sql-server.md#real-db-claims) and the `IDENTITY_INSERT` claims RD-SS-ID-1 and RD-SS-ID-2 of the [Write SQL and errors story](../../../initiative-data-gateway/tickets/epic-gw-dialect-sql-server/tickets/story-write-sql-sql-server.md#verification), listed for the [Real-DB claims list](../../../initiative-data-gateway/tickets/epic-gw-r7-mcp-and-remaining/tickets/spike-real-db-verification.md). Every resource the test created in that database (rows, tables, views, schemas, users) is removed afterwards, and the removal is reported ([testing policy](../../arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
+A designated real-DB test runs only when the user provides a DevOps environment and designates the test. It is opt-in (`[Trait("Category","RealDb")]`) and checks the claims RD-SS-1 … RD-SS-10 of the [digest](../../../research-data-gateway/digests/dialect-sql-server.md#real-db-claims) and the `IDENTITY_INSERT` claims RD-SS-ID-1 and RD-SS-ID-2 of the [Write SQL and errors story](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-server/tickets/story-write-sql-sql-server.md#verification), listed for the [Real-DB claims list](../../../initiative-data-gateway/tickets/epic-gw-u9-firebird-end-to-end/tickets/spike-real-db-verification.md). Every resource the test created in that database (rows, tables, views, schemas, users) is removed afterwards, and the removal is reported ([testing policy](../../arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
 
 ## Notes
 
 - Decision: 2026-12-14 (Decision Y10, user; closes the open question of the 2012+ Connect story). Between the 2012+ Connect story and the 2008 Connect story, a major-10 server returns `server-version-unsupported`; the 2008 Connect story switches it to `serverGeneration=2008` and the 2008 Read SQL story adds `SqlServerSyntax.V2008`.
+- Decision: 2026-12-14 (Decisions Z2–Z5, user; architect r15). SQL Server 2012+ moved to the product roadmap (Decision Z3) at position 4; a roadmap banner was added under the title and the plan-slot line now states the roadmap position. The design content is unchanged and binds no release-1 slice.

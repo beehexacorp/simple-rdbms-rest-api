@@ -16,11 +16,14 @@ companions:
   - simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md
   - simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md
 after: []
+status: dropped
 refined: true
 risk: high
 ---
 
 # Firebird dialect pack
+
+> **Dropped 2026-12-14 (Decision Z4).** Superseded by the release-1 slices U1–U9; see the [initiative](../../initiative-data-gateway.md) and the Notes below. Kept as history.
 
 ## Description
 
@@ -54,7 +57,7 @@ Copied from the PRD [OKRs](../../../prd-data-gateway/prd-data-gateway.md#okrs); 
 
 ## Requirements
 
-PRD trace: CAP-13, CAP-6, CAP-7, CAP-9, CAP-10, CAP-11, OKR-2, INV-1, INV-2, INV-3, INV-4, INV-6, INV-7, INV-12, INV-13, INV-15, INV-19, INV-20, INV-26, INV-27 (former FR-07, FR-12, FR-14–FR-17, FR-21–FR-23, FR-25, FR-36, NFR-01, NFR-02, NFR-04, NFR-08, NFR-11, NFR-14; [PRD E09](../../../prd-data-gateway/prd-data-gateway.md#e09-firebird-dialect-pack)). The rules behind each line are in the [Firebird dialect design](../../../arch-data-gateway/detail-design/dialects/firebird.md).
+PRD trace: CAP-13, CAP-6, CAP-7, CAP-9, CAP-10, CAP-11, OKR-2, INV-1, INV-2, INV-3, INV-4, INV-6, INV-7, INV-12, INV-13, INV-15, INV-19, INV-20, INV-26, INV-27 (former FR-07, FR-12, FR-14–FR-17, FR-21–FR-23, FR-25, FR-36, NFR-01, NFR-02, NFR-04, NFR-08, NFR-11, NFR-14; [PRD E09](../../../prd-data-gateway/prd-data-gateway.md#epic-map)). The rules behind each line are in the [Firebird dialect design](../../../arch-data-gateway/detail-design/dialects/firebird.md).
 
 - **REQ-01 — Connect:** WHEN a developer tests a Firebird connection string, the Firebird pack shall return the server version and the capabilities of its version variant.
 - **REQ-05 — Old engine:** IF the Firebird engine is older than 3.0, THEN the Firebird pack shall refuse the connection with `server-version-unsupported`.
@@ -80,10 +83,10 @@ PRD trace: CAP-13, CAP-6, CAP-7, CAP-9, CAP-10, CAP-11, OKR-2, INV-1, INV-2, INV
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **6** [Connect to Firebird](tickets/story-connect-firebird.md) | A Firebird connection string is parsed, tested and answered with its version and capabilities, or one categorized error | REQ-01, REQ-05, REQ-06, REQ-07, REQ-08, REQ-19 | INV-7, INV-19, INV-20, INV-26, INV-27 | none |
-| **1** [Analyze Firebird](tickets/story-analyze-firebird.md) | A Firebird catalog becomes a raw catalog, a type map and a drift fingerprint | REQ-02, REQ-09, REQ-10, REQ-11, REQ-12 | INV-7, INV-19, INV-26, INV-27 | none |
-| **7** [Read SQL for Firebird](tickets/story-read-sql-firebird.md) | GraphQL and OData reads become one Firebird `SELECT` with keyset paging and native-type binding | REQ-03, REQ-13, REQ-14, REQ-15 | INV-1, INV-2, INV-4, INV-6, INV-19, INV-26, INV-27 | OKR-2 |
-| **8** [Write SQL and errors for Firebird](tickets/story-write-sql-firebird.md) | GraphQL and OData writes become Firebird DML with returned rows, and driver errors become registry codes | REQ-04, REQ-16, REQ-17, REQ-18 | INV-1, INV-2, INV-4, INV-12, INV-13, INV-19, INV-20, INV-26, INV-27 | none |
+| **6** [Connect to Firebird](../epic-gw-u9-firebird-end-to-end/tickets/story-connect-firebird.md) | A Firebird connection string is parsed, tested and answered with its version and capabilities, or one categorized error | REQ-01, REQ-05, REQ-06, REQ-07, REQ-08, REQ-19 | INV-7, INV-19, INV-20, INV-26, INV-27 | none |
+| **1** [Analyze Firebird](../epic-gw-u9-firebird-end-to-end/tickets/story-analyze-firebird.md) | A Firebird catalog becomes a raw catalog, a type map and a drift fingerprint | REQ-02, REQ-09, REQ-10, REQ-11, REQ-12 | INV-7, INV-19, INV-26, INV-27 | none |
+| **7** [Read SQL for Firebird](../epic-gw-u9-firebird-end-to-end/tickets/story-read-sql-firebird.md) | GraphQL and OData reads become one Firebird `SELECT` with keyset paging and native-type binding | REQ-03, REQ-13, REQ-14, REQ-15 | INV-1, INV-2, INV-4, INV-6, INV-19, INV-26, INV-27 | OKR-2 |
+| **8** [Write SQL and errors for Firebird](../epic-gw-u9-firebird-end-to-end/tickets/story-write-sql-firebird.md) | GraphQL and OData writes become Firebird DML with returned rows, and driver errors become registry codes | REQ-04, REQ-16, REQ-17, REQ-18 | INV-1, INV-2, INV-4, INV-12, INV-13, INV-19, INV-20, INV-26, INV-27 | none |
 
 Rows are in build order; story numbers are permanent ids.
 
@@ -92,7 +95,7 @@ Rows are in build order; story numbers are permanent ids.
 - Every story's Verify line passes in the default test command on golden SQL and mocked drivers, with no database (INV-26).
 - The Firebird golden seek SQL passes on 3.0 and 5.0 (OKR-2, story 7).
 - The console journey on Firebird (connect, analyze, page in GraphQL and OData, write through the playground) passes in the E04–E07 console Playwright acceptance that runs on this pack with mocked drivers: [E04 Done when](../epic-gw-r3-connections/epic-gw-r3-connections.md#done-when), [E05 Done when](../epic-gw-r4-schema-and-monitoring/epic-gw-r4-schema-and-monitoring.md#done-when), [E06 Done when](../epic-gw-r5-query/epic-gw-r5-query.md#done-when) and [E07 Done when](../epic-gw-r6-mutations/epic-gw-r6-mutations.md#done-when).
-- Every real-database claim of this pack ([dialect design](../../../arch-data-gateway/detail-design/dialects/firebird.md#real-database-claims)) is on the [Real-DB claims list](../epic-gw-r7-mcp-and-remaining/tickets/spike-real-db-verification.md), and none blocks a story (INV-27).
+- Every real-database claim of this pack ([dialect design](../../../arch-data-gateway/detail-design/dialects/firebird.md#real-database-claims)) is on the [Real-DB claims list](../epic-gw-u9-firebird-end-to-end/tickets/spike-real-db-verification.md), and none blocks a story (INV-27).
 - No change under `src/SimpleRDBMSRestfulAPI` (INV-25), proven by the E01 story 1 architecture test.
 
 ## Boundaries
@@ -111,7 +114,7 @@ Rows are in build order; story numbers are permanent ids.
 ## References
 
 - parent — [initiative-data-gateway](../../initiative-data-gateway.md), sections Invariants and Capabilities
-- prd — [PRD, E09 Firebird dialect pack](../../../prd-data-gateway/prd-data-gateway.md#e09-firebird-dialect-pack); [requirement id map](../../../prd-data-gateway/requirement-id-map.md)
+- prd — [PRD, E09 Firebird dialect pack](../../../prd-data-gateway/prd-data-gateway.md#epic-map); [requirement id map](../../../prd-data-gateway/requirement-id-map.md)
 - design — [Firebird dialect design](../../../arch-data-gateway/detail-design/dialects/firebird.md), sections Version variants, Connect, Analyze, Type map, Syntax per area, Error map, Pack contracts, Testing
 - design — [13 core pipeline and dialect packs](../../../arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md#dialect-pack-the-only-per-dialect-code), section Dialect pack
 - design — [02 QueryIR and dialects](../../../arch-data-gateway/detail-design/02-query-ir-and-dialects.md#upsert-contract-decision-n-2026-12-14), section Upsert contract
@@ -131,3 +134,4 @@ Rows are in build order; story numbers are permanent ids.
 - Decision: 2026-12-14 (Decision P5). The fixed 1,000-row limit for every write is a core rule (Decision P5); the pack adds no limit.
 - Decision: 2026-12-14 (Decisions N4 and O2). Built from the Firebird Language References and the FirebirdClient 10.3.4 source and accepted on golden SQL and mocked drivers. Real-database tests are opt-in `[Trait("Category","RealDb")]`, run only on a DevOps environment the user designates, and remove everything they created ([spine testing policy](../../../arch-data-gateway/arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
 - Decision: 2026-12-14 (Refined Story standard). The pack contracts, fixture, golden sets and test helpers moved from the stories to the [dialect design](../../../arch-data-gateway/detail-design/dialects/firebird.md#pack-contracts). The epic requirements were split into atomic lines REQ-01 … REQ-19. The local invariants were replaced by PRD ids: "Legacy untouched" → INV-25 (proven by E01), "No secrets out" → INV-19, "Hard limits" → INV-7, "Parameters only" → INV-1 and INV-2.
+- Dropped: 2026-12-14 (Decision Z4, user; Decisions Z2 and Z3). This epic is superseded by the UI-visible slices U1–U9 (initiative epics 17–25). Its stories moved with `tickets.py move` (old story → new ref): 6 → 25.1, 1 → 25.2, 7 → 25.3, 8 → 25.4. The epic file is kept unchanged below as history; the requirements now live in the U-slice epics.

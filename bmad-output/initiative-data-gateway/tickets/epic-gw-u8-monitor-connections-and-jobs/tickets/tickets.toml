@@ -1,0 +1,61 @@
+# Monitor connections and background jobs (U8): table order is build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Operators see the background jobs run on schedule"
+description = "An operator opens the Background jobs page and sees the four seeded jobs, their schedules, last and next runs, and the run history of `retention-cleanup` as it runs on schedule. The gateway runs jobs only after the system store is ready, within caps and timeouts, and applies stored schedule changes without a restart."
+verify = "Before store-ready the scheduler is not started; after migration the store has the job tables and no `QRTZ_*` table, and the Background jobs page lists four jobs with only `retention-cleanup` scheduled; editing `retention-cleanup` in the store to a 60 s interval and signalling the reconciler reschedules it without a restart, and its runs appear in the page's history."
+covers = ["E08-REQ-01"]
+okrs = []
+invariants = ["INV-21", "INV-24"]
+after = ["18.1", "18.4", "20.1"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/12-background-jobs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Operators edit, enable, disable and run background jobs now"
+description = "An operator searches and filters the Background jobs page, changes a job's schedule in the edit drawer, switches a job on or off and runs it now, and the change applies at once without a restart. Concurrent edits and overlapping runs are refused with a clear message."
+verify = "PUT an interval on `retention-cleanup` with a stale ETag returns 412; Run now on `retention-cleanup` while its run is still running returns 409 `job-run-in-progress`; in the console, disable `retention-cleanup` and see next run become `—`, then Run now and see a ✅ Succeeded row in history."
+covers = ["E08-REQ-02"]
+okrs = []
+invariants = ["INV-19", "INV-24"]
+after = [1]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/12-background-jobs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Operators watch connection health on the Connections monitor"
+description = "An operator reads each connection's health, its first problem and the recommended action on the Connections monitor, kept current by a background reachability check. On the connection's Checks tab the operator slows, disables or runs that check now for one database."
+verify = "In the console, with a PostgreSQL connection whose mocked Npgsql driver starts failing, within one interval the Connections monitor shows 🔴 Failing with `connect-network-unreachable` and the Retest action, then the check backs off; disabling the check for that connection on its Checks tab stops its runs and never marks it stale."
+covers = ["E08-REQ-03"]
+okrs = []
+invariants = ["INV-17", "INV-19", "INV-21", "INV-24"]
+after = [2, "19.1", "19.6", "19.8", "19.9", "20.4"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/12-background-jobs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Operators see schema drift and stalled analyze runs"
+description = "An operator sees on the Connections monitor when a database changed under its snapshot and when an analyze run is stuck, with Refresh schema or Re-analyze offered, and no analyze starts on its own. Old analyze runs and snapshots are cleaned up on schedule."
+verify = "In the console, after analyzing a PostgreSQL connection through the mocked Npgsql driver, make the driver's fingerprint rows change: Run now on the drift job sets `SchemaCurrent` false and the monitor shows 🧬 Schema changed with Refresh schema; no new analyze run exists."
+covers = ["E08-REQ-04"]
+okrs = []
+invariants = ["INV-24"]
+after = [2, 3, "20.1"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/12-background-jobs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md"]
+refine = true

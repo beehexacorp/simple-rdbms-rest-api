@@ -1,5 +1,7 @@
 # Dialect — SQL Server 2008 / 2008 R2
 
+**Roadmap — not in this plan (Decision Z3, user, 2026-12-14).** Release 1 ships only the PostgreSQL (reference) and Firebird dialect packs. This design is kept for the Product Roadmap item [Further dialect adapters](../../../../docs/ProductRoadmap.md#further-dialect-adapters); SQL Server 2008 / 2008 R2 is roadmap position 5 (order: SAP SQL Anywhere 1, MySQL 2, MariaDB 3, SQL Server 2012+ 4, SQL Server 2008 / 2008 R2 5; Oracle set aside). It binds no release-1 slice, and its sources, versions and decisions are rechecked before the pack returns to a plan. The roadmap position line below replaces the former plan slot.
+
 **Answer first.** SQL Server 2008 and 2008 R2 are served by the `2008` variant of the `sqlserver` pack: `SyntaxFor` returns `SqlServerSyntax.V2008` when `ServerInfo` reports major version 10. The generated SQL is **byte-identical** to the [SQL Server 2012+ design](sql-server.md), because that design uses only constructs that exist from 2008. This file therefore lists only the differences:
 
 - `Capabilities` values;
@@ -9,7 +11,7 @@
 
 Every other rule (catalog SQL, type map, binding, read and write forms, error map) is the 2012+ design.
 
-Plan slot 8 in the order Firebird (1) → SAP SQL Anywhere (2) → PostgreSQL (3) → MySQL (4) → MariaDB (5) → SQL Server 2012+ (6) → other Linux-installable engines in the PRD list (7, none today) → SQL Server 2008 / 2008 R2 (8); Oracle (9) is ignored for now (Decision O1). No real 2008 environment exists, so every 2008-specific runtime claim is a real-DB claim (RD-SS08-1 … 5).
+Roadmap position 5, the last roadmap dialect (Decision Z3, 2026-12-14; supersedes plan slot 8 of Decision O1): after release 1 (PostgreSQL, Firebird), the roadmap order is SAP SQL Anywhere (1) → MySQL (2) → MariaDB (3) → SQL Server 2012+ (4) → SQL Server 2008 / 2008 R2 (5); Oracle is set aside. No real 2008 environment exists, so every 2008-specific runtime claim is a real-DB claim (RD-SS08-1 … 5).
 
 Status: refined 2026-12-14 from the [research digest](../../../research-data-gateway/digests/dialect-sql-server-2008.md) (claims D1–D12).
 
@@ -18,8 +20,8 @@ Status: refined 2026-12-14 from the [research digest](../../../research-data-gat
 | Dialect id | `sqlserver` (variant `serverGeneration=2008`) |
 | Versions | SQL Server 2008 (10.0) and 2008 R2 (10.50); extended support ended 2019-07-09 (digest D6) |
 | Driver | Microsoft.Data.SqlClient 8.0.0, the same as 2012+. No Microsoft support statement for 2008 (digest D7); a fallback is chosen only if the designated real-DB test fails |
-| Connect story | [Connect to SQL Server 2008 and 2008 R2](../../../initiative-data-gateway/tickets/epic-gw-dialect-sql-server-2008/tickets/story-connect-sql-server-2008.md) (Decision P1) |
-| Delivery epic | [epic-gw-dialect-sql-server-2008](../../../initiative-data-gateway/tickets/epic-gw-dialect-sql-server-2008/epic-gw-dialect-sql-server-2008.md) |
+| Connect story | [Connect to SQL Server 2008 and 2008 R2](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-server-2008/tickets/story-connect-sql-server-2008.md) (Decision P1) |
+| Delivery epic | [epic-gw-dialect-sql-server-2008](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-server-2008/epic-gw-dialect-sql-server-2008.md) |
 | Research digest | [dialect-sql-server-2008](../../../research-data-gateway/digests/dialect-sql-server-2008.md) |
 
 ## Differences from SQL Server 2012+
@@ -33,7 +35,7 @@ Status: refined 2026-12-14 from the [research digest](../../../research-data-gat
 | Catalog SQL | Same files; major 10 uses `columns.sql` (no `generated_always_type`, which is 2016+). Fingerprint rows hashed in C# (`SHA2_256` is 2012+) | D3, D10 |
 | Types | `json` and `vector` never appear; every other row of the [2012+ type map](sql-server.md#type-map--native-type--snapshot-type--graphql--edm) applies (`date`, `time`, `datetime2`, `datetimeoffset` exist from 2008) | D1, D12 |
 | Errors | Same numbers and mapping as the [2012+ error map](sql-server.md#error-map--driver-error-number--registry-code), including 544 and 8106 → `schema-drift` and 1088 → `identity-override-denied` | D11 (real DB); RD-SS-ID-1 and RD-SS-ID-2 rerun on 2008 |
-| Connect, TLS | TLS 1.2 only from 2008 SP4 build 10.0.6547.0 and 2008 R2 SP3 build 10.50.6542.0. The login packet is always encrypted, so `Encrypt=false` does not avoid a TLS mismatch. A TLS failure returns `connect-tls-failed` with the one shared SQL Server hint of the [2012+ Connect story](../../../initiative-data-gateway/tickets/epic-gw-dialect-sql-server/tickets/story-connect-sql-server.md), which names these builds and says that `Encrypt=false` does not avoid TLS; the major version is unknown when the handshake fails, so no version-specific hint exists | D4, D5, D8 |
+| Connect, TLS | TLS 1.2 only from 2008 SP4 build 10.0.6547.0 and 2008 R2 SP3 build 10.50.6542.0. The login packet is always encrypted, so `Encrypt=false` does not avoid a TLS mismatch. A TLS failure returns `connect-tls-failed` with the one shared SQL Server hint of the [2012+ Connect story](../../../initiative-data-gateway-roadmap/tickets/epic-gw-dialect-sql-server/tickets/story-connect-sql-server.md), which names these builds and says that `Encrypt=false` does not avoid TLS; the major version is unknown when the handshake fails, so no version-specific hint exists | D4, D5, D8 |
 | Connect, notice | `serverNotice=end-of-support` is shown in the connection detail; it never blocks a request (advisory only) | D6 |
 
 ## Analyze — catalog queries
@@ -59,9 +61,10 @@ The [2012+ type map](sql-server.md#type-map--native-type--snapshot-type--graphql
 
 Decision: 2026-12-14 (P1 consolidation): `ServerInfo` in the schema reader, `GoldenCase.Load`, `CatalogFingerprint` and the comment and row-estimate fields come from core story 1 and 8. Decision: 2026-12-14 (Decision P3): supplied identity keys use the 2012+ `IDENTITY_INSERT` batch unchanged.
 
-Golden tests are the CI gate, as for 2012+ ([2012+ testing](sql-server.md#testing)). The 2008 epic adds only the two guards above and the Connect unit tests (version 10 detection, capability values, TLS hint). A designated real-DB test (opt-in `[Trait("Category","RealDb")]`) runs only when the user provides a DevOps-prepared 2008 or 2008 R2 environment and designates the test. It checks the claims RD-SS08-1 … RD-SS08-5 of the [digest](../../../research-data-gateway/digests/dialect-sql-server-2008.md#real-db-claims), listed for the [Real-DB claims list](../../../initiative-data-gateway/tickets/epic-gw-r7-mcp-and-remaining/tickets/spike-real-db-verification.md). Every resource the test created in that database (rows, tables, views, schemas, users) is removed afterwards, and the removal is reported ([testing policy](../../arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
+Golden tests are the CI gate, as for 2012+ ([2012+ testing](sql-server.md#testing)). The 2008 epic adds only the two guards above and the Connect unit tests (version 10 detection, capability values, TLS hint). A designated real-DB test (opt-in `[Trait("Category","RealDb")]`) runs only when the user provides a DevOps-prepared 2008 or 2008 R2 environment and designates the test. It checks the claims RD-SS08-1 … RD-SS08-5 of the [digest](../../../research-data-gateway/digests/dialect-sql-server-2008.md#real-db-claims), listed for the [Real-DB claims list](../../../initiative-data-gateway/tickets/epic-gw-u9-firebird-end-to-end/tickets/spike-real-db-verification.md). Every resource the test created in that database (rows, tables, views, schemas, users) is removed afterwards, and the removal is reported ([testing policy](../../arch-data-gateway.md#testing-policy-decisions-n4-and-o2)).
 
 ## Notes
 
 - Decision: 2026-12-14 (Decision Y11, architect; divergence from the E15 refinement). One shared SQL Server TLS hint, as in [01](../01-connections.md#sql-server-2008-decision-n1-2026-12-14) and the 2008 Connect story; the driver matrix is SqlClient 8.0.0 × `Encrypt=Mandatory|Optional` × `TrustServerCertificate=true|false`, with 7.1.x and 6.1.x only when 8.0.0 fails (claim RD-SS08-1).
 - Decision: 2026-12-14 (Decision Y10, user). Until this pack's Connect story ships, a major-10 server answers `server-version-unsupported` from the 2012+ pack.
+- Decision: 2026-12-14 (Decisions Z2–Z5, user; architect r15). SQL Server 2008 / 2008 R2 moved to the product roadmap (Decision Z3) at position 5; a roadmap banner was added under the title and the plan-slot line now states the roadmap position. The design content is unchanged and binds no release-1 slice.

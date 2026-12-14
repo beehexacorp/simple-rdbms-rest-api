@@ -1,0 +1,136 @@
+# Connect to PostgreSQL (U3): table order is build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Define the neutral pipeline contracts, QueryIR and the dialect registry"
+description = "Every later core part and both release-1 dialect packs, PostgreSQL first and Firebird second, build on one neutral query model, one dialect pack contract, a registry that resolves only `postgresql` and `firebird`, the error codes and the fixed 1,000-row write limit."
+verify = "Accepted through story 19.4: in the console, pick PostgreSQL in the Connect sheet and press Connect against the mocked Npgsql driver; step 1 shows Done with version 19.0 and the capabilities."
+covers = ["E03-REQ-01"]
+okrs = []
+invariants = ["INV-2", "INV-19", "INV-20"]
+after = ["17.1"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-contracts.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/09-structure-fsd-ddd.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Open target connections and classify open failures"
+description = "The CommandExecutor opens a target connection under the 10 s connect timer and turns every open failure into one registry code without leaking the secret, and the scripted ADO.NET doubles exist for the connect tests."
+verify = "Accepted through story 19.4: in the console, a wrong PostgreSQL password on the mocked Npgsql driver shows step 1 Failed with connect-auth-failed and Retry test."
+covers = ["E03-REQ-02"]
+okrs = []
+invariants = ["INV-7", "INV-19"]
+after = [1]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-contracts.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Developers test a connection string from the Connect sheet"
+description = "A developer picks PostgreSQL in the Connect sheet, presses Connect and sees stepper step 1 end with the server version or one categorized reason, while nothing is saved."
+verify = "Accepted through story 19.4: in the console, connect a PostgreSQL string against the mocked Npgsql driver and see step 1 Done with version 19.0; a wrong password shows Failed with connect-auth-failed and Retry test, and nothing is saved."
+covers = ["E03-REQ-03", "E03-REQ-04", "E03-REQ-05"]
+okrs = []
+invariants = ["INV-7", "INV-18", "INV-19", "INV-24"]
+after = ["17.2", 1, 2]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Developers test a PostgreSQL connection string from the Connect sheet"
+description = "A developer picks PostgreSQL in the Connect sheet and presses Connect: step 1 shows a PostgreSQL 19 server (or a supported 18 or 12 server) with its version and capabilities, or one categorized failure with Retry test, and nothing is saved."
+verify = "In the console, pick PostgreSQL in the Connect sheet and press Connect against the mocked Npgsql driver answering 19.0: step 1 shows Done with version 19.0 and the capabilities; a wrong password shows Failed with connect-auth-failed and Retry test, and the Connections list gains no row."
+covers = ["E03-REQ-06"]
+okrs = []
+invariants = ["INV-7", "INV-18", "INV-19", "INV-24"]
+after = [1, 2, 3]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-postgresql.md"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Developers save a tested connection from the stepper and see it listed"
+description = "After a successful test, the stepper saves the connection: the gateway opens the target once, detects the server, completes the connection string and stores it encrypted; the new row appears in the Connections list as Not tested with the detected version."
+verify = "In the console, connect and save a PostgreSQL connection through the stepper against the mocked Npgsql driver; the list shows it as Not tested with version 19.0, the stored row holds only ciphertext of the completed string, and a save whose open fails stores nothing."
+covers = ["E03-REQ-07", "E03-REQ-08", "E03-REQ-09", "E03-REQ-10"]
+okrs = []
+invariants = ["INV-18", "INV-19", "INV-24"]
+after = [4, "18.2", "18.4"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md"]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Developers view, edit, retest and delete a connection"
+description = "A developer opens a saved connection, sees its conditions and its read-only policy, edits, retests and deletes it; Retest turns the row Connected with the server version or Failed with the reason."
+verify = "In the console, retest a Not tested PostgreSQL connection and see Connected with version 19.0, open its detail and see both conditions and the read-only policy, edit its name, then delete it; a PUT without If-Match returns 428."
+covers = ["E03-REQ-11", "E03-REQ-12", "E03-REQ-10"]
+okrs = []
+invariants = ["INV-17", "INV-19", "INV-24"]
+after = [5]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md"]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Developers see a connection's policy and change it through the API"
+description = "A developer changes a connection's page size, timeout, writes and count policy within the hard limits through the API and sees the stored values read-only on the connection detail."
+verify = "Through the API, PATCH a PostgreSQL connection's policy to maxPageSize 200 and allowWrites true, then open its detail in the console and see the new values read-only with no edit control; maxPageSize 1001 and timeoutSeconds 0 each return 400."
+covers = ["E03-REQ-13"]
+okrs = []
+invariants = ["INV-5", "INV-7", "INV-17", "INV-24"]
+after = [6]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Developers find connections by search, filter and cursor pages"
+description = "A developer finds connections with the search box, the advanced filter builder and its chips, and loads further rows with Load more; each connection appears once."
+verify = "Seed 25 PostgreSQL connections; in the console, search kho, filter by tag and by health, and load all pages with Load more; each id appears once."
+covers = ["E03-REQ-14", "E03-REQ-15"]
+okrs = []
+invariants = ["INV-5", "INV-24"]
+after = [5]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/11-system-entity-list-contract.md"]
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "Developers recover connections after a key mismatch"
+description = "When the key ring cannot decrypt a stored connection, the gateway keeps running, the row shows Credentials unreadable, and the developer re-enters only that connection string."
+verify = "Start on a copied data dir with another machine-id: the gateway starts, both PostgreSQL connections show Credentials unreadable in the console, and re-entering one clears its flag while the other stays flagged."
+covers = ["E03-REQ-16"]
+okrs = []
+invariants = ["INV-19", "INV-24"]
+after = [6]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true

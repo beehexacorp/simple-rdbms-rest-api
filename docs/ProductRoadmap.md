@@ -4,7 +4,10 @@
 
 | Track | Purpose | Status |
 |---|---|---|
-| [Data Gateway](#data-gateway) | Standard GraphQL and OData endpoints for single-table reads and writes | Designed, priority 1 |
+| [Data Gateway](#data-gateway) | Standard GraphQL and OData endpoints for single-table reads and writes, on PostgreSQL then Firebird | Designed, priority 1 |
+| [Per-Connection Write Limits](#per-connection-write-limits) | Let an operator set a write limit per connection instead of the fixed 1,000 rows | Proposed |
+| [MCP Agent Access](#mcp-agent-access) | Let AI agents learn schemas and run gateway queries through MCP, under a sandbox or production rule | Proposed |
+| [Further Dialect Adapters](#further-dialect-adapters) | Add SAP SQL Anywhere, MySQL, MariaDB, SQL Server 2012 and later, and SQL Server 2008 to the data gateway | Proposed |
 | [SQL Analysis](#sql-analysis) | Translate SQL text into an AST with a dialect lexer and parser, so that security rules can inspect each statement | Specified, separate plan |
 | [SQL Allowlist Management](#sql-allowlist-management) | Execute only the SQL that an administrator or owner has accepted | Proposed |
 | [Query Blocking and Suspension](#query-blocking-and-suspension) | Block or suspend specific queries | Proposed |
@@ -15,14 +18,39 @@
 
 ## Data Gateway
 
-**Status — designed, priority 1.** A new service beside the legacy API. It keeps its own system store (SQLite by default, selected by environment), stores connections with machine-bound encryption, discovers target schemas, and runs single-table insert, read, update, delete and upsert through `/graphql` and `/odata` with cursor pagination. MCP tools let AI agents learn schemas; they execute queries on sandbox connections, and on production connections only when the system mode is `production`. Capabilities by context: [Data gateway](gateway/README.md). The legacy controllers are marked obsolete and point to `/graphql` and `/odata`. The plan lives in [bmad-output](../bmad-output/README.md): [PRD](../bmad-output/prd-data-gateway/prd-data-gateway.md), [architecture](../bmad-output/arch-data-gateway/arch-data-gateway.md) and the [initiative ticket tree](../bmad-output/initiative-data-gateway/initiative-data-gateway.md).
+**Status — designed, priority 1.** A new service beside the legacy API. It keeps its own system store (SQLite by default, selected by environment), stores connections with machine-bound encryption, discovers target schemas, and runs single-table insert, read, update, delete and upsert through `/graphql` and `/odata` with cursor pagination. The first release supports PostgreSQL, the reference database, and then Firebird. Capabilities by context: [Data gateway](gateway/README.md). The legacy controllers are marked obsolete and point to `/graphql` and `/odata`. The plan lives in [bmad-output](../bmad-output/README.md): [PRD](../bmad-output/prd-data-gateway/prd-data-gateway.md), [architecture](../bmad-output/arch-data-gateway/arch-data-gateway.md) and the [initiative ticket tree](../bmad-output/initiative-data-gateway/initiative-data-gateway.md).
 
 | Work | Next verification step |
 |---|---|
-| Delivery order (2026-12-14) | Vertical slices, each visible in the console when done: R1 console shell → R2 system store, with the core query pipeline shared by every database (GraphQL/OData → checked query → SQL generator → execution) after R1 story 1, in parallel with R2 → R3 connections (Firebird first) → R4 schema contract, analyze orchestration and monitoring → R5 GraphQL and OData read endpoints → R6 write endpoints, upsert included → one dialect pack per database (connect, analyze, read SQL, write SQL and errors) → R7 MCP and remaining work. |
+| Delivery order (updated 2026-12-14) | Architecture first: the shared query pipeline (GraphQL/OData → checked query → SQL generator → execution) and the dialect adapter contract are designed before any database-specific work. Delivery then runs in nine slices, and each one ends with something a person can see, click and test in the console: U1 console shell → U2 system store and settings → U3 connect to PostgreSQL → U4 analyze and annotate a schema → U5 preview the generated SQL in the playground → U6 read and page rows → U7 write rows → U8 monitor connections and background jobs → U9 Firebird end to end. |
 | System store bootstrap | Start with SQLite, apply EF Core migrations at startup, switch the store through the environment and restart. |
-| Dialects | Order: Firebird → SAP SQL Anywhere → PostgreSQL → MySQL → MariaDB → SQL Server 2012 and later → SQL Server 2008 / 2008 R2 (last). Oracle is set aside for now. Firebird is the reference dialect. SQL Server 2008 is built from the specification; only its real-database claims wait for a DevOps-provided database. |
+| Dialects | Order: 1. PostgreSQL (reference dialect), 2. Firebird. No other database is in this plan; the others are listed under [Further Dialect Adapters](#further-dialect-adapters). |
 | GraphQL and OData execution | Verify generated parameterized SQL per dialect with golden tests (mocked drivers). Test databases are prepared by DevOps; a real-database test runs only when one is provided and the test is designated, and it removes everything it created. |
+
+### Per-Connection Write Limits
+
+**Status — proposed; deferred by Decision P5 (user, 2026-12-14).** Release 1 limits every write (insert, update, delete, upsert) to a fixed 1,000 rows; a larger insert is rejected and a larger update, delete or upsert is rolled back with `write-limit-exceeded`. A later release can let an operator set a different write limit per connection, and an overall ceiling.
+
+### MCP Agent Access
+
+**Status — proposed; designed, not in the first data gateway release (user decision 2026-12-14).** AI agents (for example Claude Code or Codex) would connect to the data gateway through MCP to learn a connection's schema, preview the SQL of a query, add notes to tables and columns, and run reads and writes. An administrator would issue and revoke MCP API keys and copy a client recipe from an install page. A global system mode (`sandbox` or `production`) and an environment on each connection (`sandbox` or `production`) would decide where agents may execute: in sandbox mode agents execute only on sandbox connections; in production mode they execute on both. The system mode and the connection environment exist only for this rule, so they ship with it. The key result "no agent execution on a production connection while the system mode is `sandbox`" (OKR-3) moves with this item. Design: [MCP design](../bmad-output/arch-data-gateway/detail-design/07-mcp.md) · [System mode](../bmad-output/arch-data-gateway/detail-design/00-system-store-and-bootstrap.md#system-mode-decision-2026-12-11) · [Connection environment](../bmad-output/arch-data-gateway/detail-design/01-connections.md#data-model-system-store-table-rdbms_connections).
+
+| Work | Next verification step |
+|---|---|
+| MCP tools, API keys, install page, system mode, connection environment | Recheck the MCP SDK version and the design against the shipped gateway, then refine the stories. Server-side tests prove that every execute tool refuses a production connection in sandbox mode. |
+
+### Further Dialect Adapters
+
+**Status — proposed; designed, not in the first data gateway release (user decision 2026-12-14).** Each database joins the data gateway as one dialect adapter on the same query pipeline: connect, analyze, read SQL, and write SQL with error mapping. Order: SAP SQL Anywhere, MySQL, MariaDB, SQL Server 2012 and later, SQL Server 2008 / 2008 R2. Oracle is set aside. The MySQL and MariaDB system-store options return with their adapters.
+
+| Order | Database | Design |
+|---|---|---|
+| 1 | SAP SQL Anywhere | [SAP SQL Anywhere design](../bmad-output/arch-data-gateway/detail-design/dialects/sql-anywhere.md) |
+| 2 | MySQL | [MySQL design](../bmad-output/arch-data-gateway/detail-design/dialects/mysql.md) |
+| 3 | MariaDB | [MariaDB design](../bmad-output/arch-data-gateway/detail-design/dialects/mariadb.md) |
+| 4 | SQL Server 2012 and later | [SQL Server design](../bmad-output/arch-data-gateway/detail-design/dialects/sql-server.md) |
+| 5 | SQL Server 2008 / 2008 R2 | [SQL Server 2008 design](../bmad-output/arch-data-gateway/detail-design/dialects/sql-server-2008.md); no test database exists yet, so real-database checks wait for DevOps |
+| — | Oracle (set aside) | [Oracle placeholder](../bmad-output/arch-data-gateway/detail-design/dialects/oracle.md) |
 
 ## SQL Endpoints
 

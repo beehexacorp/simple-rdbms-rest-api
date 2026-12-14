@@ -1,0 +1,91 @@
+# Read and page PostgreSQL rows (U6): table order is build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Execute reads in the CommandExecutor"
+description = "The executor runs a compiled read over raw ADO.NET inside one time budget, reads at most one extra row to know whether more rows exist, and turns every driver failure into a registry code without leaking values."
+verify = "Accepted in the console through story 22.6 (Developers run reads and page rows in the playground): on the PostgreSQL connection `sales-pg` (mocked Npgsql driver, 5 rows) with Dry run off and page size 2, **Run** shows 2 rows with **Next page** enabled, and a scripted driver failure shows `database-error` with no value."
+covers = ["E06-REQ-01"]
+okrs = []
+invariants = ["INV-6", "INV-7", "INV-19"]
+after = ["19.2", "21.4"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-contracts.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Execute PostgreSQL reads with the mocked driver"
+description = "A developer reads and pages a PostgreSQL table for real and gets each value bound and read back by its native PostgreSQL type, with each row returned exactly once across pages."
+verify = "Accepted in the console through story 22.6 (Developers run reads and page rows in the playground): on `sales-pg` with the mocked Npgsql driver over 120 `orders` rows and page size 50, **Run** and **Next page** twice show 50, 50 and 20 rows and 120 distinct ids."
+covers = ["E06-REQ-02"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-6", "INV-19"]
+after = [1, "21.7"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-postgresql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-contracts.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Read a table page through /graphql"
+description = "An integrator sends one GraphQL query to `/graphql` without a dry run and gets a Relay page of one PostgreSQL table, run end to end through the core pipeline."
+verify = "Accepted in the console through story 22.6 (Developers run reads and page rows in the playground): on `sales-pg` with Dry run off, **Run** of the 03 example fills the results table, and a query naming `totl` shows `unknown-column`."
+covers = ["E06-REQ-03", "E06-REQ-04"]
+okrs = []
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-7", "INV-19", "INV-20"]
+after = [1, 2, "21.2", "21.5", "21.6"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-contracts.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Page with signed keyset cursors"
+description = "An integrator pages a table with `first` and `after` and gets every row exactly once, even when sort keys repeat or rows change between pages. A tampered, stale or expired cursor is refused with a clear code."
+verify = "Accepted in the console through story 22.6 (Developers run reads and page rows in the playground): on `sales-pg` with 9 rows that share `created_at` values, page size 2 and `X-Cursor-Columns: created_at`, **Run** and **Next page** to the end show 5 pages and 9 distinct ids, and page size 51 shows `page-size-exceeded`."
+covers = ["E06-REQ-05", "E06-REQ-06"]
+okrs = ["OKR-2"]
+invariants = ["INV-5"]
+after = [3]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Read and page through OData"
+description = "An integrator reads the same tables through `GET /odata/{entitySet}` with `$filter`, `$orderby`, `$select` and `$top`, and follows `@odata.nextLink` pages that return the same rows as the GraphQL pages."
+verify = "Accepted in the console through story 22.6 (Developers run reads and page rows in the playground): on `sales-pg` with Dry run off and page size 2, the OData path `orders?$orderby=created_at,id&$top=5` pages 2, 2 and 1 rows with **Next page** disabled after the cap, and the GraphQL tab shows the same 5 ids in the same order."
+covers = ["E06-REQ-07", "E06-REQ-08"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-4", "INV-5", "INV-7", "INV-19", "INV-20"]
+after = [4, "21.3", "21.6"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/postgresql.md"]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Developers run reads and page rows in the playground"
+description = "A developer turns Dry run off in the console playground, presses **Run** and sees PostgreSQL rows in the results table, then presses **Next page** to follow `endCursor` on the GraphQL tab or `@odata.nextLink` on the OData tab with no duplicate or skipped row."
+verify = "In the console playground on the PostgreSQL connection `sales-pg` (mocked Npgsql driver, 5 matching rows) with Dry run off and page size 2, **Run** and **Next page** twice show pages of 2, 2 and 1 rows on the GraphQL tab and on the OData tab, with the same 5 ids and no duplicate, and the run bar shows `sales-pg` and PostgreSQL with no warning or dialog."
+covers = ["E06-REQ-09", "E06-REQ-10"]
+okrs = []
+invariants = ["INV-5", "INV-19", "INV-24"]
+after = [3, 4, 5, "21.8", "21.9"]
+hitl = false
+risk = "medium"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true

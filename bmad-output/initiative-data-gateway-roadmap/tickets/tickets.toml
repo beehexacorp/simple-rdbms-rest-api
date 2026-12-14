@@ -1,0 +1,58 @@
+# Data gateway product roadmap: items taken out of release 1 by Decisions Z2 and Z3 (user, 2026-12-14).
+# Not the active initiative and not scheduled. Every entry carries an `unknown` so `tickets.py next` never offers it.
+# Epic ids keep their old initiative-data-gateway ids (8, 10, 12–16); release-1 prerequisites were removed from `after`
+# because they live in another container (listed in each epic's Notes). Table order is the roadmap order.
+
+[[epic]]
+id = 8
+slug = "epic-gw-mcp-agent-access"
+title = "MCP agent access (roadmap, Decision Z2)"
+description = "Agents learn, dry-run and execute through MCP under the system-mode rule, with MCP API keys and an install page."
+covers = ["CAP-12"]
+okrs = ["OKR-3"]
+
+[[epic]]
+id = 10
+slug = "epic-gw-dialect-sql-anywhere"
+title = "SAP SQL Anywhere dialect pack (roadmap adapter 1, Decision Z3)"
+description = "SAP SQL Anywhere connects, analyzes, reads and writes through its dialect pack, proven by golden SQL and the missing-client test."
+covers = ["CAP-13"]
+
+[[epic]]
+id = 12
+slug = "epic-gw-dialect-mysql"
+title = "MySQL dialect pack (roadmap adapter 2, Decision Z3)"
+description = "MySQL connects, analyzes, reads and writes through its dialect pack, proven by golden SQL."
+covers = ["CAP-13"]
+after = [{ epic = 10, needs = "the previous roadmap pack's same part (Decision Z3 roadmap order)" }]
+
+[[epic]]
+id = 13
+slug = "epic-gw-dialect-mariadb"
+title = "MariaDB dialect pack (roadmap adapter 3, Decision Z3)"
+description = "MariaDB connects, analyzes, reads and writes through its own dialect pack, proven by golden SQL and the version-detection tests."
+covers = ["CAP-13"]
+after = [{ epic = 12, needs = "the MySQL connection provider, error map, schema reader, type mapper, read syntax and write forms MariaDB reuses" }]
+
+[[epic]]
+id = 14
+slug = "epic-gw-dialect-sql-server"
+title = "SQL Server 2012+ dialect pack (roadmap adapter 4, Decision Z3)"
+description = "SQL Server 2012 and later connects, analyzes, reads and writes through its dialect pack, proven by golden SQL."
+covers = ["CAP-13"]
+after = [{ epic = 13, needs = "the previous roadmap pack's same part (Decision Z3 roadmap order)" }]
+
+[[epic]]
+id = 15
+slug = "epic-gw-dialect-sql-server-2008"
+title = "SQL Server 2008 / 2008 R2 dialect pack (roadmap adapter 5, Decision Z3)"
+description = "SQL Server 2008 and 2008 R2 work as the 2008 variant of the SQL Server pack, proven by golden SQL with the 2008 disallow list."
+covers = ["CAP-13"]
+after = [{ epic = 14, needs = "the SQL Server 2012+ connection provider, schema reader, error mapper and syntax this variant extends" }]
+
+[[epic]]
+id = 16
+slug = "epic-gw-dialect-oracle"
+title = "Oracle dialect pack (set aside, placeholder)"
+description = "Placeholder only: set aside until the user brings Oracle back (Decisions O1 and Z3, PRD OQ-5); not refined and not scheduled."
+covers = ["CAP-13"]

@@ -1,6 +1,6 @@
 # 08 — BFF and client app
 
-**Answer first.** The console, `rdbms-console`, lives in this repository under `console/` (monorepo, decision 2026-12-12; layout in [09](09-structure-fsd-ddd.md)). A .NET 10 `hexasync.bff` (YARP) serves a **Vue 3.5** SPA from one image (Vue 3.5.47 is the latest release on npm, checked 2026-12-12; Vue 4 does not exist). The UI stack follows control-center and dashboard-v2 (decision 2026-12-12): **shadcn-vue components from `@beehexa/shadcn-vue`** on reka-ui, Tailwind CSS v4, TanStack Vue Query 5, TanStack Vue Table 8, zod, vue-router, vue-i18n, Monaco. Ant Design Vue is **removed**. Foundations, tokens and rules follow beehexa.design strictly. It proxies `/proxy/rdbms/**` to the gateway's `/api/**` (control and data routes on the one gateway port), plus `/proxy/rdbms-graphql/**` and `/proxy/rdbms-odata/**` through aliases, exactly like dashboard-v2 and control-center (decision 2026-12-12). SSO is off; there is no IAM. It has eight pages: setup wizard (store setup and key ring), connections (with the health monitor), connection detail (conditions, Checks, analyze runs), schema explorer, playground, background jobs, settings and MCP install. The Audit page is removed (Audit deferred, decision 2026-12-12). A header switch shows and changes the global **system mode** (decision 2026-12-11). Business behavior is unchanged. Basis: D8, D10, D13 in [ideas.md](../../brainstorm-data-gateway/ideas.md); [codebase-r1-1.md](../../research-data-gateway/digests/codebase-r1-1.md); AD-12, AD-18 and AD-20 in the [spine](../arch-data-gateway.md).
+**Answer first.** The console, `rdbms-console`, lives in this repository under `console/` (monorepo, decision 2026-12-12; layout in [09](09-structure-fsd-ddd.md)). A .NET 10 `hexasync.bff` (YARP) serves a **Vue 3.5** SPA from one image (Vue 3.5.47 is the latest release on npm, checked 2026-12-12; Vue 4 does not exist). The UI stack follows control-center and dashboard-v2 (decision 2026-12-12): **shadcn-vue components from `@beehexa/shadcn-vue`** on reka-ui, Tailwind CSS v4, TanStack Vue Query 5, TanStack Vue Table 8, zod, vue-router, vue-i18n, Monaco. Ant Design Vue is **removed**. Foundations, tokens and rules follow beehexa.design strictly. It proxies `/proxy/rdbms/**` to the gateway's `/api/**` (control and data routes on the one gateway port), plus `/proxy/rdbms-graphql/**` and `/proxy/rdbms-odata/**` through aliases, exactly like dashboard-v2 and control-center (decision 2026-12-12). SSO is off; there is no IAM. Release 1 has seven pages: setup wizard (store setup and key ring), connections (with the health monitor), connection detail (conditions, Checks, analyze runs), schema explorer, playground, background jobs and settings; each arrives in one of the UI-visible slices U1–U9 of the [spine](../arch-data-gateway.md#delivery-slices) (Decision Z4). The Audit page is removed (Audit deferred, decision 2026-12-12). The MCP install page, the header switch for the global **system mode** (decision 2026-12-11) and the connection environment controls are roadmap with MCP (Decision Z2); their design stays below, marked roadmap. Business behavior is unchanged. Basis: D8, D10, D13 in [ideas.md](../../brainstorm-data-gateway/ideas.md); [codebase-r1-1.md](../../research-data-gateway/digests/codebase-r1-1.md); AD-12 and AD-18 in the [spine](../arch-data-gateway.md) (AD-20 is roadmap).
 
 ## Stack sources (read 2026-12-12)
 
@@ -32,6 +32,8 @@ console/
                 switch-system-mode, run-analyze, edit-annotation, revert-annotation, run-query,
                 issue-mcp-key, switch-store, filter-entities, edit-setting, job-edit, job-run-now,
                 check-override
+                (roadmap with MCP, Decision Z2: pages/mcp, widgets/system-mode-bar, features set-environment,
+                switch-system-mode, issue-mcp-key, entities mcp-key and system mode)
     entities/   connection, schema, annotation, analyze-run, query, mcp-key, system (health, store, mode),
                 setting, job, job-run
     shared/     api/fetchClient.ts, api/listContract.ts, ui/filters, ui/dialect-form, lib/zod
@@ -75,7 +77,7 @@ RDBMS_ODATA_PATH_PATTERN=/odata/{**catch-all}
 |---|---|
 | The BFF has no business logic | D8 ("BFF stays thin") |
 | No separate admin port, no `127.0.0.1` binding, no `RDBMS_ADMIN_SERVICE_URL`, no `RequireHost` filtering | Decision 2026-12-12; control and data planes are route groups and DDD modules in code only |
-| Ingress exposes only `/mcp` (by path); the BFF reaches the gateway on the cluster network | Keeps control routes off the public edge without IAM |
+| Ingress exposes no gateway path in release 1 (only `/mcp` by path when MCP returns from the roadmap, Decision Z2); the BFF reaches the gateway on the cluster network | Keeps control routes off the public edge without IAM |
 | No Bearer is injected while SSO is off | No IAM; this is a recorded constraint |
 | `X-Connection-Id`, `X-Cursor-Columns`, `X-Page-Size`, `X-Dry-Run` pass through | Gateway contract |
 
@@ -83,19 +85,21 @@ RDBMS_ODATA_PATH_PATTERN=/odata/{**catch-all}
 
 ## Pages
 
-Delivery (Decision N, 2026-12-14): slices are vertical and UI-first — **each slice ships its UI and backend together and is clickable in the console when done**. The Slice column says which slice makes each page usable ([spine delivery slices](../arch-data-gateway.md#delivery-slices)).
+Delivery (Decision Z4, 2026-12-14; refines Decision N): slices are vertical and UI-first — **each slice ships its UI and backend together and ends with something a person can see, click and test in the console**. The Slice column names the U-slice that makes each page usable ([spine delivery slices](../arch-data-gateway.md#delivery-slices)); the former R-slice is in parentheses, because the epic files still use it.
 
 | Slice | Page | Route | Main components | Gateway calls |
 |---|---|---|---|---|
-| R1 | App frame and home | `/` | `widgets/app-frame` (header, side navigation, page header), system-mode bar placeholder (shows `—` until R2), gateway health card | `/system/health` |
-| R2 | Setup wizard (store setup) | `/setup` | shadcn `Stepper`, dialect form, `Alert`, key ring card | `GET/POST/PUT /system/store*`, `/system/restart`, `/system/health` |
-| R2 | Settings | `/settings` | `entity-list` of catalog settings, edit drawer with the key's validator ([00](00-system-store-and-bootstrap.md#settings-key-catalog)); `system.mode` is not listed (header switch, R2) | `/system/settings*`, `/system/mode` |
-| R3 (each dialect pack's Connect story adds its dialect, Decision P1; R4 adds the analyze step and monitor actions) | Connections (health monitor) | `/connections` | `entity-list` widget (search box, advanced filter, cursor "Load more"), `connection-monitor` columns (health `Badge`, problem, condition badges, action), environment tag, MCP-executable badge, `Sheet` form with dialect picker and `connect-stepper` | `/connections`, `/connect`, `/{id}/test`, `/{id}/environment`, `/analyze` (from R4) |
-| R3 (R4 adds the Checks and Analyze runs tabs) | Connection detail | `/connections/:id` | Conditions panel, read-only policy values (the policy form is deferred; the policy is changed through `PATCH /api/v1/connections/{id}/policy`, Decision Y8), **Checks** tab ([12](12-background-jobs.md#console)), **Analyze runs** tab (`entity-list`) | `/connections/{id}`, `/{id}/checks*`, `/{id}/analyze-runs`, `/system/jobs/{jobKey}/run` |
-| R4 | Schema explorer | `/connections/:id/schema` | table tree, columns table, inline annotation editor, SDL/CSDL tabs (Shiki code block) | `/analyze`, `/schema`, `/schema/annotations` |
-| R4 | Background jobs | `/jobs` | `entity-list` of jobs, edit drawer, Run now, runs history ([12](12-background-jobs.md#console)) | `/system/jobs*`, `/system/job-runs` |
-| R5 (R6 adds mutations and upsert) | Playground | `/playground` | connection picker with environment badge, Monaco, headers panel, "Dry run" toggle (default off), results table, SQL preview | `/graphql`, `/odata` (with or without `X-Dry-Run: true`) |
-| R7 | MCP install | `/mcp` | key list (`entity-list`), recipe `Tabs`, current system mode | `/system/mcp-keys`, `/system/mcp-info`, `/system/mode` |
+| U1 (R1) | App frame and home | `/` | `widgets/app-frame` (header, side navigation, page header), gateway health card | `/system/health` |
+| U2 (R2) | Setup wizard (store setup) | `/setup` | shadcn `Stepper`, dialect form, `Alert`, key ring card | `GET/POST/PUT /system/store*`, `/system/restart`, `/system/health` |
+| U2 (R2) | Settings | `/settings` | `entity-list` of catalog settings, edit drawer with the key's validator ([00](00-system-store-and-bootstrap.md#settings-key-catalog)) | `/system/settings*` |
+| U3 (R3; U4 adds the analyze step, U8 the monitor actions; U9 adds Firebird) | Connections (health monitor) | `/connections` | `entity-list` widget (search box, advanced filter, cursor "Load more"), `connection-monitor` columns (health `Badge`, problem, condition badges, action), `Sheet` form with dialect picker and `connect-stepper` | `/connections`, `/connect`, `/{id}/test`, `/analyze` (from U4) |
+| U3 (R3; U4 adds the Analyze runs tab, U8 the Checks tab) | Connection detail | `/connections/:id` | Conditions panel, read-only policy values (the policy form is deferred; the policy is changed through `PATCH /api/v1/connections/{id}/policy`, Decision Y8), **Checks** tab ([12](12-background-jobs.md#console)), **Analyze runs** tab (`entity-list`) | `/connections/{id}`, `/{id}/checks*`, `/{id}/analyze-runs`, `/system/jobs/{jobKey}/run` |
+| U4 (R4; U5 adds the SDL and CSDL tabs) | Schema explorer | `/schema` (connection chooser, the Schema navigation entry), `/connections/:id/schema` | connection chooser (name and dialect, the Playground's connection picker), table tree, columns table, inline annotation editor, SDL/CSDL tabs (Shiki code block) | `/analyze`, `/schema`, `/schema/annotations` |
+| U8 (R4) | Background jobs | `/jobs` | `entity-list` of jobs, edit drawer, Run now, runs history ([12](12-background-jobs.md#console)) | `/system/jobs*`, `/system/job-runs` |
+| U5 dry run, U6 real reads, U7 writes (R5, R6) | Playground | `/playground` | connection picker (name and dialect), Monaco, headers panel, "Dry run" toggle (default off), results table, SQL preview | `/graphql`, `/odata` (with or without `X-Dry-Run: true`) |
+| Roadmap (R7; Decision Z2) | MCP install | `/mcp` | key list (`entity-list`), recipe `Tabs`, current system mode | `/system/mcp-keys`, `/system/mcp-info`, `/system/mode` |
+
+Release 1 removes from the pages above (roadmap with MCP, Decision Z2): the system-mode bar placeholder (former R1) and the system mode switch (former R2), the environment radio, environment tag and MCP-executable badge on Connections, the `/{id}/environment` call, and the environment and system-mode badges in the playground.
 
 ### App frame, navigation and home (R1)
 
@@ -103,9 +107,9 @@ Screens and states of the R1 shell, moved from the R1 stories on 2026-12-14.
 
 | Element | Behavior |
 |---|---|
-| Navigation | Side navigation entries System (home `/`), Setup, Connections, Schema, Playground, Background jobs, Settings and MCP install; each entry opens its page |
-| Page not shipped yet | The page shows an empty state that names the slice that brings it, for example "Arrives in R3 — Connections" |
-| System-mode bar placeholder (R1) | Every page shows the read-only placeholder `—` with the hint "Switching arrives in R2"; it sends no request. R2 replaces it with the [system mode switch](#system-mode-switch) |
+| Navigation | Side navigation entries System (home `/`), Setup, Connections, Schema, Playground, Background jobs and Settings; each entry opens its page. The MCP install entry is roadmap (Decision Z2) |
+| Page not shipped yet | The page shows an empty state that names the slice that brings it, for example "Arrives in U3 — Connections" |
+| Schema entry (architect r16, 2026-12-14) | Opens `/schema`, which needs no selected connection. Before U4 ships it shows the empty state "Arrives in U4 — Schema". From U4 it lists the saved connections by name and dialect; picking one opens `/connections/:id/schema`. With no saved connection it shows the empty state "No connection yet" with a link to **Connections**. |
 | Gateway health card (home) | Reads `GET /proxy/rdbms/v1/system/health` through TanStack Query and refetches every 30 s. Shows ✅ `Gateway reachable` with version and uptime, or ❌ `Gateway unreachable` with the HTTP status or network error and a **Retry** button |
 | Error display | A ProblemDetails from the BFF shows its `title` and `code`, never a raw stack trace |
 
@@ -115,7 +119,7 @@ Screens and states of the R1 shell, moved from the R1 stories on 2026-12-14.
 |---|---|
 | Banner | On first run, `health.store.source == "default"` shows "Running on built-in SQLite. Switch the system store?" |
 | Store status | Provider, source, latest migration and ✅ `Ready` / ❌ `Unavailable` (icon and text) from `/system/health` (moved from R2 story 1, 2026-12-14) |
-| 1 Choose | Radio cards for SQLite, PostgreSQL, SQL Server, plus MySQL, MariaDB and Firebird marked "experimental" (disabled unless health reports the flag; R7 story 5 verifies Firebird, MySQL and MariaDB, [00 flagged providers](00-system-store-and-bootstrap.md#flagged-store-providers-r7); no Oracle card while Oracle is ignored, Decision O1) |
+| 1 Choose | Radio cards for SQLite, PostgreSQL, SQL Server, plus Firebird marked "experimental" (disabled unless health reports the flag; its verification runs in slice U9, [00 flagged providers](00-system-store-and-bootstrap.md#flagged-store-providers-r7)). The MySQL and MariaDB cards are roadmap with their dialect packs (Decision Z3); no Oracle card while Oracle is set aside (Decision O1) |
 | 2 Fields | `shared/ui/dialect-form` renders the fields for the chosen dialect: SQLite path; host, port, database, user, password and SSL; Oracle service name; Firebird file path and charset. The target-connection drawer reuses the same component, but saves through a different API. |
 | 3 Test | `POST /system/store/test` shows the version, or the error and a hint |
 | 4 Save | `PUT /system/store` migrates the candidate store, keeps `system.env.prev` and writes `system.env`; `store-migration-failed` returns to step 2. If `overriddenByProcessEnv`, a warning explains that an environment variable wins. |
@@ -124,7 +128,7 @@ Screens and states of the R1 shell, moved from the R1 stories on 2026-12-14.
 
 ### Connections
 
-Each table row shows the dialect icon, the name, the redacted host and database, the version, an advisory health badge, the condition badges, "Last connected <time>", an environment tag and an MCP-executable badge, with the recommended action button plus Retest, Edit and Delete (see [Connection monitor](#connection-monitor-health)). Status badges and table use follow the beehexa.design usage notes (codebase digest: "badge for row status", selected-row rule D24). The drawer's **Connect** button runs the [Connect flow](#connect-flow-client-side-orchestration). Its dialect picker lists the six scheduled target dialects in plan order (Decision O1) — Firebird, SAP SQL Anywhere, PostgreSQL, MySQL, MariaDB, SQL Server (2012+, and 2008 / 2008 R2 once its Connect story ships, Decision Y10); Oracle is not listed while it is ignored; R3 ships Firebird first and each dialect pack's Connect story enables its dialect (connect, test and save only; reads arrive with the pack's Read SQL story; Decisions O1 and P1). A row with `CredentialsReadable=false` shows 🔑 `Credentials unreadable` and its action **Re-enter credentials** opens the drawer on the connection string. The drawer has an environment radio (`Sandbox` / `Production`, default `Production`). A change is saved at once with no confirmation step (Decision Y1); the row's environment tag and MCP-executable badge show the effect under the current system mode, and never block.
+Each table row shows the dialect icon, the name, the redacted host and database, the version, an advisory health badge, the condition badges and "Last connected <time>" (the environment tag and the MCP-executable badge are roadmap, Decision Z2), with the recommended action button plus Retest, Edit and Delete (see [Connection monitor](#connection-monitor-health)). Status badges and table use follow the beehexa.design usage notes (codebase digest: "badge for row status", selected-row rule D24). The drawer's **Connect** button runs the [Connect flow](#connect-flow-client-side-orchestration). Its dialect picker lists the release-1 dialects in plan order (Decision Z3): PostgreSQL, the reference dialect, from U3, and Firebird from U9; each dialect pack's Connect story enables its dialect (connect, test and save only; reads arrive with the pack's Read SQL story; Decision P1). The roadmap dialects (SAP SQL Anywhere, MySQL, MariaDB, SQL Server 2012+ and 2008 / 2008 R2) arrive with their packs; Oracle is not listed while it is set aside. A row with `CredentialsReadable=false` shows 🔑 `Credentials unreadable` and its action **Re-enter credentials** opens the drawer on the connection string. Roadmap, not in this plan (Decision Z2): the drawer's environment radio (`Sandbox` / `Production`, default `Production`), saved at once with no confirmation step (Decision Y1), with the row's environment tag and MCP-executable badge showing the effect under the current system mode.
 
 ### Connection monitor (health)
 
@@ -159,11 +163,11 @@ Page (`pages/background-jobs`), edit drawer, Run now, runs history and the conne
 
 ### Connect flow (client-side orchestration)
 
-Decision 2026-12-12: the gateway never chains calls; the console's **Connect** button runs independent calls in order and shows them as a stepper with a progress bar. Delivery (Decision N, 2026-12-14): R3 ships steps 1–2 (test, save); R4 adds step 3 (analyze) and **Retry analyze**.
+Decision 2026-12-12: the gateway never chains calls; the console's **Connect** button runs independent calls in order and shows them as a stepper with a progress bar. Delivery (Decision Z4, 2026-12-14): U3 ships steps 1–2 (test, save); U4 adds step 3 (analyze) and **Retry analyze**.
 
 | Step | Call | Done when | On failure |
 |---|---|---|---|
-| 1 Test | `POST /proxy/rdbms/v1/connect` | 200 with version | Stop; show the category code and safe message (e.g. ❌ "Login failed for the given user"); actions **Retry test** and **Edit** |
+| 1 Test | `POST /proxy/rdbms/v1/connect` | 200; the step summary shows the server version and the returned capabilities (for example `limitStyle` `fetch-first`, `seekStyle` `or-expanded`, `returningRows` `multiple`) | Stop; show the category code and safe message (e.g. ❌ "Login failed for the given user"); actions **Retry test** and **Edit** |
 | 2 Save | `POST /proxy/rdbms/v1/connections` (or `PUT` when editing) | 201/200 | Stop; show the code (e.g. `connection-name-taken`); **Retry save** without re-testing |
 | 3 Analyze (R4) | `POST /proxy/rdbms/v1/analyze`, then poll `GET …/analyze/runs/{runId}` every 1 s; a 409 `analyze-already-running` follows the `runId` from the problem body | run `succeeded` | Stop; connection stays saved; show `error.code`; **Retry analyze** re-runs only step 3 (no re-save) |
 
@@ -176,6 +180,8 @@ Decision 2026-12-12: the gateway never chains calls; the console's **Connect** b
 | Close | Closing the drawer during step 3 keeps the run going server-side; the row shows the run status until it ends |
 
 ### System mode switch
+
+**Roadmap, not in this plan (Decision Z2, user, 2026-12-14).** The system mode exists only to gate MCP execution, so release 1 has no mode bar, switch or MCP-executable badge; this design is kept for the [MCP agent access](../../../docs/ProductRoadmap.md#mcp-agent-access) roadmap item.
 
 | Element | Behavior |
 |---|---|
@@ -194,7 +200,7 @@ The left panel holds a searchable table list with read-only, no-PK and orphan ma
 
 ```mermaid
 flowchart LR
-  P[Connection picker + environment and system-mode badges] --> M[Monaco: GraphQL / OData toggle]
+  P[Connection picker: name and dialect] --> M[Monaco: GraphQL / OData toggle]
   H[Headers: X-Cursor-Columns, X-Page-Size, variables] --> M
   D{Dry run toggle} -->|on| V[Send X-Dry-Run: true → compiled SQL + parameter types]
   D -->|off, default| R[Run without header → results table + pageInfo + Next page]
@@ -206,15 +212,15 @@ flowchart LR
 |---|---|
 | Monaco | GraphQL language with the SDL loaded for completion (Assumption: `monaco-graphql`); OData as a plain URL line with a `$filter` snippet list |
 | Dry run toggle (UI only, R5) | Off by default on every page load and connection change; the console never turns it on by itself, not after a write either (Decision Y1). While on, Run sends `X-Dry-Run: true` and shows the SQL preview; the gateway makes no target database call. There is no "Validate" button |
-| Environment badge (UI only) | The run bar always shows the connection name with its environment badge (🟢 `Sandbox` / 🔴 `Production`, text with color). Display only: it never blocks or delays a run, and no warning or dialog appears. The API has no default, warning or confirmation for dry run |
+| Connection label (UI only) | The run bar always shows the selected connection's name and dialect, so the developer sees which database a run hits. Display only: it never blocks or delays a run, and no warning or dialog appears. The API has no default, warning or confirmation for dry run. The environment badge (🟢 `Sandbox` / 🔴 `Production`) is roadmap with the environment (Decision Z2) |
 | Run | Calls `/proxy/rdbms-graphql/` or `/proxy/rdbms-odata/<path>` with the headers |
 | Next page | Uses `endCursor` / `@odata.nextLink` (real runs only) |
 | SQL preview | From the dry-run response; parameter names and types only, no values |
-| Writes (R6) | Create, update, delete and upsert (`upsertX(item)`, OData `PUT` by key). With Dry run off, Run sends the write at once on any environment: no confirmation dialog, typed name, dry-run preflight or cancel step (Decision Y1; [Playground writes](#playground-writes-r6)). Humans may write where policy allows; the system-mode rule applies to MCP only |
+| Writes (R6) | Create, update, delete and upsert (`upsertX(item)`, OData `PUT` by key). With Dry run off, Run sends the write at once on any connection: no confirmation dialog, typed name, dry-run preflight or cancel step (Decision Y1; [Playground writes](#playground-writes-r6)). Humans may write where policy allows; the system-mode rule (roadmap with MCP, Decision Z2) applies to MCP only |
 
 #### Playground OData tab (R5)
 
-Moved unchanged from [R5 story 6](../../initiative-data-gateway/tickets/epic-gw-r5-query/tickets/story-odata-playground.md) on 2026-12-14 (product owner; the story keeps the acceptance cases).
+Moved unchanged from [R5 story 6](../../initiative-data-gateway/tickets/epic-gw-u5-preview-postgresql-sql/tickets/story-developers-preview-an-odata-reads-postgresql-sql-in-the-playground.md) on 2026-12-14 (product owner; the story keeps the acceptance cases).
 
 - `GraphQL | OData` tabs above the editor; each tab keeps its own editor text and last result while the page stays open; switching tabs sends no request; only the editor text of each tab is kept in session storage.
 - The OData tab edits one free-text line relative to `/odata/` (Monaco single-line model). On connection selection the page fetches `GET /proxy/rdbms-odata/$metadata` with `X-Connection-Id` once per connection and offers entity-set names at the start of the line, property names after `$filter=`, `$orderby=` and `$select=` of the typed set, and the operator snippets `eq ne gt ge lt le and or not in contains startswith endswith`.
@@ -254,13 +260,13 @@ flowchart LR
 
 #### Playground writes (R6)
 
-Contract of [R6 story 4](../../initiative-data-gateway/tickets/epic-gw-r6-mutations/tickets/story-run-mutations-and-odata-writes-from-the-playground.md) (the story keeps the acceptance cases). Rewritten 2026-12-14 by Decision Y1 (user): the gateway is an automation library, so the console adds no confirmation to any write. The former confirm dialog, typed-name check, dry-run preflight, cancel path and Dry run re-check after a write are removed.
+Contract of [R6 story 4](../../initiative-data-gateway/tickets/epic-gw-u7-write-postgresql-rows/tickets/story-run-mutations-and-odata-writes-from-the-playground.md) (the story keeps the acceptance cases). Rewritten 2026-12-14 by Decision Y1 (user): the gateway is an automation library, so the console adds no confirmation to any write. The former confirm dialog, typed-name check, dry-run preflight, cancel path and Dry run re-check after a write are removed.
 
 | Rule | Behavior |
 |---|---|
 | Run a write | A GraphQL mutation (`create…`, `update…`, `delete…`, `upsert…`) or an OData `POST`, `PATCH`, `PUT` or `DELETE` is sent when the developer presses Run, on a sandbox or a production connection alike |
 | Dry run | Off by default; while on, the write is sent with `X-Dry-Run: true` and only the SQL preview shows. Turning it on or off is the developer's choice; the console never changes it after a run |
-| Environment | The connection name and environment badge stay visible in the run bar; they never block |
+| Connection label | The connection name and dialect stay visible in the run bar; they never block (the environment badge is roadmap, Decision Z2) |
 | OData input | Method selector (`GET`, `POST`, `PATCH`, `PUT`, `DELETE`) and a JSON body editor for `POST`, `PATCH` and `PUT`; optional `Prefer` (`return=minimal` / `return=representation`) and the conditional headers of [04 preconditions](04-odata.md#conditional-requests-if-match-and-if-none-match) in the headers panel |
 | Write result | GraphQL: `affectedRows` and the returned `items`; OData: status, `Location` / `OData-EntityId` and the returned entity, or "204 No Content" |
 | Write errors | The errors panel shows the code and message; `write-limit-exceeded` also shows `limit` and `affected` (GraphQL `extensions`, OData error instance annotations, [04 errors](04-odata.md#errors)) |
@@ -287,9 +293,11 @@ flowchart TD
 
 ### MCP install
 
+**Roadmap, not in this plan (Decision Z2, user, 2026-12-14).** The MCP install page moves with MCP to the [MCP agent access](../../../docs/ProductRoadmap.md#mcp-agent-access) roadmap item; its design is kept unchanged below. Its "R7" references mean the former R7 epic.
+
 The key list shows name, created, last used and Revoke. "New key" shows the secret once. Recipe tabs reuse the dashboard-v2 pattern (`/config/workspaces/dashboard-v2/src/entities/mcp4retail/lib/recipes.ts`, `McpSetupPage.vue`) with the API-key header ([07](07-mcp.md)).
 
-Screens and states (moved from [R7 story 4](../../initiative-data-gateway/tickets/epic-gw-r7-mcp-and-remaining/tickets/story-mcp-install-page.md), 2026-12-14; contracts in [07 MCP info and recipes](07-mcp.md#mcp-info-and-recipes-r7-story-4)):
+Screens and states (moved from [R7 story 4](../../initiative-data-gateway-roadmap/tickets/epic-gw-mcp-agent-access/tickets/story-mcp-install-page.md), 2026-12-14; contracts in [07 MCP info and recipes](07-mcp.md#mcp-info-and-recipes-r7-story-4)):
 
 | Part | Content and states |
 |---|---|
@@ -318,8 +326,8 @@ Screens and states (moved from [R7 story 4](../../initiative-data-gateway/ticket
 | Item | Behavior now | Later |
 |---|---|---|
 | Console login | None; network access = full access | SSO through `hexasync.bff` (`SSO_*` in `general.env`) |
-| Control plane | Same port; reachable only on the cluster network through the BFF (ingress exposes `/mcp` only) | Role-based |
-| MCP | API key | OAuth PKCE |
+| Control plane | Same port; reachable only on the cluster network through the BFF (ingress exposes no gateway path in release 1; `/mcp` only when MCP returns) | Role-based |
+| MCP (roadmap, Decision Z2) | API key | OAuth PKCE |
 | UI footer | Shows store provider, gateway version and "No authentication — trusted network only" | |
 
 ## Notes
@@ -330,3 +338,5 @@ Screens and states (moved from [R7 story 4](../../initiative-data-gateway/ticket
 - Decision: 2026-12-14 (Decision Y8, user). The connection detail shows the policy read-only; the policy form is deferred and the policy is changed through the API.
 - Decision: 2026-12-14 (Decision Y11, architect; divergences from the E01–E02 and E04 refinements). The Connect drawer lists the six scheduled dialects in Decision O1 order without Oracle; the setup wizard marks MariaDB experimental like [00](00-system-store-and-bootstrap.md#flagged-store-providers-r7); the row action is **Retest**.
 - Decision: 2026-12-14 (Decision Y13, architect R&D; PR review finding 1). `parseCsdl` also indexes keyless sets, which the CSDL now declares as a function import returning a complex type collection ([04 EdmModel](04-odata.md#edmmodel-from-snapshot)).
+- Decision: 2026-12-14 (Decisions Z2–Z5, user; architect r15). Release 1 has seven pages; the Pages table names the U-slices of the spine (former R-slices in parentheses) and marks the MCP install page roadmap. The system-mode bar placeholder and switch, the environment radio, tag and MCP-executable badge, the `/{id}/environment` call and the playground environment and system-mode badges are roadmap with MCP; the playground run bar shows the connection name and dialect. The Connect drawer lists PostgreSQL (U3, reference) and Firebird (U9) only; the setup wizard offers SQLite, PostgreSQL, SQL Server and an experimental Firebird card, and the MySQL and MariaDB store cards are roadmap (Decision Z3). Ingress exposes no gateway path in release 1.
+- Decision: 2026-12-14 (architect r16). The Schema navigation entry opens the route `/schema`, a connection chooser that needs no selected connection: "Arrives in U4 — Schema" before U4, then the saved connections (name and dialect), or "No connection yet" with a link to Connections; picking a connection opens `/connections/:id/schema` (closes the story 17.2 open question; built in U4 by story 20.3). The App frame row for the system-mode bar placeholder is removed (roadmap with MCP, Decision Z2); the [System mode switch](#system-mode-switch) section keeps the roadmap design. The Connect flow's step 1 summary shows the returned server version and capabilities (closes the story 25.1 open question); the connection detail page does not list capabilities in release 1.

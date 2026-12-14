@@ -1,0 +1,41 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Parse SQL Anywhere offline"
+description = "Build the scanner and an explicit-stack descent/Pratt front end with no recursion-based stack overflow. Preserve exact UTF-8 spans and distinguish malformed, out-of-profile and consumer-supplied limit failures."
+verify = "Run offline SQL Anywhere frontend oracle assertions."
+covers = ["REQ-01", "REQ-02", "REQ-03"]
+invariants = ["INV-1", "INV-3", "INV-4"]
+after = []
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/dialect-parser/sql-anywhere-profile-v1.md", "simple-rdbms-rest-api/dialect-parser/sql-anywhere-17-oracle.json", "simple-rdbms-rest-api/dialect-parser/frontend-algorithm.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Map SQL Anywhere facts and CRUD profile"
+description = "Expose the shared adapter and evaluate common CRUD policy over versioned SQL Anywhere semantics."
+verify = "Run the public gates, function allowlist goldens and shared strict policy checks against the SAP adapter."
+covers = ["REQ-04", "REQ-05", "REQ-06", "REQ-07"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [1]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/dialect-parser/sql-anywhere-profile-v1.md", "simple-rdbms-rest-api/dialect-parser/api-contract.md", "simple-rdbms-rest-api/dialect-parser/sql-anywhere-semantic-gates-v1.md", "simple-rdbms-rest-api/dialect-parser/crud-security-profile.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Qualify SAP SQL Anywhere"
+description = "Record offline corpus results and exact-build differential evidence. A test-environment operator supplies the authorized SAP engine and matching ODBC client."
+verify = "Check pinned fixture results and publish the manifest only for passing supported combinations."
+covers = ["REQ-08", "REQ-09"]
+invariants = ["INV-1", "INV-2"]
+after = [2]
+hitl = true
+risk = "high"
+context = ["simple-rdbms-rest-api/dialect-parser/sql-anywhere-profile-v1.md", "simple-rdbms-rest-api/bmad-output/corpus/sql-anywhere/manifest.jsonl"]
+refine = true

@@ -1,8 +1,27 @@
-# Simple RDBMS REST API Documentation
+# Simple RDBMS Documentation
 
-Use this index to find the database task you need and the contract that defines it. Start with the [project README](../README.MD) for the security boundary and first local run.
+Use this index to find the context, feature and capability you need. The repository holds the planned **data gateway** and the **legacy REST API**. Start with the [project README](../README.MD) for the product overview.
 
-## Database Access
+## Data gateway (planned)
+
+The data gateway is organized by bounded context. Each entry opens the context section, which lists its capabilities and status.
+
+| Context | Owns | Capabilities | Link |
+|---|---|---|---|
+| System Administration | System store, key ring, system mode, settings | Start with zero config; switch store; export/import; set system mode | [System Administration](gateway/README.md#system-administration) |
+| Connection Management | Target connections | Test a connection string; save and manage; search, filter and page; set environment and policy | [Connection Management](gateway/README.md#connection-management) |
+| Schema Catalog | Snapshots and annotations | Analyze; annotate with history; SDL and CSDL | [Schema Catalog](gateway/README.md#schema-catalog) |
+| Data Access | Query pipeline | GraphQL read/write; OData read/write; cursor pagination | [Data Access](gateway/README.md#data-access) |
+| Agent Access | MCP | Learn, validate, annotate; execute gated by system mode; API keys | [Agent Access](gateway/README.md#agent-access) |
+| Console | UI consumer of all contexts | Setup wizard, connections, schema explorer, playground, MCP install | [Console](gateway/README.md#console) |
+
+## Legacy: Simple RDBMS REST API
+
+These documents describe the existing service in `src/SimpleRDBMSRestfulAPI`. Their paths are unchanged.
+
+Use this index to find the database task you need and the contract that defines it. Start with the [legacy section of the project README](../README.MD#legacy-simple-rdbms-rest-api) for the security boundary and first local run.
+
+### Database Access
 
 A **target database** is a relational system a caller wants to inspect or query. A **connection ID** identifies a saved connection configuration and selects its engine adapter. Connection and data operations share that contract.
 
@@ -13,7 +32,7 @@ A **target database** is a relational system a caller wants to inspect or query.
   - [Raw SQL Query](DatabaseAccess.md#raw-sql-query) describes the request fields and execution boundary for caller-supplied SQL.
 - [Database Compatibility](DatabaseCompatibility.md) maps each operation to engine adapters and driver requirements.
 
-## Service Operations
+### Service Operations
 
 A **metadata database** is the PostgreSQL database used by the service at startup. Its privileges and lifecycle are separate from each target database. This section owns service setup and operator access.
 
@@ -24,12 +43,12 @@ A **metadata database** is the PostgreSQL database used by the service at startu
   - [Security Policy](../SECURITY.md) covers the deployment boundary and private reporting.
 - [Dashboard and Request History](ServiceOperations.md#dashboard-and-request-history) links the operator UI to its history routes and data-handling constraints.
 
-## Next Plans
+### Next Plans
 
-- [SQL Analysis](NextPlans.md#sql-analysis) tracks the proposed standalone PostgreSQL and SQL Anywhere analyzers and their delivery gates.
+- [SQL Analysis](NextPlans.md#sql-analysis-deferred) records the proposed standalone analyzers; this work is deferred and ignored (user decision 2026-12-14).
 - [Historical Proposals](NextPlans.md#historical-proposals) preserves the SQL Server, role-based access, logging, and earlier roadmap references with their recorded status.
 
-## Project References
+### Project References
 
 - [Project Documentation](ProjectDocumentation.md) maps the existing project paths to their authoritative capability documents.
 - [Project Overview](ProjectOverview.MD) preserves the earlier section links and points readers to current evidence.

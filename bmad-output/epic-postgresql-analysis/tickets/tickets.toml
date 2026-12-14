@@ -1,0 +1,55 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Parse PostgreSQL SQL offline"
+description = "Expose the common Analyze entry point for the pinned grammar and report exact roots and typed parse failures."
+verify = "Run the Story1 slice and compare the complete syntax oracle."
+covers = ["REQ-01", "REQ-02", "REQ-07"]
+invariants = ["INV-1", "INV-3", "INV-4"]
+after = []
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/dialect-parser/postgresql-profile-v1.md", "simple-rdbms-rest-api/dialect-parser/api-contract.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Report PostgreSQL query facts"
+description = "Map PostgreSQL AST nodes to scope, action, target, predicate, effect, placeholder and pagination facts."
+verify = "Run the Story2 slice and inspect scoped facts, predicates, and pagination."
+covers = ["REQ-03", "REQ-08", "REQ-09"]
+invariants = ["INV-1", "INV-4"]
+after = [1]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/dialect-parser/postgresql-profile-v1.md", "simple-rdbms-rest-api/dialect-parser/api-contract.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Evaluate the strict CRUD profile"
+description = "Evaluate required coverage and return reasons, preserving pattern suspicion separately from policy decisions."
+verify = "Run the Story3 slice and compare the CRUD oracle decisions and reasons."
+covers = ["REQ-04", "REQ-10", "REQ-05", "REQ-11"]
+invariants = ["INV-1", "INV-2"]
+after = [2]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/dialect-parser/postgresql-profile-v1.md", "simple-rdbms-rest-api/dialect-parser/api-contract.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Qualify the PostgreSQL adapter"
+description = "Record repeatable offline and version-matched isolated verification for the supported adapter profile."
+verify = "Run the full test suite and publish the pinned qualification outcome."
+covers = ["REQ-06", "REQ-12"]
+invariants = ["INV-1", "INV-2"]
+after = [3]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/dialect-parser/postgresql-profile-v1.md", "simple-rdbms-rest-api/dialect-parser/api-contract.md", "simple-rdbms-rest-api/bmad-output/corpus/postgresql/manifest.jsonl"]
+refine = true

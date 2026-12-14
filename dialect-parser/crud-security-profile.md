@@ -18,7 +18,7 @@ Evaluate proven prohibitions first, even when an unrelated area is incomplete. T
 
 For the first slice, `no_runtime_slots` satisfies the binding check on otherwise eligible statements with no embedded values and no bind sites. This is a proposed policy interpretation for static SQL with no runtime values. A parsed placeholder without authoritative complete binding evidence remains unverified.
 
-**Unrestricted writes.** The strict reference profile rejects UPDATE and DELETE when the target predicate is absent or proven always true. A conditional predicate can still affect an unknown number of rows. Keep impact, binding and authorization evidence independent.
+**Unrestricted writes:** `DELETE FROM users`, `UPDATE users SET role='admin'`, and `UPDATE ... WHERE TRUE` are CRUD but have materially different effect from DDL. The strict reference profile rejects writes with absent predicates or proven tautology. A nontrivial `WHERE` does not prove bounded impact, tenancy or authorization; report `potential_unbounded` when cardinality cannot be established. The requested prohibition of DDL and lack of parameterization still apply independently. No one should infer that parameterized `UPDATE users SET role=@role` is therefore acceptable: it is an unrestricted write.
 
 Root `SELECT` is not automatically read-only: PostgreSQL `SELECT INTO` creates a table, and MySQL `SELECT INTO OUTFILE` can write a file. Each dialect adapter must inspect clauses and nested statements, rejecting definition or non-CRUD effects even when the root action is `SELECT`. Sources: [PostgreSQL SELECT INTO](https://www.postgresql.org/docs/18/sql-selectinto.html), [MySQL SELECT INTO](https://dev.mysql.com/doc/refman/8.4/en/select-into.html).
 

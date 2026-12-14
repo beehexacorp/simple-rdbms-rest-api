@@ -18,7 +18,6 @@ log*.txt
 .gemini
 .github/chatmodes
 .windsurf
-CLAUDE.md
 web-bundles
 **/*codebase.xml
 **/*codebase.stats.md
@@ -28,3 +27,6 @@ __pycache__/
 
 # Local mounted secrets
 **/hss-secrets/
+
+# Claude Code: personal instructions (shared ones live in AGENTS.md via CLAUDE.md)
+CLAUDE.local.md

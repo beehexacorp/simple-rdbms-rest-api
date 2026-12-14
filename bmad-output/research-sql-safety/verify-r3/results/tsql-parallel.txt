@@ -1,0 +1,6 @@
+Fri Dec 11 08:20:41 AM UTC 2026
+tsql inputs=2000 corpus=60 synthetic=1940 withErrors=582 cpus=20
+tsql mode=shared iterations=10 parses=20000 divergences=0 exceptions=0 wallMs=1779
+tsql mode=perThread iterations=10 parses=20000 divergences=0 exceptions=0 wallMs=1660
+tsql mode=perCall iterations=10 parses=20000 divergences=0 exceptions=0 wallMs=1413
+tsql mode=sharedParser+sharedGenerator iterations=10 parses=20000 divergences=0 exceptions=0

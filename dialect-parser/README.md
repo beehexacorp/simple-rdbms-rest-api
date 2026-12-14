@@ -14,9 +14,9 @@ Status: **research draft**, 2026-12-10. This is an implementation contract propo
 | Inspect offline parser evidence | [Parser probe](parser-probe.md) |
 | Review primary research and design implications | [Deep research findings](research-findings.md) |
 | Implement an initial dialect | [PostgreSQL 18.6](postgresql-profile-v1.md) · [SAP SQL Anywhere 17.0 SP01](sql-anywhere-profile-v1.md) |
-| Measure parser coverage with profile SQL | [Fixture sources](../corpus/README.md) |
+| Measure parser coverage with profile SQL | [Templates corpus](../corpus/README.md) |
 | Verify adapters against the shared contract | [Adapter conformance](adapter-conformance.md) · [PostgreSQL gates](postgresql-semantic-gates-v1.md) · [SQL Anywhere gates](sql-anywhere-semantic-gates-v1.md) |
 
 User request: standalone, consistently callable `beehexa.sql_secure.dialect.*` packages, accepting SQL and returning detailed facts, with no execution decision in libraries. Initial language is an assumption: .NET is a plausible first binding because the existing API is .NET; package identities and public casing remain proposals, not registered packages. The first implementation tranche includes PostgreSQL and SAP SQL Anywhere. Each has a separate release qualification gate. Follow the same contract and conformance tests for every dialect.
 
-The [current API security considerations](../README.MD#security-considerations) describe the existing service boundary. These adapter specifications cover standalone analysis and its offline qualification.
+The previous session reported that PostgreSQL test statements including DELETE, TRUNCATE, comment-obfuscated DROP TABLE, DROP SCHEMA CASCADE and unrestricted UPDATE succeeded; this document does not independently reproduce them. Existing [BaseDataHelper.cs](../src/SimpleRDBMSRestfulAPI/Helpers/RDBMS/BaseDataHelper.cs) passes query text and converted parameters to Dapper. This is context only; modifying consumers is out of scope.

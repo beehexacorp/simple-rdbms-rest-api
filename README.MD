@@ -1,10 +1,33 @@
 # Simple RDBMS RESTful API
 
+This repository holds two products for internal integration and operations teams that need HTTP access to existing relational databases:
+
+| Product | What it does | Status |
+|---|---|---|
+| **Simple RDBMS data gateway** | Stores target connections encrypted on the machine, learns each schema, and serves single-table reads and writes through GraphQL and OData with cursor pages (max 1,000 rows, 30 s per command). A console manages connections, schema notes, a query playground and AI-agent (MCP) access; agents execute only where the system mode allows. Runs with zero configuration on a built-in SQLite store. | Planned (priority 1) — `gateway/`, `console/` |
+| **Simple RDBMS REST API (legacy)** | Registers connections and runs entity queries, table CRUD and trusted raw SQL over HTTP, with a request-history dashboard. | Available — `src/SimpleRDBMSRestfulAPI` (unchanged by the gateway work) |
+
+## Documentation index
+
+Documentation follows the route **context → feature → capability**. Start at the [documentation index](docs/README.md).
+
+| Bounded context | Capabilities | Documentation |
+|---|---|---|
+| System Administration | Zero-config start, system store switch, key ring, system mode, settings, export/import | [Data gateway › System Administration](docs/gateway/README.md#system-administration) |
+| Connection Management | Test, save, search and filter connections; environment and policy | [Data gateway › Connection Management](docs/gateway/README.md#connection-management) |
+| Schema Catalog | Analyze schemas, annotate tables and columns, SDL/CSDL | [Data gateway › Schema Catalog](docs/gateway/README.md#schema-catalog) |
+| Data Access | GraphQL and OData reads and writes, cursor pagination | [Data gateway › Data Access](docs/gateway/README.md#data-access) |
+| Agent Access | MCP tools, API keys, execution rule | [Data gateway › Agent Access](docs/gateway/README.md#agent-access) |
+| Console | Setup wizard, connections, schema explorer, playground, MCP install | [Data gateway › Console](docs/gateway/README.md#console) |
+| Legacy REST API | Connections, schema discovery, entity query and CRUD, raw SQL, operations, compatibility | [Legacy section below](#legacy-simple-rdbms-rest-api) · [Legacy docs](docs/README.md#legacy-simple-rdbms-rest-api) |
+
+## Legacy: Simple RDBMS REST API
+
 <a id="introduction"></a>
 
 Simple RDBMS REST API lets internal integration and operations teams connect applications to existing relational databases through HTTP. Register a database connection, use its ID to browse or query data, and inspect service activity in the dashboard.
 
-## Security Considerations
+### Security Considerations
 
 Run the service on a private network for trusted operators. See the [security policy](SECURITY.md) for deployment guidance and private vulnerability reporting. Restrict access through your organization's VPN, tunnel, or network controls. The current API has no built-in application authentication, and its SQL filter does not reliably enforce a CRUD-only boundary. Give each target database connection the minimum permissions it needs. Treat request logs and the dashboard as sensitive because logs can contain request and response data, including credentials.
 
@@ -13,7 +36,7 @@ Run the service on a private network for trusted operators. See the [security po
 <a id="windows-iis-or-windows-service"></a>
 <a id="linuxmacos-nginx"></a>
 
-## Quick Start
+### Quick Start
 
 Use the [PostgreSQL demo](examples/postgresql/README.md) to run the API and a disposable database on your machine. From the repository root:
 
@@ -29,7 +52,7 @@ For a contributor setup, follow [Run from Source](docs/ServiceOperations.md#run-
 <a id="key-features"></a>
 <a id="api-endpoints"></a>
 
-## What You Can Do
+### What You Can Do
 
 | Capability | Where to start |
 |---|---|
@@ -39,19 +62,19 @@ For a contributor setup, follow [Run from Source](docs/ServiceOperations.md#run-
 | <a id="2-sql-query"></a>Submit trusted SQL | [Use the raw SQL request contract](docs/DatabaseAccess.md#raw-sql-query) |
 | <a id="3-dashboard"></a>Monitor the service | [Open the dashboard and read request history](docs/ServiceOperations.md#dashboard-and-request-history) |
 
-## Database Compatibility
+### Database Compatibility
 
 The service registers PostgreSQL, SQL Server, SAP SQL Anywhere, MySQL, and Oracle. Check the [engine-by-capability matrix](docs/DatabaseCompatibility.md) for implemented paths, gaps, and driver requirements before choosing an endpoint.
 
 <a id="table-of-contents"></a>
 
-## Documentation
+### Documentation
 
 Start with the [documentation index](docs/README.md) to find API entry points, deployment settings, compatibility, and implementation references.
 
-## Next Plans
+### Next Plans
 
-The proposed standalone SQL analyzer starts with **PostgreSQL 18.6** and **SAP SQL Anywhere 17.0 SP01**. The design separates dialect analysis and its CRUD evaluation from execution decisions in the REST API. See the [plan and qualification gates](docs/NextPlans.md).
+The **Simple RDBMS data gateway** is priority 1; the dialect order is Firebird → SAP SQL Anywhere → PostgreSQL → MySQL → MariaDB → SQL Server 2012 and later → SQL Server 2008. SQL Analysis is deferred (2026-12-14) and kept for reference only. See [Next Plans](docs/NextPlans.md).
 
 ## Contributing
 

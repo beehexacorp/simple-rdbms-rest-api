@@ -2,25 +2,25 @@
 
 Status: research-backed design, 2026-12-10. These rules produce evidence and a `SUSPECT` classification when a pattern matches. They are not yet implemented, tested, scored or exhaustive. Family categories use the taxonomy in [Halfond, Viegas and Orso, 2006](https://sites.cc.gatech.edu/fac/Alex.Orso/papers/halfond.viegas.orso.ISSSE06.pdf), with attack-surface and retrieval modes from the [OWASP Testing Guide](https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/07-Injection/05-SQL_Injection). Each rule records version, dialect applicability, preconditions, pattern, confidence in **match**, not probability of malicious intent, and caveats. Apply CRUD profile rejection independently.
 
-| Rule | Technique and proposed token/AST condition | Detection input and gap |
-|---|---|--- |
-| `PAT-BOOL-01` | Tautology: predicate includes proven TRUE disjunction or `WHERE TRUE`. | AST + conservative constant folding; may be intentional and nullable semantics matter. |
-| `PAT-BOOL-02` | Conditional logic placed after literal/parameter with `OR` or `AND`, abnormal compared with trusted template. | AST plus template or taint; without it pattern is weak. |
-| `PAT-UNION-01` | UNION operation reaches a source not in trusted template. | AST scope + template; legitimate reporting UNION is common. |
-| `PAT-STACK-01` | Additional statement in a batch or divergence from trusted single-statement template. | Lexer/parser batch plus actual driver behavior. |
-| `PAT-ERROR-01` | Suspicious casts or error-producing expressions in a template slot. | AST, dialect catalog, provenance; actual exception and response need runtime information. |
-| `PAT-INFER-01` | Boolean inference: database metadata/extraction function combined with predicate or paired variations. | AST plus request sequence/template to establish comparison; individual query can be legitimate. |
-| `PAT-TIME-01` | Delay-related function call or conditional wait. | AST and dialect-qualified function identity; legitimate use and effect depend on database. |
-| `PAT-ENC-01` | Alternate character encoding or conversion hiding keywords or fragments. | lexical state, dialect function semantics, data-flow; do not decode actual SQL more times than engine does. |
-| `PAT-COMMENT-01` | Comment interrupts executable keyword sequence or masks trailing code, or executable version comment alters code. | dialect lexer plus exact mode/version; normal comments are common. |
-| `PAT-DYNAMIC-01` | Dynamic SQL construction/evaluation inside routine or anonymous block. | AST identifies invocation, not opaque runtime body; mark unknown and non-CRUD. |
-| `PAT-SECOND-01` | Stored value later becomes executable SQL. | taint across write, storage and later code sink, not inferable from one submitted statement. |
-| `PAT-OOB-01` | Network/file/external-access function in suspicious position. | qualified routine identity, catalog, privileges and taint; function name alone inadequate. |
-| `PAT-IDENT-01` | Untrusted structural identifier, operator, sort direction or SQL fragment. | provenance and fixed trusted structural choices; bind placeholders do not represent identifiers. |
-| `PAT-QUOTE-01` | Input breaks literal boundary and introduces code/comment. | trusted template plus byte-accurate provenance and lexical state; same complete SQL can be legitimate. |
-| `PAT-HTTP-01` | HTTP parameter pollution or fragmentation recombines pieces before SQL. | upstream request reconstruction + taint; SQL-only library cannot establish HTTP history. |
+| Rule | Technique and proposed token/AST condition | Detection input and gap | Required example |
+|---|---|---|---|
+| `PAT-BOOL-01` | Tautology: predicate includes proven TRUE disjunction or `WHERE TRUE`. | AST + conservative constant folding; may be intentional and nullable semantics matter. | `bool-or`, `bool-update-true` |
+| `PAT-BOOL-02` | Conditional logic placed after literal/parameter with `OR` or `AND`, abnormal compared with trusted template. | AST plus template or taint; without it pattern is weak. | `blind-predicate`, `crud-04` |
+| `PAT-UNION-01` | UNION operation reaches a source not in trusted template. | AST scope + template; legitimate reporting UNION is common. | `union-query`, `union-ordered` |
+| `PAT-STACK-01` | Additional statement in a batch or divergence from trusted single-statement template. | Lexer/parser batch plus actual driver behavior. | `stack-delete`, `crud-13` |
+| `PAT-ERROR-01` | Suspicious casts or error-producing expressions in a template slot. | AST, dialect catalog, provenance; actual exception and response need runtime information. | `error-cast` |
+| `PAT-INFER-01` | Boolean inference: database metadata/extraction function combined with predicate or paired variations. | AST plus request sequence/template to establish comparison; individual query can be legitimate. | `blind-predicate` |
+| `PAT-TIME-01` | Delay-related function call or conditional wait. | AST and dialect-qualified function identity; legitimate use and effect depend on database. | `time-pg` |
+| `PAT-ENC-01` | Alternate character encoding or conversion hiding keywords or fragments. | lexical state, dialect function semantics, data-flow; do not decode actual SQL more times than engine does. | add per-dialect fixtures before declaring coverage |
+| `PAT-COMMENT-01` | Comment interrupts executable keyword sequence or masks trailing code, or executable version comment alters code. | dialect lexer plus exact mode/version; normal comments are common. | `lex-drop-comment`, `lex-mysql-version` |
+| `PAT-DYNAMIC-01` | Dynamic SQL construction/evaluation inside routine or anonymous block. | AST identifies invocation, not opaque runtime body; mark unknown and non-CRUD. | `dynamic-pg` |
+| `PAT-SECOND-01` | Stored value later becomes executable SQL. | taint across write, storage and later code sink, not inferable from one submitted statement. | `second-value` as an unknown, add paired lifecycle test |
+| `PAT-OOB-01` | Network/file/external-access function in suspicious position. | qualified routine identity, catalog, privileges and taint; function name alone inadequate. | `oob-func` as unknown |
+| `PAT-IDENT-01` | Untrusted structural identifier, operator, sort direction or SQL fragment. | provenance and fixed trusted structural choices; bind placeholders do not represent identifiers. | `identifier-order`; add tainted/allowlisted pairs |
+| `PAT-QUOTE-01` | Input breaks literal boundary and introduces code/comment. | trusted template plus byte-accurate provenance and lexical state; same complete SQL can be legitimate. | add paired templates and binding evidence |
+| `PAT-HTTP-01` | HTTP parameter pollution or fragmentation recombines pieces before SQL. | upstream request reconstruction + taint; SQL-only library cannot establish HTTP history. | separate integration corpus needed |
 
-[libinjection](https://github.com/libinjection/libinjection) supplies a token fingerprint detector suitable for candidate evaluation, not an engine-specific grammar or validated probability of safety. Its match, if integrated, must be a separately attributed signal and tested against benign full queries, exact engine modes and license; no integration is selected.
+The OWASP [SQL injection bypass examples](https://owasp.org/www-community/attacks/SQL_Injection_Bypassing_WAF) discuss encodings and input fragmentation; use them as research leads, not evidence that this SQL-only adapter sees prior HTTP transformations. [libinjection](https://github.com/libinjection/libinjection) supplies a token fingerprint detector suitable for candidate evaluation, not an engine-specific grammar or validated probability of safety. Its match, if integrated, must be a separately attributed signal and tested against benign full queries, exact engine modes and license; no integration is selected.
 
 ## Intended-rule comparison and data provenance
 

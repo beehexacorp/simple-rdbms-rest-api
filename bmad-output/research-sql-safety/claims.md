@@ -1,0 +1,52 @@
+---
+topic: SQL dialect analysis and injection detection
+type: technical and academic-lit
+decision: design common standalone SQL analysis adapters
+preset: deep
+created: 2026-12-10T10:51
+---
+
+- (decision) User explicitly requests independent deep research, CRUD-only policy, reject DDL and unverified parameterization; prioritize standalone libraries and a common adapter contract.
+- (decision) User explicitly requests autonomous research and no further confirmation; proceed with breadth-first technical and academic research.
+- (source) Primary sources reviewed: PostgreSQL, MySQL, MariaDB and SqlClient documentation; AMNESIA, SQLCHECK, CANDID, DIGLOSSIA and SQL injection taxonomy; source digests saved in digests/.
+- (event) Research digests saved for dialect parsers, academic injection techniques and verification; untested limitations documented in repository specification.
+- (event) Version-matched PostgreSQL 18.6 isolated experiment completed 16 of 16 assertions, with Npgquery 1.2.0 and Npgsql 9.0.4. Source and results are in postgresql-18.6-probe/.
+- (claim) status=verified 2026-12-10: Gudu .NET 4.1.0.20 dbvsqlanywhere is present in metadata and its parser constructor throws NotSupportedException. Its Sybase mode and ScriptDOM 180.154.0 misinterpret SQL Anywhere FIRST; see sql-anywhere-parser-probe/README.md.
+- (claim) status=unverified 2026-12-10: Exact SAP SQL Anywhere 17.0 SP01 server build and ODBC driver differential await authorized test assets; the starting profile is in sql-anywhere-profile-v1.md.
+- (decision) 2026-12-10: Include a standalone SAP SQL Anywhere 17.0 SP01 adapter alongside PostgreSQL in the first implementation tranche. Build a bounded .NET compiler pending separate exact SAP engine and ODBC qualification.
+- (decision) 2026-12-11 Deepen (user-approved option A, refocused): no product code change. Build an offline PostgreSQL 18.6 POC (Npgquery AST + strict CRUD evaluator) to measure capability on 18 conformance, 40 technique, 32 corpus cases and 1,696 static template fixtures: decision agreement, false-reject rate by diagnostic, latency p50/p95/p99, allocation. Compare fingerprint template-allowlist algorithm. Web dimension: optimal algorithms for structural injection detection, tautology/predicate evaluation and AST effect closure.
+- (decision) Plan gate treated as approved by user's 'ok' on option A plus refocus; SAP SQL Anywhere POC deferred as open question.
+- (decision) 2026-12-11 User adds SQL Server (MSSQL) to the plan: POC with Microsoft.SqlServer.TransactSql.ScriptDom analyzer + same strict CRUD evaluator on 60 SQL Server template fixtures and applicable injection cases; MSSQL becomes a dialect in architecture and epic correct-course.
+- (source) 2026-12-11 algorithms-r1-1: 15 claims (SQLGuard, AMNESIA, SQLCHECK, libinjection, pg_query fingerprint, VeriEQL/EQUITAS, PostgreSQL WITH/volatility docs, libpg_query thread model, pgsqlparser, matklad Pratt, ParserFuzz)
+- (source) 2026-12-11 mssql-and-gaps-r2-1: 23 claims, 14 sources (ScriptDom 180.154.0 repo/NuGet, Microsoft Learn sp_executesql/GO/QUOTED_IDENTIFIER/xp_cmdshell/OPENROWSET, Dapper README, CANDID, Halfond 2006, Pejo-Kapui 2023, SQLSolver, VeriEQL)
+- (claim) ref=[101] status=verified class=implementation pub=2026-11 — Dapper rewrites SQL text for 'in @Ids' list expansion and inlines {=name} literal values; analysis must run on the post-expansion command text.
+- (claim) ref=[102] status=verified class=implementation pub=2026-11 — ScriptDom 180.154.0 (2026-11-13, MIT, net8.0) exposes TSql80..TSql160 parsers with QuotedIdentifier option; thread safety and performance unpublished.
+- (claim) ref=[103] status=unverified class=performance pub=2005-01 — Template/parse-tree structural validation (SQLGuard ~3ms, AMNESIA <1ms, SQLCHECK 0 FP/FN) self-reported, no independent replication found.
+- (claim) ref=[104] status=verified class=theory pub=2024-01 — General SQL predicate equivalence is undecidable; no dedicated always-true WHERE detector found; constant folding under 3VL with fail-closed is the design inference.
+- (event) ref=[201] status=verified class=capability pub=2026-12 — PostgreSQL POC (Npgquery 1.2.0, .NET 8.0.34) matches 18/18 CRUD conformance decisions (poc-crud-analyzer/results/conformance.json).
+- (event) ref=[202] status=verified class=capability pub=2026-12 — Strict profile rejects 76.7% (1,306/1,702) of static HexaSync PostgreSQL templates; 1,247 solely for inline literals; no template uses $n placeholders (results/templates.json).
+- (event) ref=[203] status=verified class=capability pub=2026-12 — Literals relaxed: reject 3.5%, indeterminate 40.8% (730 due to unresolved function effects); with assumed pure-function allowlist allow 94.1%.
+- (event) ref=[204] status=verified class=performance pub=2026-12 — Single-thread parse+analyze+evaluate p50 159us p95 640us p99 1.37ms, 21.5KB managed alloc/op; parallel 20 cores ~37-46k stmt/s, ~20.7% GC time; native parse 27% of samples, analyzer walk ~5%.
+- (event) ref=[205] status=verified class=algorithm pub=2026-12 — pg_query fingerprint: 1,696 templates -> 1,158 fingerprints; detects OR/UNION/stacked breakouts but not comment truncation or constant-only changes (AND 1=1 vs 1=2); complement, not replacement.
+- (claim) ref=[201] status=verified class=capability pub=2026-12 — PostgreSQL POC (Npgquery 1.2.0, .NET 8.0.34) matches 18/18 CRUD conformance decisions (poc-crud-analyzer/results/conformance.json).
+- (claim) ref=[202] status=verified class=capability pub=2026-12 — Strict profile rejects 76.7% (1,306/1,702) of static HexaSync PostgreSQL templates; 1,247 solely for inline literals; no template uses $n placeholders (results/templates.json).
+- (claim) ref=[203] status=verified class=capability pub=2026-12 — Literals relaxed: reject 3.5%, indeterminate 40.8% (730 due to unresolved function effects); with assumed pure-function allowlist allow 94.1%.
+- (claim) ref=[204] status=verified class=performance pub=2026-12 — Single-thread parse+analyze+evaluate p50 159us p95 640us p99 1.37ms, 21.5KB managed alloc/op; parallel 20 cores ~37-46k stmt/s, ~20.7% GC time; native parse 27% of samples, analyzer walk ~5%.
+- (claim) ref=[205] status=verified class=algorithm pub=2026-12 — pg_query fingerprint: 1,696 templates -> 1,158 fingerprints; detects OR/UNION/stacked breakouts but not comment truncation or constant-only changes (AND 1=1 vs 1=2); complement, not replacement.
+- (event) 2026-12-11 Entries ref 201-205 above were mis-typed as event; re-logged as claims.
+- (decision) 2026-12-11 User: keep the strict CRUD profile (inline literals rejected). HexaSync templates are reference input only; no template change is required in this phase.
+- (decision) 2026-12-11 User: functions use a versioned per-dialect allowlist of built-in non-writing functions verified from official docs/catalog; functions outside it yield indeterminate.
+- (claim) ref=[301] status=verified class=capability pub=2026-12 — SQL Server POC (ScriptDom 180.154.0, TSql160, QUOTED_IDENTIFIER ON) matched 50/50 POC-authored cases; strict profile rejects 40/60 (67%) trusted MSSQL templates: 27 multi-statement (write then SELECT id), 22 inline literals; no DDL/hints/external I/O.
+- (claim) ref=[302] status=verified class=performance pub=2026-12 — ScriptDom parse+analyze+evaluate median 116us/316us/3.0ms for 45B/180B/1,463B on a 1 GHz-limited host; 39-347KB alloc/op; ~11 internal first-chance exceptions per op; 36% GC time workstation GC; parser construction ~30ns.
+- (claim) ref=[303] status=verified class=algorithm pub=2026-12 — T-SQL placeholders are @name VariableReference, indistinguishable from DECLARE variables in AST; binding evidence must match by name. QUOTED_IDENTIFIER setting changes the decision.
+- (claim) ref=[401] status=verified class=implementation pub=2026-12 — ScriptDom TSql160Parser is safe for concurrent Parse (only readonly field; new lexer/parser per call, TSqlParser.cs:24-29,340); 100k parallel parses x4 modes: 0 divergences (verify-r3).
+- (claim) ref=[402] status=verified class=implementation pub=2026-12 — libpg_query 18.1.0 uses __thread memory contexts (mcxt.c:194-206); Npgquery 1.2.0 frees native results in finally (Npgquery.cs:458-480); 85,100 parallel calls 0 divergences; RSS plateaus after 200k parses (+3.2MB).
+- (claim) ref=[403] status=verified class=implementation pub=2026-12 — Npgquery returns native parse failure as Error string, never throws; analyzer must treat Error as failure.
+- (claim) ref=[404] status=verified class=security pub=2026-12 — Current REST API path (BaseDataHelper.cs:28-36 Dictionary params -> Dapper DynamicParameters) honours {=name} literal replacement for numeric/bool values after analysis; analyzer must reject '{=' tokens or analyze post-expansion text. 'in @list' expansion unreachable today (arrays become strings, BaseDataHelper.cs:88-90).
+- (claim) ref=[405] status=verified class=implementation pub=2026-12 — Microsoft.Data.SqlClient 6.1.2 sends parameterized text as one sp_executesql RPC and unparameterized text as raw batch without splitting; multi-statement prevention belongs to the analyzer (server-side run untested).
+- (event) 2026-12-11 Deepen complete: research-sql-safety.md written; architecture, roadmap, PRD (PRD-07, PRD-08), spec index, hub README, NextPlans updated; 4 epics refined (PG 4/4, MSSQL 4/4 new, SAP 2/3, REST 2/2 new); lint 0, trace clean.
+- (claim) ref=[501] status=verified class=implementation pub=2026-12 — User-supplied gh-u14/sqlanywhere17 tarball is SQL Anywhere 17.0.11.7458 SP1 client-only installer (no dbsrv17/dbeng17); ClamAV 0 infected; Developer Edition license forbids transfer, so the GitHub copy is unlicensed redistribution; engine differential still needs a server build (sap-engine-r4/README.md).
+- (decision) 2026-12-11 User parks SAP SQL Anywhere until a support plan exists; adds Firebird (SQL Account by eStream) to scope.
+- (claim) ref=[601] status=unverified class=implementation pub=2020-09 — eStream wiki names Firebird 3.0 (3.0.4 installer) for SQL Account; current requirement, charset and dialect unconfirmed (digests/firebird-r1-1.md).
+- (claim) ref=[602] status=verified class=implementation pub=2026-12 — No .NET Firebird AST parser and no grammars-v4 Firebird grammar found; Firebird not in repo DbType; corpus has no Firebird SQL.
+- (claim) ref=[603] status=verified class=security pub=2026-12 — GEN_ID / NEXT VALUE FOR change sequences outside transaction control (FB5 reference); strict profile must deny them even inside SELECT.

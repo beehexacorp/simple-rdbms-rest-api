@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>SqlSafetyBench-20261211-150625</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.14.0, Fedora Linux 42 (Container Image)
+Intel Xeon Gold 6133 CPU 2.50GHz, 2 CPU, 80 logical and 40 physical cores
+.NET SDK 8.0.428
+  [Host]     : .NET 8.0.34 (8.0.3426.52217), X64 RyuJIT AVX-512F+CD+BW+DQ+VL
+  DefaultJob : .NET 8.0.34 (8.0.3426.52217), X64 RyuJIT AVX-512F+CD+BW+DQ+VL
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method        </th><th>Size</th><th>Mean </th><th>Error</th><th>StdDev</th><th>Median</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Allocated</th><th>Alloc Ratio</th>
+</tr>
+</thead><tbody><tr><td>ParseOnly</td><td>large</td><td>900.66 &mu;s</td><td>8.533 &mu;s</td><td>7.981 &mu;s</td><td>900.23 &mu;s</td><td>1.00</td><td>0.01</td><td>1.9531</td><td>41833 B</td><td>1.00</td>
+</tr><tr><td>ParseAnalyzeEvaluate</td><td>large</td><td>1,906.75 &mu;s</td><td>49.014 &mu;s</td><td>131.672 &mu;s</td><td>1,866.99 &mu;s</td><td>2.12</td><td>0.15</td><td>11.7188</td><td>177102 B</td><td>4.23</td>
+</tr><tr><td>Fingerprint</td><td>large</td><td>831.30 &mu;s</td><td>83.356 &mu;s</td><td>232.364 &mu;s</td><td>720.88 &mu;s</td><td>0.92</td><td>0.26</td><td>-</td><td>4489 B</td><td>0.11</td>
+</tr><tr><td>ParseOnly</td><td>median</td><td>97.68 &mu;s</td><td>3.627 &mu;s</td><td>10.465 &mu;s</td><td>92.83 &mu;s</td><td>1.01</td><td>0.15</td><td>0.2441</td><td>4410 B</td><td>1.00</td>
+</tr><tr><td>ParseAnalyzeEvaluate</td><td>median</td><td>184.71 &mu;s</td><td>3.667 &mu;s</td><td>5.816 &mu;s</td><td>185.25 &mu;s</td><td>1.91</td><td>0.20</td><td>1.2207</td><td>19652 B</td><td>4.46</td>
+</tr><tr><td>Fingerprint</td><td>median</td><td>70.26 &mu;s</td><td>1.392 &mu;s</td><td>3.763 &mu;s</td><td>70.95 &mu;s</td><td>0.73</td><td>0.08</td><td>-</td><td>648 B</td><td>0.15</td>
+</tr><tr><td>ParseOnly</td><td>small</td><td>60.36 &mu;s</td><td>0.982 &mu;s</td><td>1.008 &mu;s</td><td>60.48 &mu;s</td><td>1.00</td><td>0.02</td><td>0.1831</td><td>2896 B</td><td>1.00</td>
+</tr><tr><td>ParseAnalyzeEvaluate</td><td>small</td><td>136.14 &mu;s</td><td>2.696 &mu;s</td><td>4.035 &mu;s</td><td>136.72 &mu;s</td><td>2.26</td><td>0.08</td><td>0.9766</td><td>15970 B</td><td>5.51</td>
+</tr><tr><td>Fingerprint</td><td>small</td><td>39.62 &mu;s</td><td>0.559 &mu;s</td><td>0.523 &mu;s</td><td>39.67 &mu;s</td><td>0.66</td><td>0.01</td><td>-</td><td>472 B</td><td>0.16</td>
+</tr></tbody></table>
+</body>
+</html>

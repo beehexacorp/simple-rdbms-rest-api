@@ -1,0 +1,205 @@
+# Data gateway initiative: the 16 epics of the PRD Epic map (E01–E16), in build order (Decision Q1, 2026-12-14).
+# Table order is build order. `id` n is PRD epic E0n. Entry-level cross-epic prerequisites are pinned in each epic's tickets.toml as "<epic id>.<entry id>".
+
+[[epic]]
+id = 1
+slug = "epic-gw-r1-console-shell"
+title = "Console shell and BFF (R1)"
+description = "Operators open the console through the BFF and see that the gateway is up."
+covers = ["E01", "CAP-1"]
+okrs = ["OKR-1"]
+
+[[epic]]
+id = 2
+slug = "epic-gw-r2-system-store"
+title = "System store (R2)"
+description = "Operators run the gateway on a configured system store, with machine-bound secrets, system mode and settings."
+covers = ["E02", "CAP-2", "CAP-3", "CAP-4", "CAP-5"]
+okrs = ["OKR-1", "OKR-2", "OKR-3"]
+after = [{ epic = 1, needs = "the gateway solution and health API (story 1) and the console shell the System and Settings pages extend (story 2)" }]
+
+[[epic]]
+id = 3
+slug = "epic-gw-core-pipeline"
+title = "Core pipeline (Decisions P1, P6)"
+description = "Every GraphQL and OData request runs through one dialect-neutral pipeline, proven end to end on a fake dialect pack."
+covers = ["E03", "CAP-9", "CAP-10", "CAP-11"]
+okrs = ["OKR-2"]
+after = [{ epic = 1, needs = "the gateway solution and test projects the core projects join (story 1)" }]
+
+[[epic]]
+id = 4
+slug = "epic-gw-r3-connections"
+title = "Connections (R3)"
+description = "Developers test, save, manage, find and recover Firebird connections in the console."
+covers = ["E04", "CAP-6", "CAP-3", "CAP-5"]
+okrs = ["OKR-3"]
+after = [
+  { epic = 1, needs = "the console shell the Connections page lives in" },
+  { epic = 2, needs = "the system store, key ring, list kernel and read-through cache" },
+  { epic = 3, needs = "the dialect pack registry and contracts (story 1), the scripted ADO.NET doubles (story 7) and the fake dialect pack (story 8)" },
+]
+
+[[epic]]
+id = 5
+slug = "epic-gw-r4-schema-and-monitoring"
+title = "Schema and monitoring (R4)"
+description = "Developers see the analyzed schema, annotate it, read its SDL and CSDL, and watch live connection health and background jobs."
+covers = ["E05", "CAP-7", "CAP-8", "CAP-6", "CAP-5"]
+after = [
+  { epic = 2, needs = "store-ready, the list kernel and the read-through cache" },
+  { epic = 3, needs = "the contracts, translators and fake dialect pack the SDL, CSDL and endpoint wiring build on" },
+  { epic = 4, needs = "saved connections, the Connect stepper and the Connections page" },
+]
+
+[[epic]]
+id = 6
+slug = "epic-gw-r5-query"
+title = "Query (R5)"
+description = "Integrators query tables through GraphQL and OData with keyset cursors and a playground with Dry run."
+covers = ["E06", "CAP-10"]
+okrs = ["OKR-2"]
+after = [
+  { epic = 1, needs = "the console shell and the planned Playground page (story 2)" },
+  { epic = 2, needs = "system mode and settings for the playground badge (story 4)" },
+  { epic = 3, needs = "translators, validator, read generator, executor and the fake pack harness" },
+  { epic = 4, needs = "saved connections with their environment (story 3)" },
+  { epic = 5, needs = "the wired /graphql and /odata endpoints, $metadata and the dry run (story 2)" },
+]
+
+[[epic]]
+id = 7
+slug = "epic-gw-r6-mutations"
+title = "Mutations (R6)"
+description = "Integrators write and upsert rows through guarded GraphQL and OData mutations, and developers run them from the playground with no confirmation step."
+covers = ["E07", "CAP-11"]
+after = [
+  { epic = 3, needs = "validator, translators, write generator, executor and the fake pack harness" },
+  { epic = 6, needs = "the read endpoints and the playground the writes extend" },
+]
+
+[[epic]]
+id = 8
+slug = "epic-gw-r7-mcp-and-remaining"
+title = "MCP and remaining (R7)"
+description = "Agents learn, dry-run and execute through MCP under the system-mode rule; flagged store providers are verified."
+covers = ["E08", "CAP-12", "CAP-2", "CAP-5"]
+okrs = ["OKR-3"]
+after = [
+  { epic = 1, needs = "the console shell and the /mcp navigation entry (story 2)" },
+  { epic = 2, needs = "system mode, the store and its migrations" },
+  { epic = 4, needs = "connection environment and policy" },
+  { epic = 5, needs = "the dry run, annotations and the migrations the provider DDL goldens include" },
+  { epic = 7, needs = "the write pipeline the mutate tools reuse" },
+]
+
+[[epic]]
+id = 9
+slug = "epic-gw-dialect-firebird"
+title = "Firebird dialect pack (reference)"
+description = "Firebird connects, analyzes, reads and writes through its dialect pack, proven by golden SQL with mocked drivers."
+covers = ["E09", "CAP-13", "CAP-7", "CAP-10", "CAP-11"]
+okrs = ["OKR-2"]
+after = [
+  { epic = 3, needs = "contracts and registry, executor doubles, read and write generators, fake pack harness" },
+  { epic = 4, needs = "the neutral connect endpoint (story 1)" },
+  { epic = 5, needs = "analyze orchestration and SDL/CSDL generation" },
+  { epic = 6, needs = "the cursor codec (story 3)" },
+]
+
+[[epic]]
+id = 10
+slug = "epic-gw-dialect-sql-anywhere"
+title = "SAP SQL Anywhere dialect pack"
+description = "SAP SQL Anywhere connects, analyzes, reads and writes through its dialect pack, proven by golden SQL and the missing-client test."
+covers = ["E10", "CAP-13", "CAP-7", "CAP-10", "CAP-11"]
+okrs = ["OKR-2"]
+after = [
+  { epic = 3, needs = "contracts and registry, executor doubles, read and write generators, fake pack harness" },
+  { epic = 4, needs = "the neutral connect endpoint (story 1)" },
+  { epic = 5, needs = "analyze orchestration and SDL/CSDL generation" },
+  { epic = 6, needs = "the cursor codec (story 3)" },
+  { epic = 9, needs = "the reference pack part before this pack's same part (PRD Epic map, Decision O1 order)" },
+]
+
+[[epic]]
+id = 11
+slug = "epic-gw-dialect-postgresql"
+title = "PostgreSQL dialect pack"
+description = "PostgreSQL connects, analyzes, reads and writes through its dialect pack, proven by golden SQL on PostgreSQL 19 first."
+covers = ["E11", "CAP-13", "CAP-7", "CAP-10", "CAP-11"]
+okrs = ["OKR-2"]
+after = [
+  { epic = 3, needs = "contracts and registry, executor doubles, read and write generators, fake pack harness" },
+  { epic = 4, needs = "the neutral connect endpoint (story 1)" },
+  { epic = 5, needs = "analyze orchestration and SDL/CSDL generation" },
+  { epic = 6, needs = "the cursor codec (story 3)" },
+  { epic = 10, needs = "the previous pack's same part (PRD Epic map, Decision O1 order)" },
+]
+
+[[epic]]
+id = 12
+slug = "epic-gw-dialect-mysql"
+title = "MySQL dialect pack"
+description = "MySQL connects, analyzes, reads and writes through its dialect pack, proven by golden SQL."
+covers = ["E12", "CAP-13", "CAP-7", "CAP-10", "CAP-11"]
+okrs = ["OKR-2"]
+after = [
+  { epic = 3, needs = "contracts and registry, executor doubles, read and write generators, fake pack harness" },
+  { epic = 4, needs = "the neutral connect endpoint (story 1)" },
+  { epic = 5, needs = "analyze orchestration and SDL/CSDL generation" },
+  { epic = 6, needs = "the cursor codec (story 3)" },
+  { epic = 11, needs = "the previous pack's same part (PRD Epic map, Decision O1 order)" },
+]
+
+[[epic]]
+id = 13
+slug = "epic-gw-dialect-mariadb"
+title = "MariaDB dialect pack"
+description = "MariaDB connects, analyzes, reads and writes through its own dialect pack, proven by golden SQL and the version-detection tests."
+covers = ["E13", "CAP-13", "CAP-7", "CAP-10", "CAP-11"]
+okrs = ["OKR-2"]
+after = [
+  { epic = 3, needs = "contracts and registry, executor doubles, read and write generators, fake pack harness" },
+  { epic = 4, needs = "the neutral connect endpoint (story 1)" },
+  { epic = 5, needs = "analyze orchestration and SDL/CSDL generation" },
+  { epic = 6, needs = "the cursor codec (story 3)" },
+  { epic = 12, needs = "the MySQL connection provider, error map, schema reader, type mapper, read syntax and write forms MariaDB reuses" },
+]
+
+[[epic]]
+id = 14
+slug = "epic-gw-dialect-sql-server"
+title = "SQL Server 2012+ dialect pack"
+description = "SQL Server 2012 and later connects, analyzes, reads and writes through its dialect pack, proven by golden SQL."
+covers = ["E14", "CAP-13", "CAP-7", "CAP-10", "CAP-11"]
+okrs = ["OKR-2"]
+after = [
+  { epic = 3, needs = "contracts and registry, executor doubles, read and write generators, fake pack harness" },
+  { epic = 4, needs = "the neutral connect endpoint (story 1)" },
+  { epic = 5, needs = "analyze orchestration and SDL/CSDL generation" },
+  { epic = 6, needs = "the cursor codec (story 3)" },
+  { epic = 13, needs = "the previous pack's same part (PRD Epic map, Decision O1 order)" },
+]
+
+[[epic]]
+id = 15
+slug = "epic-gw-dialect-sql-server-2008"
+title = "SQL Server 2008 / 2008 R2 dialect pack"
+description = "SQL Server 2008 and 2008 R2 work as the 2008 variant of the SQL Server pack, proven by golden SQL with the 2008 disallow list."
+covers = ["E15", "CAP-13", "CAP-7", "CAP-10", "CAP-11"]
+okrs = ["OKR-2"]
+after = [
+  { epic = 3, needs = "contracts and registry, executor doubles, read and write generators, fake pack harness" },
+  { epic = 4, needs = "the neutral connect endpoint (story 1)" },
+  { epic = 5, needs = "analyze orchestration and SDL/CSDL generation" },
+  { epic = 6, needs = "the cursor codec (story 3)" },
+  { epic = 14, needs = "the SQL Server 2012+ connection provider, schema reader, error mapper and syntax this variant extends" },
+]
+
+[[epic]]
+id = 16
+slug = "epic-gw-dialect-oracle"
+title = "Oracle dialect pack (placeholder)"
+description = "Placeholder only: ignored until the user brings Oracle back (Decision O1, PRD OQ-5); not refined and not scheduled."
+covers = ["E16"]

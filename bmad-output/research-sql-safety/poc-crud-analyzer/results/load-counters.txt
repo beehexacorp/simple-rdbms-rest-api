@@ -1,0 +1,2 @@
+pid=183049 load start statements=1702
+parallel parse+analyze+evaluate: 1473932 stmts in 40.0s = 36825 stmt/s

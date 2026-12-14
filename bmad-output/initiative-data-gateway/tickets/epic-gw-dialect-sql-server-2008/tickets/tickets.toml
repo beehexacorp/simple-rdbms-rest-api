@@ -1,0 +1,61 @@
+next_id = 9
+
+[[entry]]
+id = 6
+type = "story"
+title = "Connect to SQL Server 2008 and 2008 R2"
+description = "A developer tests and saves a SQL Server 2008 or 2008 R2 connection and sees its version with an End of support notice that never blocks work. A TLS failure explains which server builds support TLS 1.2."
+verify = "POST /api/v1/connect with a mocked driver returning 10.50 returns serverGeneration=2008, limitStyle=top, supportsOffsetFetch=false and the end-of-support notice; a mocked handshake failure returns connect-tls-failed with the hint naming the TLS 1.2 builds."
+covers = ["REQ-01"]
+okrs = []
+invariants = ["INV-19"]
+after = ["3.1", "3.7", "4.1", "14.6"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/01-connections.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/08-bff-and-client.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/10-minimal-api-catalog.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/sql-server.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/sql-server-2008.md"]
+refine = true
+
+[[entry]]
+id = 1
+type = "story"
+title = "Analyze SQL Server 2008 / 2008 R2"
+description = "A developer analyzes a SQL Server 2008 or 2008 R2 database with the same reader and type map as 2012+ and gets the same snapshot, SDL and CSDL. The catalog SQL uses nothing that 2008 lacks."
+verify = "With a mocked SQL Server 2008 R2 connection, the 2012+ catalog SQL runs unchanged except the columns query without generated_always_type, no catalog text contains a 2012-only construct, and the raw catalog, summary, fingerprint, SDL and CSDL equal the 2012+ goldens without the json column."
+covers = ["REQ-02"]
+okrs = []
+invariants = ["INV-7"]
+after = [6, "5.3", "5.2", "14.1"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/sql-server-2008.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/sql-server.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-sql-server-2008.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/06-analyze-and-annotations.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/12-background-jobs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md"]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Read SQL for SQL Server 2008 / 2008 R2"
+description = "GraphQL and OData reads on a SQL Server 2008 or 2008 R2 server compile to the same golden SQL as 2012+, and a token guard proves that no generated statement uses a construct 2008 lacks."
+verify = "Every SQL Server 2012+ read golden, rerun with a SQL Server 2008 R2 server, produces the same SQL and parameters through V2008, and no generated statement contains a token that SQL Server 2008 lacks."
+covers = ["REQ-03", "REQ-05"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-4"]
+after = [1, "3.5", "3.8", "6.3", "14.7"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/sql-server-2008.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/sql-server.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-sql-server-2008.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/05-cursor-pagination.md"]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Write SQL and errors for SQL Server 2008 / 2008 R2"
+description = "GraphQL mutations and OData key writes on a SQL Server 2008 or 2008 R2 server compile to the same golden batches as 2012+, identity keys included, and never use MERGE. Driver errors map to the same registry codes as on 2012+."
+verify = "Every SQL Server 2012+ write golden, rerun with a SQL Server 2008 R2 server, produces the same batch, parameters and return strategy; no write statement contains MERGE or another token 2008 lacks; mocked 2008 driver errors map to the same codes as 2012+."
+covers = ["REQ-04"]
+okrs = []
+invariants = ["INV-4", "INV-12", "INV-13", "INV-14"]
+after = [7, "3.6", "3.7", "14.8"]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/sql-server-2008.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/dialects/sql-server.md", "simple-rdbms-rest-api/bmad-output/research-data-gateway/digests/dialect-sql-server-2008.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/02-query-ir-and-dialects.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/03-graphql.md", "simple-rdbms-rest-api/bmad-output/arch-data-gateway/detail-design/04-odata.md"]
+refine = true

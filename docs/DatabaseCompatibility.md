@@ -16,7 +16,7 @@ Choose the target engine for the operation you need. This matrix describes imple
 - [Adapter methods and shared execution](../src/SimpleRDBMSRestfulAPI/Helpers/RDBMS)
 - [HTTP entry points and request contracts](DatabaseAccess.md)
 
-PostgreSQL 18.6 and SQL Anywhere 17.0 SP01 are targets for the **planned analyzer qualification**. See [Next Plans](NextPlans.md#sql-analysis).
+The **Simple RDBMS data gateway** has its own dialect plan. SQL Analysis (PostgreSQL 18.6 and SQL Anywhere 17.0 SP01 analyzer qualification) is deferred. See [Next Plans](NextPlans.md#sql-analysis-deferred).
 
 ## Tested Configuration
 

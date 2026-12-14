@@ -1,0 +1,172 @@
+---
+topic: 'Simple RDBMS data gateway: connections, GraphQL/OData single-table DML, schema analyze, MCP, BFF/UI'
+goal: Converge technical options and decisions for the architect; greenfield beside legacy; plan ranks above SQL Safety
+mode: autonomous
+created: 2026-12-11T17:03
+status: complete
+---
+
+- (direction) User: greenfield only; do not touch legacy code or architecture; legacy controllers marked obsolete pointing to /graphql and /odata
+- (direction) User: no IAM for now; UI follows beehexa.design; learn from dashboard-v2 and control-center
+- (direction) User: single table per execution, DML only, full and/or filters, cursor pagination with caller-chosen cursor columns via header, connectionId header
+- (direction) User: MCP may execute only on connections marked sandbox; learning/writing queries allowed everywhere
+- (technique) started First Principles: what must be true for an agent to write a correct query
+- (idea by coach) Connection = {id, name, dialect, connectionString (encrypted), serverVersion, isSandbox, tags, status}; dialect is explicit, never guessed from string
+- (idea by coach) POST /api/v1/connect tests a connection string without saving and returns detected server version and dialect capabilities
+- (idea by coach) Capabilities object per connection: supportsOffsetFetch, supportsReturning, supportsRowValue, maxParams, identifierQuote, nullsOrdering
+- (idea by coach) Connection strings parsed with the driver's DbConnectionStringBuilder; unknown keys rejected; secrets redacted on every read
+- (idea by coach) Encrypt connection strings with ASP.NET Core Data Protection (key ring in metadata DB) instead of machine GUID AES
+- (idea by coach) Metadata store: PostgreSQL schema gateway.* (connections, schema_snapshots, annotations, audit) via EF Core migrations
+- (idea by coach) api/v1/connections CRUD: GET list (redacted), GET {id}, POST, PUT, DELETE, POST {id}/test, PATCH {id}/sandbox
+- (idea by coach) Dialect registry: IDialect per engine providing DbProviderFactory, quoting, paging, introspection, type map, parameter prefix (superseded 2026-12-14 by Decision P1: one dialect-neutral core pipeline and a small dialect pack per engine, see [13](../arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md))
+- (idea by coach) Drivers: Npgsql, Microsoft.Data.SqlClient (2008 via Encrypt=false/TrustServerCertificate), MySqlConnector, Oracle.ManagedDataAccess.Core, FirebirdSql.Data.FirebirdClient
+- (idea by coach) Pool per connection id via ADO.NET pooling; connection string canonicalized so pools are shared
+- (technique) started Morphological Analysis: query pipeline stages x options
+- (idea by coach) Pipeline: parse (GraphQL/OData) -> neutral QueryIR -> validate vs schema snapshot -> dialect SqlCompiler -> parameterized command -> execute -> shape response
+- (idea by coach) QueryIR shared by both parsers: Operation(select|insert|update|delete), Table, Columns, Filter tree (And/Or/Not/Compare/In/IsNull/Like), OrderBy, Cursor, Limit, Values
+- (idea by coach) beehexa.odata.query_parser wraps Microsoft.OData.Core ODataQueryOptionParser over EdmModel built from schema snapshot; maps SingleValueNode tree to QueryIR
+- (idea by coach) beehexa.graphql.query_parser uses GraphQLParser AST only; our own validator against the connection SDL; no Hot Chocolate runtime
+- (idea by coach) GraphQL operation shape: query { orders(where:{_and:[...]}, orderBy:[{created_at:asc}], first:50, after:"cursor") { edges{node{...}} pageInfo{...} } }
+- (idea by coach) GraphQL mutations: insert_orders(objects:[...]), update_orders(where, _set), delete_orders(where) returning affected rows and optional returning columns
+- (idea by coach) OData: GET /odata/{table}?&&&; POST /odata/{table}; PATCH /odata/{table}(key); DELETE /odata/{table}(key)
+- (idea by coach) OData bulk update/delete by filter is not standard; restrict OData writes to key-addressed single row, GraphQL allows where-based writes
+- (idea by coach) Every value becomes a DbParameter; identifiers only from schema snapshot, quoted by dialect; no raw SQL path at all
+- (idea by coach) Reuse the SQL Safety analyzer as defense in depth on compiled SQL for PostgreSQL and SQL Server where available
+- (idea by coach) Cursor columns via header X-Cursor-Columns: id or created_at,id; server appends primary key as tie-breaker if missing
+- (idea by coach) Cursor token = base64url(JSON{v, table, cols, values, dir, schemaHash}) + HMAC; tampered or stale tokens rejected
+- (idea by coach) Keyset predicate OR-expanded (a>x OR (a=x AND b>y)) for portability; no row-value comparison
+- (idea by coach) Paging syntax per dialect: PG/MySQL LIMIT, SQL Server 2012+ OFFSET/FETCH or TOP(n) on 2008, Oracle 12c FETCH FIRST else ROWNUM, Firebird FIRST/ROWS
+- (idea by coach) NULL ordering normalized: cursor columns must be NOT NULL or ordering uses explicit CASE WHEN col IS NULL
+- (idea by coach) Page size header X-Page-Size default 50 max set by connection policy
+- (idea by coach) Response pageInfo {hasNextPage, endCursor}; OData uses @odata.nextLink carrying =cursor
+- (idea by coach) Fetch n+1 rows to compute hasNextPage without COUNT
+- (idea by coach) Optional total count only when requested (=true / totalCount field) and allowed by policy
+- (idea by coach) Cursor bound to orderBy: changing orderBy with an old cursor returns 400
+- (technique) started Reverse Brainstorming: how could this gateway hurt a customer
+- (idea by coach) Risk: unbounded update/delete with empty where -> require non-empty where for GraphQL writes, key-only for OData
+- (idea by coach) Risk: AI agent writes to production -> MCP execute tools check connection.isSandbox server-side, not via annotations
+- (idea by coach) Risk: huge result sets -> mandatory page size cap and statement timeout per connection
+- (idea by coach) Risk: secrets leak via logs -> structured logging with redaction of connection strings and parameter values
+- (idea by coach) Risk: schema drift breaks queries -> schema snapshot versioned with hash; analyze refresh produces diff
+- (idea by coach) Risk: identifier injection via table/column names -> allowlist from snapshot, quoting by dialect, reject unknown
+- (idea by coach) Risk: type mismatch (dates, decimals, GUIDs) -> type map per dialect to EDM/GraphQL scalars and parameter DbType
+- (idea by coach) Risk: SQL Server 2008 TLS failures with modern SqlClient -> documented connection keywords, test endpoint reports TLS errors clearly
+- (idea by coach) Risk: tables without primary key -> read allowed, cursor requires unique columns; writes disabled
+- (idea by coach) Risk: views and synonyms -> analyze marks read-only entities
+- (technique) started Analogy: learn from Data API builder, Hasura, PostgREST
+- (idea by coach) Borrow DAB filter operator set eq,neq,gt,gte,lt,lte,in,like/contains,startsWith,isNull and its base64 keyset cursor
+- (idea by coach) Do not adopt DAB engine: lacks Oracle, Firebird, SQL Server 2008 and runtime per-connection schemas
+- (idea by coach) Hasura-style where with _and/_or/_not and column operators for GraphQL
+- (idea by coach) Expose per-connection SDL at GET /api/v1/connections/{id}/schema.graphql and at /odata/ with header
+- (idea by coach) Entity naming: schema_table to GraphQL-safe names with collision suffix; original name kept in annotations
+- (technique) started SCAMPER on analyze and annotations
+- (idea by coach) POST /api/v1/analyze (header connectionId) introspects tables, columns, PKs, uniques, FKs, comments, row estimates -> schema snapshot
+- (idea by coach) Snapshot projections: OData CSDL (EDM XML/JSON) and GraphQL SDL generated from the same snapshot
+- (idea by coach) Include filter: analyze accepts schema/table include/exclude patterns for large ERP databases like SQL Account
+- (idea by coach) Annotations table keyed by (connectionId, table, column?) with note, examples, enumValues, sensitivity, hidden flag
+- (idea by coach) Annotations merged into SDL descriptions and OData Core.Description so agents see them
+- (idea by coach) PATCH /api/v1/connections/{id}/schema/annotations bulk upsert; GET returns merged view
+- (idea by coach) Hidden columns never exposed in SDL/EDM nor selectable
+- (idea by coach) Sensitivity=pii columns masked in MCP sample-data tool
+- (idea by coach) Annotation history for audit; agent-authored notes flagged by=agent
+- (idea by coach) Database comments imported as initial annotations
+- (technique) started Role Storming: AI agent using MCP
+- (idea by coach) MCP server hosted inside the gateway via ModelContextProtocol.AspNetCore streamable HTTP at /mcp, stateless
+- (idea by coach) Tools: list_connections, describe_connection, get_schema(format=graphql|odata), get_table, search_schema, get_query_guide(format)
+- (idea by coach) Tools: validate_query(format, query) returns compiled SQL preview and errors without executing — allowed on any connection
+- (idea by coach) Tools: execute_graphql / execute_odata — readOnly variants on sandbox only; write variants also sandbox only, destructiveHint=true
+- (idea by coach) Tools: annotate_table / annotate_column to save notes for future agents
+- (idea by coach) Resources: schema://{connectionId}/graphql and schema://{connectionId}/odata documents
+- (idea by coach) Prompt template: write_query helping the agent produce GraphQL or OData per user choice
+- (idea by coach) Tool naming rdbms_<tool> to keep under 128 char Claude limit
+- (idea by coach) MCP install page in client app reuses dashboard-v2 recipe builder (claude, claude-code, codex, chatgpt, other)
+- (idea by coach) No IAM yet: MCP endpoint protected by a per-install API key header generated in UI; OAuth later via hexasync.bff/SSO
+- (technique) started Constraint Flip: build the BFF and UI with least new code
+- (idea by coach) Client app = new repo or dashboard-v2-style app 'rdbms-console' with hexasync.bff YARP; RDBMS_SERVICE_URL -> /proxy/rdbms
+- (idea by coach) FSD slices: entities/connection, entities/schema, entities/annotation, features/test-connection, features/run-query, features/install-mcp, pages/connections, pages/schema, pages/playground, pages/mcp
+- (idea by coach) Playground page: Monaco editor with GraphQL/OData mode toggle, connection picker (sandbox badge), headers panel for cursor columns, results table, compiled SQL preview
+- (idea by coach) Schema explorer: table list + columns with annotation inline editing, generated SDL/CSDL tabs
+- (idea by coach) Connections page: AntDV table with status badge per row, dialect icon, sandbox tag, test button, version
+- (idea by coach) Use beehexa.design ant-design-vue-tokens theme and app-frame layout; Monaco themed by editor tokens
+- (idea by coach) Vue Query for server state; zod schemas mirror API DTOs
+- (idea by coach) BFF stays thin: no business logic, just proxy and later auth
+- (idea by coach) Single docker image for BFF+SPA like dashboard-v2
+- (idea by coach) No IAM: BFF disables SSO and the gateway API runs inside a trusted network; record as a constraint
+- (technique) started Assumption Reversal: where should the new code live
+- (idea by coach) New solution beehexa.rdbms.gateway separate from legacy project; legacy keeps running untouched
+- (idea by coach) Libraries as separate packages: beehexa.rdbms.core (IR, dialect contracts), beehexa.odata.query_parser, beehexa.graphql.query_parser, beehexa.rdbms.dialects.*
+- (idea by coach) Option: host new endpoints inside the legacy service process under /api/v1 to share deployment — rejected by user constraint (do not touch legacy)
+- (idea by coach) API versioning: /api/v1 for gateway; v2 only if v1 exists — v1 is new here
+- (idea by coach) Endpoint /graphql and /odata at root of new service to match legacy obsolete message
+- (idea by coach) Header X-Connection-Id required on /graphql and /odata and /api/v1/analyze
+- (idea by coach) Per-connection policy: maxPageSize, timeoutSeconds, allowWrites, isSandbox
+- (idea by coach) Audit log of every executed statement (hash, table, op, rows, duration, caller=ui|mcp|api) without parameter values
+- (idea by coach) Contract tests per dialect using Testcontainers (PG, MSSQL 2019, MySQL, Oracle XE, Firebird) where licenses allow
+- (idea by coach) Golden tests: GraphQL/OData input -> expected SQL text + parameters per dialect, no database needed
+- (insight) Both GraphQL and OData collapse into one QueryIR; dialect variation lives only in SqlCompiler and introspection
+- (insight) Sandbox enforcement must be server-side in tool handlers; MCP annotations are hints clients may ignore
+- (insight) SQL Server 2008 and Oracle pre-12c need non-standard paging; keyset + TOP/ROWNUM covers them
+- (insight) Schema snapshot is the single source for validation, SDL, CSDL, MCP resources and UI
+- (decision) D1 New .NET service beehexa.rdbms.gateway beside legacy; no legacy changes
+- (decision) D2 One QueryIR; parsers: Microsoft.OData.Core ODataQueryOptionParser over runtime EdmModel; GraphQLParser AST + own validator; no Hot Chocolate/DAB runtime
+- (decision) D3 Dialect registry with IDialect (PG, SQL Server 2008-2022, MySQL via MySqlConnector, Oracle managed, Firebird); per-dialect SqlCompiler and introspection (superseded in part 2026-12-14 by Decision P1: the registry holds dialect packs and one base SQL generator replaces the per-dialect SqlCompiler, see [13](../arch-data-gateway/detail-design/13-core-pipeline-and-dialect-packs.md))
+- (decision) D4 Keyset cursor: X-Cursor-Columns header + PK tie-breaker, HMAC-signed base64 token bound to table/order/schemaHash, OR-expanded predicate, n+1 fetch
+- (decision) D5 Writes: GraphQL where-based with non-empty where; OData key-addressed; tables without PK read-only
+- (decision) D6 Schema snapshot (versioned, hashed) -> SDL, CSDL, MCP resources, UI; annotations merged into descriptions
+- (decision) D7 MCP inside gateway via ModelContextProtocol.AspNetCore streamable HTTP; execute tools enforce isSandbox server-side; validate/learn tools on any connection
+- (decision) D8 Client app dashboard-v2 style (hexasync.bff, Vue3 AntDV FSD, beehexa tokens, Monaco), no IAM; API key for MCP until SSO
+- (decision) D9 Metadata in PostgreSQL via EF Core; connection strings encrypted with ASP.NET Data Protection; redacted on read
+- (direction) User 2026-12-11: separate SYSTEM STORE (gateway's own DB; default SQLite; auto-create + EF migrations at startup; configurable by env per dialect; UI form aligned to dialect; app then runs on that env config) from DATA PLANE (/connect, /analyze, /graphql, /odata to managed target connections)
+- (direction) User: connection info encrypted with machine-bound keys so stolen data cannot be decrypted elsewhere
+- (direction) User: brainstorm this deeply
+- (technique) started Five Whys on the system store separation
+- (idea by coach) Two route groups: control plane /api/v1/system/* + /api/v1/connections + annotations; data plane /api/v1/connect, /api/v1/analyze, /graphql, /odata
+- (idea by coach) Control plane and data plane may bind to different ports (e.g. 5100 admin, 5000 data) so the admin surface stays on localhost
+- (idea by coach) System store abstraction: GatewayDbContext with provider chosen at startup from env RDBMS_STORE_PROVIDER = sqlite|postgres|sqlserver|mysql|oracle|firebird
+- (idea by coach) Env RDBMS_STORE_CONNECTION holds the system store connection string; default sqlite Data Source={dataDir}/rdbms.db
+- (idea by coach) Data dir default: Windows %ProgramData%/Beehexa/SimpleRdbms, Linux /var/lib/beehexa/simple-rdbms, container /data; override RDBMS_DATA_DIR
+- (idea by coach) Config precedence: process env > {dataDir}/system.env written by the setup endpoint > built-in SQLite default
+- (idea by coach) Setup endpoint writes system.env atomically (temp file + rename) and never stores the store password in plain text: encrypt with machine key
+- (idea by coach) Switching store requires restart; endpoint returns restartRequired=true; optional graceful self-restart when running as a service
+- (idea by coach) Optional data copy when switching store: export from current store and import into new store in one transaction per table
+- (idea by coach) Startup sequence: load config -> init key ring -> open store -> acquire migration lock -> Database.Migrate() -> seed -> start data plane
+- (technique) started Morphological Analysis: EF Core providers x migrations
+- (idea by coach) EF providers: Microsoft.EntityFrameworkCore.Sqlite, Npgsql.EntityFrameworkCore.PostgreSQL, Microsoft.EntityFrameworkCore.SqlServer, Pomelo or MySql.EntityFrameworkCore, Oracle.EntityFrameworkCore, FirebirdSql.EntityFrameworkCore.Firebird
+- (idea by coach) One migrations assembly per provider (Store.Migrations.Sqlite, .Postgres, ...) selected with MigrationsAssembly; EF recommended pattern for multi-provider
+- (idea by coach) Keep the store model provider-neutral: string ids (ULID), UTC timestamps as long or DateTimeOffset converters, no JSON column types; JSON as text
+- (idea by coach) CI generates and verifies migrations for every provider; missing provider migration fails the build
+- (idea by coach) Migration lock: SQLite single-writer file lock; server DBs use EF Core 9+ built-in migration locking or a lock table
+- (idea by coach) Supported store providers may be a subset at first: SQLite + PostgreSQL + SQL Server; others behind a flag until migrations are verified
+- (idea by coach) Health endpoint /api/v1/system/health reports store provider, version, migration level, key ring status
+- (idea by coach) Store schema prefix/table prefix rdbms_ to coexist in a shared database
+- (idea by coach) Firebird and Oracle identifier length limits (31/30 or 128) drive short table/column names in the store model
+- (idea by coach) SQLite WAL mode and busy timeout for concurrent UI + MCP access
+- (technique) started Reverse Brainstorming: how could stolen data be decrypted
+- (idea by coach) Never store key material in the system store; key ring lives in {dataDir}/keys outside the DB
+- (idea by coach) Windows: ASP.NET Data Protection key ring protected with DPAPI LocalMachine (ProtectKeysWithDpapi(protectToLocalMachine:true))
+- (idea by coach) Linux: key ring encrypted with a key derived from /etc/machine-id + a random secret file readable only by the service user (0600); optional X.509 certificate or TPM later
+- (idea by coach) Container: machine-id is not stable; require a mounted secret RDBMS_MASTER_KEY or certificate; refuse to start with an ephemeral key unless dev mode
+- (idea by coach) Purpose strings per field (connection-string, store-password) so a leaked ciphertext of one kind cannot be replayed as another
+- (idea by coach) Envelope encryption: per-connection data key encrypted by the machine-bound master key; rotation re-wraps data keys only
+- (idea by coach) Explicit export/import: connections export bundle encrypted with a user passphrase for moving to another machine; otherwise data is unreadable elsewhere
+- (idea by coach) Startup self-test decrypts a canary value; failure reports KeyMismatch instead of corrupting data
+- (idea by coach) Redaction: API never returns decrypted connection strings; only host, database, user and masked password
+- (idea by coach) Audit every decrypt use by caller (data plane, MCP) without logging secrets
+- (technique) started Role Storming: operator installing on a customer machine
+- (idea by coach) First run: no env -> SQLite store auto-created, UI shows a setup banner offering to switch the system store
+- (idea by coach) Setup wizard page: choose store dialect -> dialect-specific fields (SQLite path; host/port/db/user/password; Oracle service name; Firebird file path/charset) -> test -> save -> restart
+- (idea by coach) Same dialect form components reused for target connections on the data plane, but stored and validated separately
+- (idea by coach) Windows service and systemd unit read the same system.env so the configured store survives reboots
+- (idea by coach) Backup: SQLite file copy + key ring backup instructions; warn that DB without keys is useless by design
+- (idea by coach) Read-only mode if store unavailable: data plane rejects with 503 ProblemDetails rather than running without metadata
+- (idea by coach) Admin surface without IAM: bind control plane to localhost by default; RDBMS_ADMIN_BIND to expose deliberately
+- (idea by coach) System settings table for runtime options (page size caps, default timeouts) separate from env-only bootstrap settings
+- (idea by coach) Version and provider shown in UI footer for support
+- (insight) Bootstrap config (store provider, connection, data dir, master key) must be env/file based because it is needed before the store exists
+- (insight) Machine-bound protection protects data at rest from theft but makes migration a deliberate export with passphrase
+- (insight) Control plane vs data plane separation also gives MCP a smaller surface: MCP touches data plane + annotations only
+- (decision) D10 System store separate from data plane: default SQLite auto-created with EF migrations at startup; provider and connection chosen by env RDBMS_STORE_PROVIDER/RDBMS_STORE_CONNECTION; setup endpoint + UI write {dataDir}/system.env; restart applies
+- (decision) D11 One EF migrations assembly per store provider; first release SQLite + PostgreSQL + SQL Server verified, others behind flag
+- (decision) D12 Machine-bound encryption: Data Protection key ring outside the store, DPAPI LocalMachine on Windows, machine-id + secret file on Linux, mandatory mounted master key in containers; passphrase export for moves
+- (decision) D13 Route groups: control plane (/api/v1/system/*, /api/v1/connections, annotations) on admin binding; data plane (/api/v1/connect, /api/v1/analyze, /graphql, /odata, /mcp)
+- (decision) D9 superseded by D10-D12 (metadata no longer hard-wired to PostgreSQL)

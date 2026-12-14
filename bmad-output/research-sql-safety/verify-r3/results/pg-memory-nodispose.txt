@@ -1,0 +1,7 @@
+Fri Dec 11 08:21:36 AM UTC 2026
+pgmem start disposeParseTree=False rssKB=61820 managedBytes=1397000
+pgmem after=50000 parses rssKB=64804 deltaKB=2984 managedBytes=1465800
+pgmem after=100000 parses rssKB=68384 deltaKB=6564 managedBytes=1465800
+pgmem after=150000 parses rssKB=68396 deltaKB=6576 managedBytes=1433936
+pgmem after=200000 parses rssKB=68444 deltaKB=6624 managedBytes=1433936
+pgmem threadChurn threads=2000 rssBeforeKB=64548 rssAfterKB=67536 deltaKB=2988

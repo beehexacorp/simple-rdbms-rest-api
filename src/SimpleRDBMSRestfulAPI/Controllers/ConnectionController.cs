@@ -18,6 +18,7 @@ public class ConnectionInfoRequest
 
 [Route("api/[controller]")]
 [ApiController]
+[Obsolete("Legacy endpoint. Do not use it for new integrations; use /graphql or /odata instead.")]
 public class ConnectionController(IAppSettings appSettings, IServiceProvider serviceProvider) : ControllerBase
 {
 

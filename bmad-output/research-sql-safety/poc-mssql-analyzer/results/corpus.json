@@ -1,0 +1,2145 @@
+{
+  "parser": "TSql160Parser",
+  "quotedIdentifier": true,
+  "fixtures": 60,
+  "sha256Failures": 0,
+  "note": "Corpus fixtures are trusted templates; every reject is a false reject of the strict profile with respect to authored intent. binding_assumed variants treat every @placeholder as verified-bound.",
+  "decisionDistribution": {
+    "strict": {
+      "indeterminate": 14,
+      "reject": 40,
+      "allow_candidate": 6
+    },
+    "relaxed_literals": {
+      "indeterminate": 14,
+      "reject": 40,
+      "allow_candidate": 6
+    },
+    "no_literal_rule": {
+      "indeterminate": 14,
+      "reject": 27,
+      "allow_candidate": 19
+    },
+    "strict_binding_assumed": {
+      "allow_candidate": 20,
+      "reject": 40
+    },
+    "relaxed_binding_assumed": {
+      "allow_candidate": 20,
+      "reject": 40
+    }
+  },
+  "reasonDistribution": {
+    "strict": {
+      "SQLS_BINDING_UNVERIFIED": 39,
+      "SQLS_MULTISTATEMENT": 27,
+      "SQLS_INLINE_VALUE": 22
+    },
+    "relaxed_literals": {
+      "SQLS_BINDING_UNVERIFIED": 39,
+      "SQLS_MULTISTATEMENT": 27,
+      "SQLS_INLINE_VALUE": 22
+    },
+    "no_literal_rule": {
+      "SQLS_BINDING_UNVERIFIED": 39,
+      "SQLS_MULTISTATEMENT": 27
+    },
+    "strict_binding_assumed": {
+      "SQLS_MULTISTATEMENT": 27,
+      "SQLS_INLINE_VALUE": 22
+    },
+    "relaxed_binding_assumed": {
+      "SQLS_MULTISTATEMENT": 27,
+      "SQLS_INLINE_VALUE": 22
+    }
+  },
+  "soleRejectReason_strictBindingAssumed": {
+    "SQLS_MULTISTATEMENT": 18,
+    "SQLS_INLINE_VALUE": 13
+  },
+  "distinctFragmentTypes": 40,
+  "rows": [
+    {
+      "id": "sql-server-018367fc30a9da5de068",
+      "strict": "indeterminate",
+      "strictReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "email"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-0576b72dd734fa1c7f5b",
+      "strict": "indeterminate",
+      "strictReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "code"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-0df6a1267347b55a5c72",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "worksheet_id",
+          "item_id"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-1ce20f1e86a5273b2233",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "address",
+          "address2",
+          "name",
+          "city",
+          "post_code",
+          "country",
+          "mobile",
+          "fax",
+          "email",
+          "vat_group",
+          "tax_number",
+          "cf_accepted_marketing",
+          "cf_dob",
+          "cf_mob",
+          "cf_config_fiscal"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-1dfd741d2b98a6489f99",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id",
+          "alias"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-281f92433897cdfdfa53",
+      "strict": "allow_candidate",
+      "strictReasons": [],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-2f5480a976f004d40f79",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "UpdateStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "account_number",
+          "alias"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-34c458de7e10f28c017d",
+      "strict": "indeterminate",
+      "strictReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "notes"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-3e25c0ca33d47edf5867",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@7:26"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "worksheet_id",
+          "store_id",
+          "notes"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-489f036cf33183585de1",
+      "strict": "indeterminate",
+      "strictReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-4acb953e7077c7022297",
+      "strict": "allow_candidate",
+      "strictReasons": [],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-4c73cda66cc221a5c69d",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "UpdateStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "email",
+          "address",
+          "address2",
+          "city",
+          "post_code",
+          "country",
+          "mobile",
+          "fax",
+          "vat_group",
+          "tax_number",
+          "cf_accepted_marketing",
+          "cf_dob",
+          "cf_mob",
+          "cf_config_fiscal"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-5258b640e89bbdb05445",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "UpdateStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@21:19"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "sku",
+          "name",
+          "description",
+          "category_id",
+          "department_id",
+          "type",
+          "inactive",
+          "cost",
+          "price",
+          "qty",
+          "unit",
+          "supplier_id",
+          "sub1",
+          "sub2",
+          "sub3",
+          "bin_location",
+          "web",
+          "picture"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-5716fed5e899fa64e2b8",
+      "strict": "allow_candidate",
+      "strictReasons": [],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-7bad425ac9dd13dc1f95",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "code",
+          "name",
+          "department_id"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-829f903b7b9df1813794",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "account_number",
+          "alias"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-8b1b59dfb84da6102cca",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@41:3"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "sku",
+          "name",
+          "description",
+          "category_id",
+          "department_id",
+          "type",
+          "inactive",
+          "cost",
+          "price",
+          "qty",
+          "unit",
+          "supplier_id",
+          "sub1",
+          "sub2",
+          "sub3",
+          "bin_location",
+          "web",
+          "picture"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-8c834a710b7fd4b017fe",
+      "strict": "allow_candidate",
+      "strictReasons": [],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-a5f746226a6744d14fa4",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "UpdateStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "code",
+          "name"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-ac01d1d0c20c20a69fbb",
+      "strict": "indeterminate",
+      "strictReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "sku"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-ac816b28e1dd22f2fe34",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@9:3",
+          "Integer@11:3"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "title",
+          "notes"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-b29962b95ac0a5603467",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "code",
+          "name"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-bdeb3cf5ed4c825b549d",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "UpdateStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "code",
+          "name"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-c0117c5980d632afc711",
+      "strict": "allow_candidate",
+      "strictReasons": [],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-cfebc2856c07ffc9ad12",
+      "strict": "indeterminate",
+      "strictReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "code"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-d64e9f9ccc3780e2f9ef",
+      "strict": "indeterminate",
+      "strictReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "code"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-d954bcbb7460adf8bd24",
+      "strict": "indeterminate",
+      "strictReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "worksheet_id",
+          "item_id"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-da10d4b06ebf7f887b57",
+      "strict": "indeterminate",
+      "strictReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "sku"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-e315252102fddaaf879e",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "code",
+          "name"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-e73d1656f8da0a592a5e",
+      "strict": "indeterminate",
+      "strictReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "account_number"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-ee258a1a71903102a01a",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "UpdateStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id",
+          "alias"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-f85e1bd300378c4c36f0",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "UpdateStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "code",
+          "name",
+          "department_id"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-02a0f3077ed774652d50",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "customer_id",
+          "total",
+          "comment",
+          "tax",
+          "shipping_price",
+          "time"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-0b25a29c08997d2371cc",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@3:62",
+          "Integer@15:60"
+        ],
+        "inlineLiterals_relaxablePositions": [
+          "String@9:3"
+        ],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-11103a60131b96a4d90c",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@5:17",
+          "Integer@6:21",
+          "String@7:51",
+          "Integer@13:17",
+          "Integer@14:21",
+          "String@15:51",
+          "Integer@21:17",
+          "Integer@22:21",
+          "String@23:51",
+          "Integer@30:24",
+          "Integer@30:45"
+        ],
+        "inlineLiterals_relaxablePositions": [
+          "String@3:5",
+          "String@7:39",
+          "String@7:44",
+          "String@11:5",
+          "String@15:39",
+          "String@15:44",
+          "String@19:5",
+          "String@23:39",
+          "String@23:44",
+          "String@27:5"
+        ],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-13dde850d39c739872b2",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@6:5",
+          "Integer@12:20"
+        ],
+        "inlineLiterals_relaxablePositions": [
+          "Integer@9:12"
+        ],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-13edf0fe1527dc4c5b1e",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@13:5"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "customer_id",
+          "total",
+          "tax",
+          "comment",
+          "ref",
+          "time",
+          "batch_number"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-1aeb423477c6bdb692a5",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@6:17",
+          "Integer@6:35",
+          "String@6:58"
+        ],
+        "inlineLiterals_relaxablePositions": [
+          "String@4:5"
+        ],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-1ee4ada7647cb2683328",
+      "strict": "indeterminate",
+      "strictReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "email"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-2388ec3309fae30c4df7",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "UpdateStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "sku",
+          "qty"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-3992d26315e16bf10f52",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@3:19"
+        ],
+        "inlineLiterals_relaxablePositions": [
+          "Integer@1:57"
+        ],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-3dcb2cd9fa32a42096a7",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@9:22",
+          "Integer@20:22",
+          "Integer@29:24"
+        ],
+        "inlineLiterals_relaxablePositions": [
+          "String@6:5",
+          "String@16:3",
+          "String@27:3"
+        ],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-3f985e2cb5edb3404782",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@14:21",
+          "String@14:46",
+          "String@14:80",
+          "String@14:90",
+          "String@14:100",
+          "String@14:104",
+          "String@14:108",
+          "String@14:112",
+          "String@14:116",
+          "String@14:120",
+          "String@14:124",
+          "String@14:134"
+        ],
+        "inlineLiterals_relaxablePositions": [
+          "Integer@8:23"
+        ],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-5152feb0ca75d6c9bfc9",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@9:22",
+          "String@10:47",
+          "String@11:47"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-5da451b48b5d619e8b09",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@6:19",
+          "String@6:67"
+        ],
+        "inlineLiterals_relaxablePositions": [
+          "String@4:5",
+          "String@6:55",
+          "String@6:60"
+        ],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-62c8029d38fcdeb4c4de",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "email",
+          "first_name",
+          "last_name"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-694d9e7aa09521702791",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@6:19",
+          "String@6:67",
+          "Integer@13:19",
+          "String@13:67",
+          "Integer@20:19",
+          "String@20:67",
+          "Integer@26:19",
+          "Integer@33:19",
+          "Integer@42:21",
+          "Integer@46:30",
+          "Integer@49:19"
+        ],
+        "inlineLiterals_relaxablePositions": [
+          "String@4:5",
+          "String@6:55",
+          "String@6:60",
+          "String@11:5",
+          "String@13:55",
+          "String@13:60",
+          "String@18:5",
+          "String@20:55",
+          "String@20:60",
+          "String@24:5",
+          "String@31:5",
+          "String@39:3",
+          "String@46:37",
+          "String@46:46",
+          "String@47:5"
+        ],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-79b89640329a2e8b26ec",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "UpdateStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@5:20",
+          "Integer@4:16",
+          "Integer@9:20"
+        ],
+        "inlineLiterals_relaxablePositions": [
+          "Integer@6:12"
+        ],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-7a9030a475863c481b17",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@11:5"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "order_id",
+          "transaction_id",
+          "date",
+          "batch_number"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-7b1177be8a66fa6e2e12",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@2:30",
+          "Integer@2:55"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-923a16964c71da748162",
+      "strict": "indeterminate",
+      "strictReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "sku"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-ac76f7e8bd1ea8b7753d",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "UpdateStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "item_id",
+          "qty"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-b0d29eb42b7073582b26",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 2,
+        "rootActions": [
+          "UpdateStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "id",
+          "new_name"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-bb2b40dd498b90f1ba7a",
+      "strict": "indeterminate",
+      "strictReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "comment"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-c55cf0e0be67d5124337",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@9:22",
+          "String@10:47",
+          "String@11:47"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-c824e9aee7b3dbe54504",
+      "strict": "indeterminate",
+      "strictReasons": [
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "item_id"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-e41843a042176199db5f",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@16:21"
+        ],
+        "inlineLiterals_relaxablePositions": [
+          "Integer@8:23"
+        ],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-f65b94e74fa27c235bf9",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE",
+        "SQLS_BINDING_UNVERIFIED"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_MULTISTATEMENT",
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 3,
+        "rootActions": [
+          "InsertStatement",
+          "InsertStatement",
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@36:3",
+          "Integer@37:3"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": [
+          "order_id",
+          "item_id",
+          "full_price",
+          "price",
+          "quantity",
+          "name",
+          "transaction_time",
+          "transaction_number",
+          "__idx"
+        ]
+      }
+    },
+    {
+      "id": "sql-server-fc332240df1806bd5ba7",
+      "strict": "allow_candidate",
+      "strictReasons": [],
+      "relaxedBindingAssumed": "allow_candidate",
+      "relaxedReasons": [],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    },
+    {
+      "id": "sql-server-fe661cdd2b708319f3ea",
+      "strict": "reject",
+      "strictReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "relaxedBindingAssumed": "reject",
+      "relaxedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "report": {
+        "parseErrors": [],
+        "batches": 1,
+        "statementCount": 1,
+        "rootActions": [
+          "SelectStatement"
+        ],
+        "nestedStatements": [],
+        "ddl": [],
+        "nonCrud": [],
+        "effects": [],
+        "unknown": [],
+        "patterns": [],
+        "unrestrictedWrites": [],
+        "inlineLiterals_strictPositions": [
+          "Integer@30:29"
+        ],
+        "inlineLiterals_relaxablePositions": [],
+        "placeholders": []
+      }
+    }
+  ]
+}

@@ -4,7 +4,7 @@ Use this page to find work with an active specification and older proposals that
 
 ## Data Gateway
 
-**Status — designed, priority 1.** A new service beside the legacy API. It keeps its own system store (SQLite by default, selected by environment), stores connections with machine-bound encryption, discovers target schemas, and runs single-table insert, read, update and delete through `/graphql` and `/odata` with cursor pagination. MCP tools let AI agents learn schemas; they execute queries on sandbox connections, and on production connections only when the system mode is `production`. Capabilities by context: [Data gateway](gateway/README.md). The legacy controllers are marked obsolete and point to `/graphql` and `/odata`. The design lives in the private planning repository.
+**Status — designed, priority 1.** A new service beside the legacy API. It keeps its own system store (SQLite by default, selected by environment), stores connections with machine-bound encryption, discovers target schemas, and runs single-table insert, read, update and delete through `/graphql` and `/odata` with cursor pagination. MCP tools let AI agents learn schemas; they execute queries on sandbox connections, and on production connections only when the system mode is `production`. Capabilities by context: [Data gateway](gateway/README.md). The legacy controllers are marked obsolete and point to `/graphql` and `/odata`. The plan lives in [bmad-output](../bmad-output/README.md): [PRD](../bmad-output/prd-data-gateway/prd-data-gateway.md), [architecture](../bmad-output/arch-data-gateway/arch-data-gateway.md) and the [initiative ticket tree](../bmad-output/initiative-data-gateway/initiative-data-gateway.md).
 
 | Work | Next verification step |
 |---|---|

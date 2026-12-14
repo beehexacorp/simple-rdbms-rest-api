@@ -1,6 +1,5 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using AutoMapper;
 using MessagePack.AspNetCoreMvcFormatter;
 using MessagePack.Resolvers;
 using Microsoft.AspNetCore.Diagnostics;
@@ -12,12 +11,7 @@ using SimpleRDBMSRestfulAPI.Helpers;
 using SimpleRDBMSRestfulAPI.Libs;
 using SimpleRDBMSRestfulAPI.Middleware;
 using SimpleRDBMSRestfulAPI.Settings;
-using hexasync.infrastructure.dotnetenv;
-using hexasync.domain.managers;
-using System.Data;
 using MyDbType = SimpleRDBMSRestfulAPI.Constants.DbType;
-using Microsoft.EntityFrameworkCore;
-using hexasync.libs.fixtures;
 using SimpleRDBMSRestfulAPI.Fixtures;
 
 DotNetEnv.Env.Load();
@@ -106,40 +100,9 @@ builder.Services.AddCors(options =>
     }
 });
 
-builder.Services.AddSingleton(provider =>
-{
-    var autoMapperConfig = new MapperConfiguration(cfg =>
-        {
-            cfg.AllowNullCollections = true;
-            cfg.AllowNullDestinationValues = true;
-            // cfg.AddMaps(typeof(ConnectionInfoMapper).Assembly);
-            cfg.AddProfile(new ConnectionInfoMapper(provider));
-        });
-
-    autoMapperConfig.AssertConfigurationIsValid();
-    var mapper = autoMapperConfig.CreateMapper();
-    return mapper;
-});
-
 builder.Services.AddSingleton<IEnvReader, EnvReader>();
-builder.Services.AddSingleton<IConnectionStringReader, ConnectionStringReader>();
 builder.Services.AddSingleton<DbFactory>();
-builder.Services.AddSingleton<IDbFactory, DbFactory>();
-
-builder.Services.AddDbContext<ApplicationDbContext>((p, o) =>
-                {
-                    var connectionStringReader = p.GetService<IConnectionStringReader>();
-                    if (connectionStringReader == null)
-                    {
-                        throw new NoNullAllowedException($"Service ConnectionStringReader is not registered");
-                    }
-                    var loggerFactory = p.GetService<ILoggerFactory>();
-                    o.UseLoggerFactory(loggerFactory);
-                    o.EnableSensitiveDataLogging();
-                    o.EnableDetailedErrors();
-                    o.UseNpgsql(connectionStringReader.GetConnectionString(true), b => b.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName));
-                }, ServiceLifetime.Transient);
-builder.Services.AddTransient<IFixture, DbMigrateFixture>();
+builder.Services.AddSingleton<DbMigrateFixture>();
 
 var app = builder.Build();
 
@@ -245,28 +208,12 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// ------------------------------------------------------
-// ✔ RUN FIXTURES USING REAL SCOPE — no BuildServiceProvider()
-// ------------------------------------------------------
-
-using (var scope = app.Services.CreateScope())
+if (appSettings.RunningMode == "MULTITENANT")
 {
-    var provider = scope.ServiceProvider;
-
-    var fixtures = provider.GetServices<IFixture>()
-        .OrderBy(f =>
-        {
-            var attr = f.GetType()
-                .GetCustomAttributes(typeof(PriorityAttribute), true)
-                .FirstOrDefault() as PriorityAttribute;
-            return attr?.Priority ?? 10000;
-        });
-
-    foreach (var fixture in fixtures)
-    {
-        await fixture.Configure(CancellationToken.None);
-    }
+    await app.Services.GetRequiredService<DbMigrateFixture>()
+        .ConfigureAsync(app.Lifetime.ApplicationStopping);
 }
 
 app.Run();
 
+public partial class Program;

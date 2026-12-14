@@ -1,0 +1,17 @@
+name: Feature request
+description: Propose an improvement to a project capability.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What task are you trying to complete?
+      description: Describe the user, their goal, and the limitation they encounter today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What behavior would solve the problem?
+      description: Identify the affected endpoint, database engine, dashboard view, or documentation when known.
+    validations:
+      required: true

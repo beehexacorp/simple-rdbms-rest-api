@@ -22,7 +22,7 @@ See the [security boundary](../README.MD#security-considerations) for trusted de
 
 ### Scalability & Performance
 
-Evaluate workload behavior on the target engine, provider, and operation. The [capability matrix](DatabaseCompatibility.md) records source coverage. Server and driver qualification for future analyzer releases belongs to [Next Plans](NextPlans.md#sql-analysis).
+Evaluate workload behavior on the target engine, provider, and operation. The [capability matrix](DatabaseCompatibility.md) records source coverage. Server and driver qualification for future analyzer releases belongs to [Next Plans](NextPlans.md#sql-analysis-deferred).
 
 ### Configuration & Extensibility
 

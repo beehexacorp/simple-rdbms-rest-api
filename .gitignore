@@ -22,5 +22,11 @@ web-bundles
 **/*codebase.xml
 **/*codebase.stats.md
 !.bmad-flattenignore
+# Python smoke checks
+__pycache__/
+
+# Local mounted secrets
+**/hss-secrets/
+
 # Claude Code: personal instructions (shared ones live in AGENTS.md via CLAUDE.md)
 CLAUDE.local.md

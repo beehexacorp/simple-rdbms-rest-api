@@ -1,0 +1,71 @@
+name: Verify
+
+on:
+  workflow_call:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: demo
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: demo-postgres-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d demo"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+          global-json-file: global.json
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: src/SimpleRDBMSRestfulAPI/wwwroot/dashboard/package-lock.json
+      - name: Test and build dashboard
+        working-directory: src/SimpleRDBMSRestfulAPI/wwwroot/dashboard
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run test:unit -- --run
+          npm run build
+      - name: Restore and test API
+        run: |
+          dotnet restore src/SimpleRDBMSRestfulAPI.sln --configfile src/SimpleRDBMSRestfulAPI/nuget.config -p:WarningsAsErrors=NU1903%3BNU1904
+          dotnet test src/SimpleRDBMSRestfulAPI.sln -c Release --no-restore
+      - name: Smoke-test published API against PostgreSQL
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          PG_PORT: ${{ job.services.postgres.ports['5432'] }}
+          RUNNING_MODE: MULTITENANT
+          RDBMS_API_SERVICE_SECRET: example-encryption-key-local-only
+        run: |
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d demo -v ON_ERROR_STOP=1 < examples/postgresql/init.sql
+          app_dir="$RUNNER_TEMP/rdbms-api"
+          dotnet publish src/SimpleRDBMSRestfulAPI -c Release --no-restore -o "$app_dir"
+          export HEXASYNC_DB_CONNECTION="Host=127.0.0.1;Port=$PG_PORT;Database=demo;Username=postgres;Password=demo-postgres-only"
+          (cd "$app_dir" && exec dotnet SimpleRDBMSRestfulAPI.dll --urls http://127.0.0.1:5080) > "$app_dir/startup.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          python3 examples/postgresql/smoke.py --db-host 127.0.0.1 --db-port "$PG_PORT"

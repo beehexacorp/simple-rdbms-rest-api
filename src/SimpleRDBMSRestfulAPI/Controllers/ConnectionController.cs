@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 using System.Web;
-using AutoMapper;
+using SimpleRDBMSRestfulAPI.Mapping;
 using Microsoft.AspNetCore.Mvc;
 using SimpleRDBMSRestfulAPI.Constants;
 using SimpleRDBMSRestfulAPI.Helpers;
@@ -19,7 +19,7 @@ public class ConnectionInfoRequest
 [Route("api/[controller]")]
 [ApiController]
 [Obsolete("Legacy endpoint. Do not use it for new integrations; use /graphql or /odata instead.")]
-public class ConnectionController(IMapper autoMapper, IAppSettings appSettings, IServiceProvider serviceProvider) : ControllerBase
+public class ConnectionController(IAppSettings appSettings, IServiceProvider serviceProvider) : ControllerBase
 {
 
     [HttpGet("db-type")]
@@ -35,7 +35,7 @@ public class ConnectionController(IMapper autoMapper, IAppSettings appSettings, 
             ? appSettings.GetAllMultitenantConnectionInfos()
             : appSettings.GetConnectionInfos() ?? Enumerable.Empty<ConnectionInfoDTO>();
 
-        var result = connections.Select(ci => autoMapper.Map<ConnectionInfoViewModel>(ci));
+        var result = connections.Select(ci => ci.ToViewModel(serviceProvider));
         return Ok(result);
     }
 
@@ -43,7 +43,7 @@ public class ConnectionController(IMapper autoMapper, IAppSettings appSettings, 
     public async Task<IActionResult> GetConnection(Guid connectionId)
     {
         var connectionInfo = appSettings.GetConnectionInfo(connectionId);
-        return Ok(await Task.FromResult(autoMapper.Map<ConnectionInfoViewModel>(connectionInfo)));
+        return Ok(await Task.FromResult(connectionInfo?.ToViewModel(serviceProvider)));
     }
 
     [HttpPost("connect")]

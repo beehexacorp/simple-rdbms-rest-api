@@ -1,8 +1,5 @@
-using System;
+using SimpleRDBMSRestfulAPI.Settings;
 using System.Reflection;
-using hexasync.domain.managers;
-using hexasync.domain.profile.models;
-using hexasync.infrastructure.dotnetenv;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -21,7 +18,6 @@ namespace SimpleRDBMSRestfulAPI
         {
             base.OnModelCreating(builder);
             builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
-            builder.ApplyConfigurationsFromAssembly(Assembly.GetAssembly(typeof(ProfileModel))!);
 
             builder.Entity<ConnectionInfoModel>()
                 .Property(x => x.Id)
@@ -51,15 +47,9 @@ namespace SimpleRDBMSRestfulAPI
     {
         ApplicationDbContext IDesignTimeDbContextFactory<ApplicationDbContext>.CreateDbContext(string[] args)
         {
-            EnvLoader.LoadEnvs();
-            var envReader = new EnvReader();
-            var connectionReader = new ConnectionStringReader(envReader);
-
-            var connectionString = connectionReader.GetConnectionString();
-
+            DotNetEnv.Env.Load();
             var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
-            optionsBuilder.UseNpgsql(connectionString);
-            Console.WriteLine(connectionString);
+            optionsBuilder.UseNpgsql(MetadataDbConnectionString.Build(new EnvReader()));
             return new ApplicationDbContext(optionsBuilder.Options);
         }
     }

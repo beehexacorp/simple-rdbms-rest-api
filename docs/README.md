@@ -1,6 +1,6 @@
 # Simple RDBMS Documentation
 
-Use this index to find the context, feature and capability you need. The repository holds the planned **data gateway** and the **legacy REST API**. Start with the [project README](../README.MD) for the product overview.
+Use this index to find the context, feature and capability you need. The repository holds the planned **data gateway** and the **legacy REST API**. Start with the [project README](../README.MD) for the product overview. For planned work, see the [Product Roadmap](ProductRoadmap.md) and the [plan index](../bmad-output/README.md), which lists the Data Gateway and SQL Analysis plans with their master documents and sprint plans.
 
 ## Data gateway (planned)
 
@@ -12,7 +12,7 @@ The data gateway is organized by bounded context. Each entry opens the context s
 | Connection Management | Target connections | Test a connection string; save and manage; search, filter and page; set environment and policy | [Connection Management](gateway/README.md#connection-management) |
 | Schema Catalog | Snapshots and annotations | Analyze; annotate with history; SDL and CSDL | [Schema Catalog](gateway/README.md#schema-catalog) |
 | Data Access | Query pipeline | GraphQL read/write; OData read/write; cursor pagination | [Data Access](gateway/README.md#data-access) |
-| Agent Access | MCP | Learn, validate, annotate; execute gated by system mode; API keys | [Agent Access](gateway/README.md#agent-access) |
+| Agent Access | MCP | 🗺️ Roadmap, not in release 1 (Decision Z2): learn, validate, annotate; execute gated by system mode; API keys | [Agent Access](gateway/README.md#agent-access) · [Product Roadmap](ProductRoadmap.md) |
 | Console | UI consumer of all contexts | Setup wizard, connections, schema explorer, playground, MCP install | [Console](gateway/README.md#console) |
 
 ## Legacy: Simple RDBMS REST API
@@ -46,6 +46,8 @@ A **metadata database** is the PostgreSQL database used by the service at startu
 
 ### Product Roadmap
 
+- [Plans in progress](ProductRoadmap.md#plans-in-progress) links the master document, sprint plan and status of the Data Gateway and SQL Analysis plans.
+  - [Plan index](../bmad-output/README.md) lists every plan document in reading order and every epic in build order.
 - [Data Gateway](ProductRoadmap.md#data-gateway) tracks the GraphQL and OData gateway delivery order.
 - [SQL Endpoints](ProductRoadmap.md#sql-endpoints) tracks the controls for the legacy SQL endpoints: SQL Analysis, SQL allowlist management, and query blocking and suspension.
 - [Shared Capabilities](ProductRoadmap.md#shared-capabilities) tracks rate limiting, query telemetry, monitoring and Beehexa IAM integration.

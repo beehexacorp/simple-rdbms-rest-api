@@ -2,6 +2,15 @@
 
 **Answer first.** The repository has two products. The **data gateway** standardizes database access through GraphQL and OData endpoints. The **SQL endpoints** of the Simple RDBMS REST API stay supported because many legacy systems send SQL text directly. Each product has its own plan. The SQL endpoints plan adds controls so that an administrator can decide which SQL runs. Until those controls ship, follow the [SQL Endpoint Usage Policy](SqlEndpointUsagePolicy.md). The [capability index](README.md) describes current service behavior.
 
+<a id="plans-in-progress"></a>
+
+**Plans in progress.** Two tracks below are planned in detail as BMAD initiatives. Each has a master document and a sprint plan with the live status of every ticket. The [plan index](../bmad-output/README.md) lists all their documents.
+
+| Plan | Master document | Sprint plan and status board | Status (2026-12-15) |
+|---|---|---|---|
+| [Data Gateway](#data-gateway) | [Data Gateway initiative](../bmad-output/initiative-data-gateway/initiative-data-gateway.md) | [Data Gateway sprint plan](../bmad-output/initiative-data-gateway/sprint-plan.md) | 📝 Planned, not started: 9 epics (U1–U9), 50 tickets, all Approved |
+| [SQL Analysis](#sql-analysis) | [SQL Analysis initiative](../bmad-output/initiative-sql-analysis/initiative-sql-analysis.md) | [SQL Analysis sprint plan](../bmad-output/initiative-sql-analysis/sprint-plan.md) | 📝 Planned, not started: 9 epics, 25 live tickets (19 Approved, 6 Draft); ⏳ waits for start-implementation approval |
+
 | Track | Purpose | Status |
 |---|---|---|
 | [Data Gateway](#data-gateway) | Standard GraphQL and OData endpoints for single-table reads and writes, on PostgreSQL then Firebird | Designed, priority 1 |

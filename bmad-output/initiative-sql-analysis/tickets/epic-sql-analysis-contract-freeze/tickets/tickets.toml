@@ -1,0 +1,15 @@
+# Framework contract 1.0 freeze: table order is build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Freeze the framework contracts"
+description = "After the Firebird package passes its offline conformance run, the architect proposes and the product owner signs off contract version 1.0 (HITL), and Microsoft.CodeAnalysis.PublicApiAnalyzers guards it in the build."
+verify = "PublicAPI.Shipped.txt files for Abstractions, Core and Syntax exist for contract 1.0; a test change to a public contract fails the build; a dialect pull request that touches Core fails the review check."
+covers = ["REQ-32", "REQ-33", "REQ-34"]
+invariants = ["INV-3", "INV-6"]
+after = ["1.4", "3.5", "3.6"]
+hitl = true
+risk = "medium"
+context = ["simple-rdbms-rest-api/dialect-parser/compiler-design.md", "simple-rdbms-rest-api/bmad-output/architecture-v1.md"]
+refine = true

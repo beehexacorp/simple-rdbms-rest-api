@@ -1,3 +1,55 @@
+# Build order is table order. Ids are permanent: id 2 was re-scoped on 2026-12-14 (Decision Z6a) from
+# "Parse and evaluate Firebird SQL offline" to the grammar port only; evaluation moved to id 5.
+# Decision Z7 (user, 2026-12-15): id 2 is now an own parser on the Toolkit; id 4 (btyacc table build) is dropped and
+# kept at the end for history.
+# Decision Z8 (user, 2026-12-15): id 3 (clean-room protocol approval) is dropped and kept at the end for history; the
+# grammar-source rule is a code-review rule.
+# User decision 2026-12-15: id 7 (effort calibration spike) is dropped and kept at the end for history; story 2 builds
+# SELECT first and records actual person-days, so story 2 starts right after the framework epic stories 1-4.
+# Cross-epic prerequisites (epic-sql-analysis-framework stories 1-4) are recorded in the epic Notes.
+
+[[entry]]
+id = 2
+type = "story"
+title = "Parse Firebird SQL offline with our own parser"
+description = "A caller analyzes Firebird dialect 3 SQL offline and gets every statement with byte spans or a typed failure, parsed by our own lexer and recursive-descent + Pratt parser on the Toolkit."
+verify = "Run the Story2 slice: Language Reference goldens, E1 coverage, E4 boundaries, E5 tokens, dialect 1 unsupported, SET TERM unsupported, a syntax error and deep input with no limits."
+covers = ["REQ-02", "REQ-04", "REQ-05", "REQ-06", "REQ-07"]
+invariants = ["INV-1", "INV-3", "INV-4", "INV-5"]
+after = []
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/dialect-parser/compiler-design.md", "simple-rdbms-rest-api/dialect-parser/frontend-algorithm.md", "simple-rdbms-rest-api/dialect-parser/api-contract.md"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Report Firebird facts and evaluate CRUD profile v2"
+description = "The package's IIrMapper maps the Firebird tree to the shared IR (literal roles, sequence and lock facts, prohibited RDB$SET_CONTEXT, non-CRUD EXECUTE BLOCK), and Core's evaluator decides it with the Firebird IDialectRules."
+verify = "Run the Story5 slice: four CRUD actions, each literal role, GEN_ID and NEXT VALUE FOR facts, WITH LOCK, RDB$SET_CONTEXT, EXECUTE BLOCK, UPDATE OR INSERT, positional binding and the rules golden."
+covers = ["REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-12", "REQ-13", "REQ-14", "REQ-15", "REQ-16", "REQ-19"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [2]
+hitl = false
+risk = "high"
+context = ["simple-rdbms-rest-api/dialect-parser/crud-security-profile.md", "simple-rdbms-rest-api/dialect-parser/api-contract.md", "simple-rdbms-rest-api/dialect-parser/adapter-conformance.md", "simple-rdbms-rest-api/dialect-parser/compiler-design.md"]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Qualify the Firebird adapter"
+description = "Record the offline qualification manifest (server version, Language Reference edition, E1-E6, goldens) and, when the user designates it, an engine prepare comparison on a DevOps-provided Firebird database."
+verify = "Open the qualification manifest and confirm the server version, Language Reference edition, E1-E6 results, golden results and the real-DB row or its unverified mark."
+covers = ["REQ-17", "REQ-18"]
+invariants = ["INV-1", "INV-2"]
+after = [5]
+hitl = true
+risk = "high"
+context = ["simple-rdbms-rest-api/dialect-parser/adapter-conformance.md"]
+refine = true
+
 [[entry]]
 id = 1
 type = "spike"
@@ -10,14 +62,46 @@ hitl = true
 risk = "high"
 refine = true
 
+# ---- Dropped 2026-12-15 (Decision Z7: id 4; Decision Z8: id 3; user decision: id 7): kept so the ids and old links stay valid; the leaf files have status: dropped ----
+
 [[entry]]
-id = 2
-type = "story"
-title = "Parse and evaluate Firebird SQL offline"
-description = "A caller gets the shared report and strict decision for Firebird SQL through a bounded offline parser."
-verify = "Goldens cover the four CRUD actions, each prohibited Firebird form and a parse failure."
+id = 4
+type = "spike"
+title = "Prove the btyacc to C# parser table build"
+description = "Dropped by Decision Z7 (2026-12-15): Firebird no longer ports parse.y, so no btyacc tables or C# backtracking driver are built. Kept for history."
+verify = "Not applicable; dropped."
 covers = []
+invariants = []
 after = []
 hitl = false
-risk = "high"
+risk = "low"
+context = ["simple-rdbms-rest-api/dialect-parser/compiler-design.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "spike"
+title = "Approve the clean-room protocol for the Firebird package"
+description = "Dropped by Decision Z8 (2026-12-15): our own Firebird parser is written from the public Language Reference, so no clean-room approval gate exists; the grammar-source rule is a code-review rule. Kept for history."
+verify = "Not applicable; dropped."
+covers = []
+invariants = []
+after = []
+hitl = false
+risk = "low"
+context = ["simple-rdbms-rest-api/dialect-parser/compiler-design.md"]
+refine = true
+
+[[entry]]
+id = 7
+type = "spike"
+title = "Calibrate the own-parser effort on a Firebird SELECT subset"
+description = "Dropped by user decision (2026-12-15): the spike only produced an effort number and its SELECT subset is the first part of story 2, which records the actual person-days. Kept for history."
+verify = "Not applicable; dropped."
+covers = []
+invariants = []
+after = []
+hitl = false
+risk = "low"
+context = ["simple-rdbms-rest-api/bmad-output/dialect-roadmap-v1.md"]
 refine = true

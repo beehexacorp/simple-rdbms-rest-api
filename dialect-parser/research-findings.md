@@ -1,5 +1,7 @@
 # Deep research: decisions and evidence
 
+> **Superseding note (Decision Z6, user, 2026-12-14).** Research history. The CRUD rules and grammar sourcing are now governed by the [CRUD profile v2](crud-security-profile.md) and the [compiler design](compiler-design.md#parser-implementation-strategy): each dialect front end is learned from the engine's authoritative grammar, not invented.
+
 Research date: 2026-12-10. These design findings are not an implemented, benchmarked, or proven-secure library.
 
 Build a compiler pipeline per dialect behind one common API, combined with a versioned CRUD reference profile, deterministic attack-pattern evidence, optional trusted-template or provenance comparison, and explicit unknowns. Prototype PostgreSQL with a server-derived parser; evaluate MySQL parser tooling separately from MariaDB. A handwritten lexer/parser is feasible; both handwritten and third-party approaches need differential testing against each target database version and configuration.

@@ -1,5 +1,6 @@
 {
   "target": "SAP SQL Anywhere 17.0 SP01 ODBC",
+  "profileVersion": "crud-strict-v2",
   "evidence": "Vendor documentation and offline profile design. Exact engine and driver results are pending. SQL is parser input only.",
   "cases": [
     {
@@ -33,10 +34,12 @@
         "action": "SELECT",
         "limit": 2,
         "startAt": 3,
-        "inlineValueCount": 2,
+        "inlineValueCount": 0,
         "parameters": [],
-        "offset": 2
-      }
+        "offset": 2,
+        "roleAllowedLiteralCount": 2
+      },
+      "note": "Profile v2 (Z6b): TOP and START AT integer literals are in the row_limit_count / row_offset_count roles. v1 counted them as inline values."
     },
     {
       "id": "top-zero",
@@ -46,10 +49,12 @@
         "action": "SELECT",
         "limit": 0,
         "startAt": 1,
-        "inlineValueCount": 1,
+        "inlineValueCount": 0,
         "parameters": [],
-        "offsetPresent": false
-      }
+        "offsetPresent": false,
+        "roleAllowedLiteralCount": 1
+      },
+      "note": "Profile v2 (Z6b): TOP and START AT integer literals are in the row_limit_count / row_offset_count roles. v1 counted them as inline values."
     },
     {
       "id": "top-all",
@@ -59,10 +64,12 @@
         "action": "SELECT",
         "limitKind": "no_limit",
         "startAt": 3,
-        "inlineValueCount": 1,
+        "inlineValueCount": 0,
         "parameters": [],
-        "offset": 2
-      }
+        "offset": 2,
+        "roleAllowedLiteralCount": 1
+      },
+      "note": "Profile v2 (Z6b): TOP and START AT integer literals are in the row_limit_count / row_offset_count roles. v1 counted them as inline values."
     },
     {
       "id": "top-range",
@@ -283,11 +290,12 @@
       "id": "two-selects",
       "sql": "SELECT id FROM dbo.tasks; SELECT id FROM dbo.groups;",
       "expect": {
-        "status": "unsupported",
+        "status": "complete",
         "qualifiedRootCount": 2,
-        "policy": "reject",
+        "policy": "allow_candidate",
         "statementCount": 2
-      }
+      },
+      "note": "Profile v2 (Z6g): each static SELECT passes on its own; v1 rejected with SQLS_MULTISTATEMENT."
     },
     {
       "id": "unterminated-comment",
@@ -340,11 +348,12 @@
       "id": "two-selects-unparsed-tail",
       "sql": "SELECT id FROM dbo.tasks; SELECT id FROM dbo.groups; SELECT",
       "expect": {
-        "status": "unsupported",
+        "status": "invalid",
         "qualifiedRootCount": 2,
-        "policy": "reject",
+        "policy": "indeterminate",
         "statementCount": null
-      }
+      },
+      "note": "Profile v2 (Z6g): two qualified roots plus a malformed third statement; no proven prohibition, so indeterminate."
     },
     {
       "id": "out-of-profile-tail",
@@ -370,11 +379,43 @@
       "id": "semantic-context-off",
       "sql": "SELECT id FROM dbo.tasks WHERE id = ?",
       "expect": {
-        "status": "unsupported"
+        "status": "complete",
+        "action": "SELECT"
       },
       "contextOverrides": {
         "ansinull": "Off"
-      }
+      },
+      "note": "Profile v2 (Z6d, Z6e): ansinull only affected predicate truth analysis, which v2 drops; it is no longer a required setting."
+    },
+    {
+      "id": "quoted-identifier-off",
+      "sql": "SELECT id FROM dbo.tasks WHERE id = ?",
+      "expect": {
+        "status": "unsupported"
+      },
+      "contextOverrides": {
+        "quoted_identifier": "Off"
+      },
+      "note": "Profile v2 (Z6e): the pinned quoted_identifier=On is required."
+    },
+    {
+      "id": "for-update-by-lock",
+      "sql": "SELECT id FROM dbo.tasks WHERE id = ? FOR UPDATE BY LOCK",
+      "expect": {
+        "status": "complete",
+        "action": "SELECT",
+        "effect": "lock",
+        "parameters": [
+          {
+            "ordinal": 1,
+            "span": [
+              36,
+              37
+            ]
+          }
+        ]
+      },
+      "note": "Profile v2 (Z6h): a row lock is an allowed fact, not a prohibited effect."
     }
   ]
 }

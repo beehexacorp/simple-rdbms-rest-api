@@ -1,0 +1,17 @@
+# Placeholder epic (Decision Z7, user, 2026-12-15): not scheduled, not refined. Decision O4 order: after MySQL.
+# The package subclasses the MySQL package; stories are written from the MariaDB documentation. Decision Z8 (user,
+# 2026-12-15): id 1 (clean-room protocol approval) is dropped and kept for history; the grammar-source rule is a code-review rule.
+
+[[entry]]
+id = 1
+type = "spike"
+title = "Approve the clean-room protocol for the MariaDB package"
+description = "Dropped by Decision Z8 (2026-12-15): our own MariaDB parser is written from the public MariaDB documentation, so no clean-room approval gate exists; the grammar-source rule is a code-review rule. Kept for history."
+verify = "Not applicable; dropped."
+covers = []
+invariants = []
+after = []
+hitl = false
+risk = "low"
+context = ["simple-rdbms-rest-api/dialect-parser/compiler-design.md"]
+refine = true

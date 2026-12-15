@@ -63,7 +63,7 @@
 
 ## SQL Endpoints
 
-The SQL endpoints (`POST /api/sql/{connectionId}/query`) accept SQL text from the caller. Many legacy systems integrate through them, so they remain supported beside the data gateway. Their current SQL filter does not reliably enforce a CRUD-only boundary ([Security Considerations](../README.MD#security-considerations)). The items below give the administrator control over the SQL that reaches each target database.
+The SQL endpoints (`POST /api/sql/{connectionId}/query`) accept SQL text from the caller. Many legacy systems integrate through them, so they remain supported beside the data gateway. Their current SQL filter does not reliably enforce a CRUD-only boundary ([Security](../README.md#security)). The items below give the administrator control over the SQL that reaches each target database.
 
 <a id="sql-analysis-deferred"></a>
 

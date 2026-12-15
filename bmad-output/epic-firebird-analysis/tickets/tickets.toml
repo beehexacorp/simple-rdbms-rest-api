@@ -1,24 +1,12 @@
 # Build order is table order. Ids are permanent: id 2 was re-scoped on 2026-12-14 (Decision Z6a) from
 # "Parse and evaluate Firebird SQL offline" to the grammar port only; evaluation moved to id 5.
 # Decision Z7 (user, 2026-12-15): id 2 is now an own parser on the Toolkit; id 4 (btyacc table build) is dropped and
-# kept at the end for history; id 7 calibrates the effort.
+# kept at the end for history.
 # Decision Z8 (user, 2026-12-15): id 3 (clean-room protocol approval) is dropped and kept at the end for history; the
-# grammar-source rule is a code-review rule, so spike 7 starts right after the framework epic stories 1-4.
+# grammar-source rule is a code-review rule.
+# User decision 2026-12-15: id 7 (effort calibration spike) is dropped and kept at the end for history; story 2 builds
+# SELECT first and records actual person-days, so story 2 starts right after the framework epic stories 1-4.
 # Cross-epic prerequisites (epic-sql-analysis-framework stories 1-4) are recorded in the epic Notes.
-
-[[entry]]
-id = 7
-type = "spike"
-title = "Calibrate the own-parser effort on a Firebird SELECT subset"
-description = "A developer writes our own Firebird SELECT subset on the Toolkit from the Language Reference and measures the effort in person-days, so the 6-9 person-week estimates can be calibrated before scheduling."
-verify = "A spike note records person-days spent, productions and goldens written, E1 coverage of the subset, and the recalibrated Firebird and framework estimates."
-covers = []
-invariants = ["INV-3", "INV-5"]
-after = []
-hitl = false
-risk = "high"
-context = ["simple-rdbms-rest-api/dialect-parser/compiler-design.md", "simple-rdbms-rest-api/bmad-output/dialect-roadmap-v1.md", "simple-rdbms-rest-api/bmad-output/research-dialect-compiler/research-dialect-compiler.md"]
-refine = true
 
 [[entry]]
 id = 2
@@ -28,7 +16,7 @@ description = "A caller analyzes Firebird dialect 3 SQL offline and gets every s
 verify = "Run the Story2 slice: Language Reference goldens, E1 coverage, E4 boundaries, E5 tokens, dialect 1 unsupported, SET TERM unsupported, a syntax error and deep input with no limits."
 covers = ["REQ-02", "REQ-04", "REQ-05", "REQ-06", "REQ-07"]
 invariants = ["INV-1", "INV-3", "INV-4", "INV-5"]
-after = [7]
+after = []
 hitl = false
 risk = "high"
 context = ["simple-rdbms-rest-api/dialect-parser/compiler-design.md", "simple-rdbms-rest-api/dialect-parser/frontend-algorithm.md", "simple-rdbms-rest-api/dialect-parser/api-contract.md"]
@@ -74,7 +62,7 @@ hitl = true
 risk = "high"
 refine = true
 
-# ---- Dropped 2026-12-15 (Decision Z7: id 4; Decision Z8: id 3): kept so the ids and old links stay valid; the leaf files have status: dropped ----
+# ---- Dropped 2026-12-15 (Decision Z7: id 4; Decision Z8: id 3; user decision: id 7): kept so the ids and old links stay valid; the leaf files have status: dropped ----
 
 [[entry]]
 id = 4
@@ -102,4 +90,18 @@ after = []
 hitl = false
 risk = "low"
 context = ["simple-rdbms-rest-api/dialect-parser/compiler-design.md"]
+refine = true
+
+[[entry]]
+id = 7
+type = "spike"
+title = "Calibrate the own-parser effort on a Firebird SELECT subset"
+description = "Dropped by user decision (2026-12-15): the spike only produced an effort number and its SELECT subset is the first part of story 2, which records the actual person-days. Kept for history."
+verify = "Not applicable; dropped."
+covers = []
+invariants = []
+after = []
+hitl = false
+risk = "low"
+context = ["simple-rdbms-rest-api/bmad-output/dialect-roadmap-v1.md"]
 refine = true

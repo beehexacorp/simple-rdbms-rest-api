@@ -8,12 +8,15 @@ okrs: []
 invariants: ["INV-3", "INV-5"]
 context: ["simple-rdbms-rest-api/dialect-parser/compiler-design.md", "simple-rdbms-rest-api/bmad-output/dialect-roadmap-v1.md", "simple-rdbms-rest-api/bmad-output/research-dialect-compiler/research-dialect-compiler.md"]
 after: []
+status: dropped
 refined: false
 hitl: false
 risk: high
 ---
 
 # Calibrate the own-parser effort on a Firebird SELECT subset
+
+> **Dropped 2026-12-15 by user decision; kept for history, not normative.** The spike only produced an effort number, and its SELECT subset is the first part of story 2. Story 2 builds SELECT first, records the person-days actually spent and updates the effort assumption in the epic Notes.
 
 ## Description
 

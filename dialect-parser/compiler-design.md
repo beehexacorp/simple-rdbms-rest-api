@@ -288,7 +288,7 @@ Public façade: `Analyze(AnalysisRequest request, CancellationToken cancellation
 
 **Runner-up (documented): option B**, our own parser for PostgreSQL and SQL Server too. It becomes the better choice if native binaries become unacceptable in deployment, if ScriptDom's internal exception cost becomes a measured bottleneck, or if the owner wants one in-house engine for every dialect. Switching is a package-internal change behind `IDialectFrontEnd` ([How to add dialect N+1](#how-to-add-dialect-n1)); the vendor engine then becomes that package's oracle. Weighted scores: C 4.00, B 3.40, A 2.90 ([decision matrix](../bmad-output/research-dialect-compiler/research-dialect-compiler.md#decision-matrix-a--b--c)).
 
-Effort estimates (low confidence, to be calibrated by the Firebird spike) are in the [dialect roadmap](../bmad-output/dialect-roadmap-v1.md).
+Effort estimates (low confidence, to be recalibrated from the measured person-days of Firebird story 2) are in the [dialect roadmap](../bmad-output/dialect-roadmap-v1.md).
 
 ### Grammar sources (Decision Z8)
 

@@ -57,7 +57,7 @@ A caller gets a MariaDB 11.x report and CRUD profile v2 decision from a register
 
 - Decision: 2026-12-15 (user, Decision Z7). MariaDB is an own-parser package that subclasses the MySQL package (MariaDB ← MySQL is the only cross-family inheritance); `sql_yacc.yy` (GPLv2) is never ported or copied.
 - Decision: 2026-12-14 (user, Decision O4). MariaDB is fifth in the SQL Safety order, after MySQL. This epic is a placeholder: not scheduled and `refined: false`.
-- Assumption: effort 3–5 person-weeks after MySQL, from the dialect compiler research §7. **Confidence: low (order of magnitude);** the Firebird calibration spike recalibrates it.
+- Assumption: effort 3–5 person-weeks after MySQL, from the dialect compiler research §7. **Confidence: low (order of magnitude);** the measured person-days of Firebird story 2 recalibrate it.
 - ~~Open question: Does MariaDB 11.x `RETURNING` cover `UPDATE`? The research did not verify the MariaDB statement pages (research open question 3).~~ Resolved by the fact below.
 - Decision (R&D, 2026-12-15): verified on the official MariaDB documentation on 2026-12-15. Fact: no MariaDB 11.x version supports `UPDATE … RETURNING`; every 11.x version supports `RETURNING` for `INSERT`, `REPLACE` and single-table `DELETE`.
   - `UPDATE … RETURNING`: "The `RETURNING` clause is available from MariaDB 13.0" and "works only for single tables" ([UPDATE](https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/changing-deleting-data/update), redirected from [mariadb.com/kb/en/update](https://mariadb.com/kb/en/update/)).

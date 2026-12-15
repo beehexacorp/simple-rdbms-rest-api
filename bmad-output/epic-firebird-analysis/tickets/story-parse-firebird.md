@@ -7,8 +7,8 @@ covers: ["REQ-02", "REQ-04", "REQ-05", "REQ-06", "REQ-07"]
 okrs: []
 invariants: ["INV-1", "INV-3", "INV-4", "INV-5"]
 context: ["simple-rdbms-rest-api/dialect-parser/compiler-design.md", "simple-rdbms-rest-api/dialect-parser/frontend-algorithm.md", "simple-rdbms-rest-api/dialect-parser/api-contract.md"]
-after: [7]
-refined: false
+after: []
+refined: true
 hitl: false
 risk: high
 ---
@@ -76,8 +76,12 @@ Verify: Run the Story2 slice of the Firebird package test project offline; every
 - Decision: 2026-12-15 (user, Decision Z7). The parser is our own ~~clean-room~~ (struck by Decision Z8) recursive-descent + Pratt parser on the Toolkit, written from the Language Reference; `parse.y` is not ported. REQ-02 … REQ-05 and INV-3 … INV-5 are rewritten in place; conflict parity, the backtracking driver and `yylexAux` parity are removed and E1–E6 replace them. Where btyacc resolves an ambiguity by trial parsing, the own parser resolves it explicitly in code from the documented language, and a golden covers each such point.
 - History (superseded by Decision Z7, 2026-12-15): ~~REQ-02 — Grammar pin: pin `parse.y`, `Parser.cpp` and `Keywords.cpp` to the release tag. REQ-03 — Conflict parity: fail unless the conflict counts equal the pinned tag's `parse-conflicts.txt`. REQ-04 — Backtracking driver: trial-parse alternatives in btyacc order; run only `[ ]` trial actions in trial mode. REQ-05 — Lexer parity with `Parser::yylexAux`. Verification rows: build-check of the pinned tag and conflict counts; trial-parse goldens with no non-trial action. High-risk extra check: compare the generated conflict list with the pinned `parse-conflicts.txt`. `after: [3, 4]`.~~
 - ~~Waits on epic-postgresql-analysis story 1 because: the shared Analyze entry point and report contract come from it.~~ Superseded by Decision Z7: waits on epic-sql-analysis-framework stories 1 and 3 (contracts, registry and Toolkit). Standalone boards cannot declare cross-epic `after`; confirm they are merged first.
-- Open question: pinned server version (epic open question on the SQL Account Firebird version; the vendor wiki names 3.0). It selects the Language Reference edition.
-- Open question: Firebird batches (epic open question); until decided, more than one statement is `unsupported`.
-- Decision: 2026-12-15 (refinement state, recomputed for Decision Z8). `refined: false` stays because human decisions remain: the user approves Requirements and Verification and answers the pinned server version open question; ~~spike 3 records the clean-room approval~~ (removed by Decision Z8). For the claim "same CRUD language as Firebird 3.0", the designated `RealDb` rows run (story 6); the offline goldens still ship.
+- ~~Open question: pinned server version (epic open question on the SQL Account Firebird version; the vendor wiki names 3.0). It selects the Language Reference edition.~~
+- Decision: 2026-12-15 (user). Pinned server version: Firebird **3.0**, Language Reference edition 3.0 (REQ-02).
+- ~~Open question: Firebird batches (epic open question); until decided, more than one statement is `unsupported`.~~
+- Decision (R&D, 2026-12-15): one statement per request; a multi-statement input is `unsupported` (epic Notes). Batch support is decided with the future Firebird adoption.
+- ~~Decision: 2026-12-15 (refinement state, recomputed for Decision Z8). `refined: false` stays because human decisions remain: the user approves Requirements and Verification and answers the pinned server version open question; ~~spike 3 records the clean-room approval~~ (removed by Decision Z8). For the claim "same CRUD language as Firebird 3.0", the designated `RealDb` rows run (story 6); the offline goldens still ship.~~
+- Decision: 2026-12-15 (user). Spike 7 is dropped and `after` is `[]`. The user approved this story's Requirements and Verification, the pinned version is 3.0 and the batch question is closed, so the story is `refined: true`. The "same CRUD language as Firebird 3.0" claim stays marked unverified until the designated `RealDb` rows run (story 6); refinement does not wait for them.
+- Build order inside this story: write the SELECT part (single-table and joined SELECT, `FIRST`/`SKIP`, `ROWS`, `OFFSET`/`FETCH`, `WHERE`, `ORDER BY`, dialect 3 quoting) first, record the person-days it took in the epic Notes, then complete the remaining statements.
 - ~~High-risk extra check: a reviewer who writes no code for the package checks each pull request for copied structure, rule names, action code or comments (clean-room review).~~ Removed by Decision Z8: normal code review checks the grammar-source rule.
 - Decision: 2026-12-15 (user, Decision Z8). REQ-03 (provenance per production), its provenance-record requirement and its build-check row are removed; REQ-03 is retired in the epic. Spike 3 is dropped, so `after` is `[7]`. INV-5 is now "own code": no source code copied from GPL, IPL or IDPL engine sources.

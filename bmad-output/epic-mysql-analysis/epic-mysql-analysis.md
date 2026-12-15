@@ -57,7 +57,7 @@ A caller gets a MySQL 8.4 report and CRUD profile v2 decision from a registered 
 
 - Decision: 2026-12-15 (user, Decision Z7). MySQL is an own-parser package on the Toolkit, written from the MySQL Reference Manual; `sql_yacc.yy` (GPLv2) is never ported or copied; the grammars-v4 MySQL grammar is an oracle only.
 - Decision: 2026-12-14 (user, Decision O4). MySQL is fourth in the SQL Safety order, after PostgreSQL, Firebird and SAP SQL Anywhere. This epic is a placeholder: not scheduled and `refined: false`.
-- Assumption: effort 8–12 person-weeks, from the dialect compiler research §7. **Confidence: low (order of magnitude);** the Firebird calibration spike recalibrates it.
+- Assumption: effort 8–12 person-weeks, from the dialect compiler research §7. **Confidence: low (order of magnitude);** the measured person-days of Firebird story 2 recalibrate it.
 - Open question: Which MySQL release, `sql_mode` and charset does the first consumer need? The roadmap names 8.4; the grammars-v4 oracle targets 8.0.
 - Open question: Which placeholder form does the MySQL driver path send (`@name` or `?`), and does the package need an `IPlaceholderRewriter`? Specified with the MySQL adoption.
 - Decision: 2026-12-15 (user, Decision Z8 — grammar sources are a code-review rule). The clean-room approval gate is rejected: our own MySQL parser is written from the public Reference Manual, which uses no one's copyrighted code. Spike 1 is dropped and no MySQL work waits on an approval. INV-2 is rewritten in place; former text: ~~INV-2 — Clean-room boundary. The repository shall hold no MySQL production before the recorded clean-room approval, and no content from a GPL source.~~

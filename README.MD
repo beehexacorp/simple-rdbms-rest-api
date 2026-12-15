@@ -9,6 +9,29 @@ Simple RDBMS gives internal integration and operations teams HTTP access to exis
 | **Simple RDBMS data gateway** | Stores target connections encrypted on the machine, learns each schema, and serves single-table reads and writes through GraphQL and OData with cursor pages (max 1,000 rows, 30 s per command). A console manages connections, schema notes and a query playground. Runs with zero configuration on a built-in SQLite store. Release 1 supports PostgreSQL, then Firebird; AI-agent (MCP) access is on the [product roadmap](docs/ProductRoadmap.md#mcp-agent-access). | 📝 Planned, not started (priority 1) — `gateway/`, `console/` |
 | **Simple RDBMS REST API (legacy)** | Registers connections and runs entity queries, table CRUD and trusted raw SQL over HTTP, with a request-history dashboard. | ✅ Available — `src/SimpleRDBMSRestfulAPI` (unchanged by the gateway work) |
 
+### Why Simple RDBMS
+
+**Ship the client app, not another backend.** A business in its early stage usually needs a client application that serves its domain: an order screen, a stock dashboard, an integration with a partner system. Writing and operating a custom backend for every database it touches delays that work. Simple RDBMS is the backend you do not have to write: install it next to the database, register a connection, and the client app reads and writes data over HTTP right away.
+
+| Without Simple RDBMS | With Simple RDBMS |
+|---|---|
+| Design, code, test and deploy a backend API for each database before the client app can show any data | Install one service, register a connection, call HTTP endpoints the same day |
+| Database drivers, connection handling and SQL plumbing in every app | One service holds the connections; apps only speak HTTP and JSON |
+| Team time goes to infrastructure | Team time goes to the client app and the business domain |
+
+**Secure enough for its deployment model.** Simple RDBMS is installed behind a private network boundary, such as a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) (`cloudflared`) or a VPN, and is never exposed directly to the internet. Only trusted callers reach it: your internal team, or a third party you trust. The [SQL Endpoint Usage Policy](docs/SqlEndpointUsagePolicy.md) adds reviewed queries, and the planned [SQL Analysis](bmad-output/initiative-sql-analysis/initiative-sql-analysis.md) controls parse and check every query. The service itself has no built-in user authentication, so the network boundary is a requirement, not an option (see [Security Considerations](#security-considerations)).
+
+```mermaid
+flowchart LR
+  APP["Client app<br/>(your business domain)"] -->|HTTPS| EDGE["Cloudflare Tunnel or VPN<br/>(private access)"]
+  EDGE --> SR["Simple RDBMS<br/>(REST API today, data gateway planned)"]
+  SR --> DB[("Existing database<br/>PostgreSQL, SQL Server, MySQL,<br/>Oracle, SAP SQL Anywhere")]
+```
+
+**Starts fast.** One service, one connection registration, and no backend project to build. This fits a business that wants working data access now and a custom backend only later.
+
+**When to build a custom backend instead.** Choose a custom backend when the requirements are complex: multi-step business transactions, domain rules that must run on the server, fine-grained per-user authorization, or public internet exposure. Simple RDBMS covers direct data access for trusted callers; it does not replace domain logic.
+
 The rest of this page covers the legacy REST API, which is the product you can run today. The data gateway is described in the [Product Roadmap](#product-roadmap) and the [data gateway documentation](docs/gateway/README.md).
 
 ## Prerequisites

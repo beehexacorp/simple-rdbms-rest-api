@@ -1,6 +1,6 @@
 {
-  "version": "crud-strict-v1",
-  "purpose": "Normative pure CRUD profile expectations for both initial adapters using trusted synthetic report vectors. Fixture aliases map to the shared report as specified in the PostgreSQL profile.",
+  "version": "crud-strict-v2",
+  "purpose": "Normative pure CRUD profile v2 expectations (Decision Z6, 2026-12-14) for every adapter using trusted synthetic report vectors. Fixture aliases map to the shared report as specified in the PostgreSQL profile. Top-level rootAction, targetPredicate, prohibitions, literalSites, effects, functionCalls and nestedWrites describe the single statement. When 'statements' is present, rootCount equals its length and each element overlays statementDefaults for that statement; batch-level fields (analysisStatus, coverage, binding, reportVersion) stay in 'set'. literalSites lists each literal with its grammar role and literal kind; the evaluator applies the profile v2 role allowlist (row_limit_count, row_offset_count, sort_key_ordinal, exists_projection, null_assignment_source) and derives SQLS_INLINE_VALUE for any other site. targetPredicate is WHERE presence only: present, absent or unknown. effects, functionCalls and catalogEffectClosure are facts that never change the decision. The PostgreSQL @name to $n rewrite is an adoption-layer concern tested in the REST API Adoption epic, not in this pure evaluator oracle.",
   "defaults": {
     "analysisStatus": "complete",
     "rootCount": 1,
@@ -14,6 +14,15 @@
     "suspicions": [],
     "reportVersion": "1.0-draft",
     "bindingCoverage": "complete"
+  },
+  "statementDefaults": {
+    "rootAction": "SELECT",
+    "prohibitions": [],
+    "literalSites": [],
+    "effects": [],
+    "functionCalls": [],
+    "nestedWrites": [],
+    "statementCoverage": "complete"
   },
   "cases": [
     {
@@ -44,20 +53,22 @@
       "set": {
         "rootAction": "UPDATE",
         "bindingStatus": "verified",
-        "targetPredicate": "may_filter"
+        "targetPredicate": "present"
       },
       "expectedDecision": "allow_candidate",
-      "expectedReasons": []
+      "expectedReasons": [],
+      "note": "v2 (Z6d): WHERE presence only; was may_filter in v1."
     },
     {
       "id": "allow-filtered-delete",
       "set": {
         "rootAction": "DELETE",
         "bindingStatus": "verified",
-        "targetPredicate": "may_filter"
+        "targetPredicate": "present"
       },
       "expectedDecision": "allow_candidate",
-      "expectedReasons": []
+      "expectedReasons": [],
+      "note": "v2 (Z6d): WHERE presence only; was may_filter in v1."
     },
     {
       "id": "empty",
@@ -73,12 +84,23 @@
     {
       "id": "multiple",
       "set": {
-        "rootCount": 2
+        "rootCount": 2,
+        "statements": [
+          {
+            "rootAction": "SELECT"
+          },
+          {
+            "rootAction": "SELECT"
+          }
+        ]
       },
-      "expectedDecision": "reject",
-      "expectedReasons": [
-        "SQLS_MULTISTATEMENT"
-      ]
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "expectedStatementDecisions": [
+        "allow_candidate",
+        "allow_candidate"
+      ],
+      "note": "v2 (Z6g): two passing statements pass; SQLS_MULTISTATEMENT is retired. v1 expected reject."
     },
     {
       "id": "definition-priority",
@@ -135,19 +157,19 @@
       "expectedDecision": "reject",
       "expectedReasons": [
         "SQLS_INLINE_VALUE"
-      ]
+      ],
+      "note": "An already established SQLS_INLINE_VALUE finding still rejects; see the literalSites cases for the role allowlist."
     },
     {
       "id": "row-lock",
       "set": {
-        "prohibitions": [
-          "SQLS_PROHIBITED_EFFECT"
+        "effects": [
+          "lock"
         ]
       },
-      "expectedDecision": "reject",
-      "expectedReasons": [
-        "SQLS_PROHIBITED_EFFECT"
-      ]
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "note": "v2 (Z6h): a row lock is an allowed author-responsibility clause, reported as a fact. v1 expected reject with SQLS_PROHIBITED_EFFECT."
     },
     {
       "id": "no-target-predicate",
@@ -170,17 +192,17 @@
       "expectedDecision": "indeterminate",
       "expectedReasons": [
         "SQLS_UNKNOWN_COVERAGE"
-      ]
+      ],
+      "note": "v2 (Z6d): unknown WHERE presence (unmapped node) stays indeterminate."
     },
     {
       "id": "stale-catalog",
       "set": {
         "catalogEffectClosure": "unresolved"
       },
-      "expectedDecision": "indeterminate",
-      "expectedReasons": [
-        "SQLS_UNKNOWN_COVERAGE"
-      ]
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "note": "v2 (Z6c): effect closure is a reported fact, not a gate. v1 expected indeterminate."
     },
     {
       "id": "suspicion-is-separate",
@@ -219,10 +241,9 @@
         "catalogEffectClosure": "unresolved",
         "catalogMismatch": "effective_search_path"
       },
-      "expectedDecision": "indeterminate",
-      "expectedReasons": [
-        "SQLS_UNKNOWN_COVERAGE"
-      ]
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "note": "v2 (Z6c): effect closure is a reported fact, not a gate. v1 expected indeterminate."
     },
     {
       "id": "rejected-parse-no-qualified-roots",
@@ -297,6 +318,418 @@
         "SQLS_UNKNOWN_COVERAGE",
         "SQLS_BINDING_UNVERIFIED"
       ]
+    },
+    {
+      "id": "limit-literal-allowed",
+      "set": {
+        "literalSites": [
+          {
+            "role": "row_limit_count",
+            "kind": "unsigned_integer"
+          }
+        ]
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "note": "Z6b: SELECT id FROM app.tasks ORDER BY id LIMIT 10"
+    },
+    {
+      "id": "fetch-first-literal-allowed",
+      "set": {
+        "literalSites": [
+          {
+            "role": "row_limit_count",
+            "kind": "unsigned_integer"
+          }
+        ],
+        "effects": [
+          "pagination_with_ties"
+        ]
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "note": "Z6b: FETCH FIRST 10 ROWS WITH TIES; the unknown effective bound is a fact only."
+    },
+    {
+      "id": "offset-literal-allowed",
+      "set": {
+        "literalSites": [
+          {
+            "role": "row_limit_count",
+            "kind": "unsigned_integer"
+          },
+          {
+            "role": "row_offset_count",
+            "kind": "unsigned_integer"
+          }
+        ]
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "note": "Z6b: LIMIT 10 OFFSET 20"
+    },
+    {
+      "id": "limit-signed-literal-rejected",
+      "set": {
+        "literalSites": [
+          {
+            "role": "row_limit_count",
+            "kind": "signed_integer"
+          }
+        ]
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "note": "Z6b: LIMIT -1; a sign makes the operand an expression."
+    },
+    {
+      "id": "limit-null-literal-rejected",
+      "set": {
+        "literalSites": [
+          {
+            "role": "row_limit_count",
+            "kind": "null"
+          }
+        ]
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "note": "Z6b: LIMIT NULL is not an unsigned integer; LIMIT ALL is structural."
+    },
+    {
+      "id": "where-literal-rejected",
+      "set": {
+        "rootAction": "UPDATE",
+        "targetPredicate": "present",
+        "bindingStatus": "verified",
+        "literalSites": [
+          {
+            "role": "comparison_operand",
+            "kind": "unsigned_integer"
+          },
+          {
+            "role": "comparison_operand",
+            "kind": "unsigned_integer"
+          }
+        ]
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "note": "Z6d with Z6b: UPDATE ... SET title = $1 WHERE 1=1 rejects through the literal rule, not a predicate proof."
+    },
+    {
+      "id": "projection-literal-rejected",
+      "set": {
+        "literalSites": [
+          {
+            "role": "projection",
+            "kind": "unsigned_integer"
+          }
+        ]
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "note": "Z6b: SELECT 1 is still rejected."
+    },
+    {
+      "id": "order-by-ordinal-allowed",
+      "set": {
+        "literalSites": [
+          {
+            "role": "sort_key_ordinal",
+            "kind": "unsigned_integer"
+          }
+        ]
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "note": "Architect R&D role: ORDER BY 1"
+    },
+    {
+      "id": "exists-projection-allowed",
+      "set": {
+        "bindingStatus": "verified",
+        "literalSites": [
+          {
+            "role": "exists_projection",
+            "kind": "unsigned_integer"
+          }
+        ]
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "note": "Architect R&D role: WHERE EXISTS (SELECT 1 FROM app.activity WHERE task_id = $1)"
+    },
+    {
+      "id": "null-assignment-allowed",
+      "set": {
+        "rootAction": "UPDATE",
+        "targetPredicate": "present",
+        "bindingStatus": "verified",
+        "literalSites": [
+          {
+            "role": "null_assignment_source",
+            "kind": "null"
+          }
+        ]
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "note": "Architect R&D role: UPDATE app.tasks SET title = NULL WHERE id = $1"
+    },
+    {
+      "id": "null-comparison-rejected",
+      "set": {
+        "literalSites": [
+          {
+            "role": "comparison_operand",
+            "kind": "null"
+          }
+        ]
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_INLINE_VALUE"
+      ],
+      "note": "WHERE title = NULL is a comparison operand, not the null_assignment_source role."
+    },
+    {
+      "id": "function-call-is-fact",
+      "set": {
+        "bindingStatus": "verified",
+        "functionCalls": [
+          "app.recalculate_total",
+          "lower"
+        ],
+        "catalogEffectClosure": "unresolved"
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "note": "Z6c: function calls are facts only; no allowlist."
+    },
+    {
+      "id": "session-builtin-rejected",
+      "set": {
+        "functionCalls": [
+          "set_config"
+        ],
+        "prohibitions": [
+          "SQLS_PROHIBITED_EFFECT"
+        ]
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_PROHIBITED_EFFECT"
+      ],
+      "note": "Z6h: set_config is on the closed session-change built-in list."
+    },
+    {
+      "id": "batch-crud-allowed",
+      "set": {
+        "rootCount": 2,
+        "bindingStatus": "verified",
+        "statements": [
+          {
+            "rootAction": "UPDATE",
+            "targetPredicate": "present"
+          },
+          {
+            "rootAction": "SELECT"
+          }
+        ]
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "expectedStatementDecisions": [
+        "allow_candidate",
+        "allow_candidate"
+      ],
+      "note": "Z6g: UPDATE ... WHERE id = $2; SELECT ... WHERE id = $1"
+    },
+    {
+      "id": "batch-transaction-control-allowed",
+      "set": {
+        "rootCount": 3,
+        "bindingStatus": "verified",
+        "statements": [
+          {
+            "rootAction": "BEGIN"
+          },
+          {
+            "rootAction": "UPDATE",
+            "targetPredicate": "present"
+          },
+          {
+            "rootAction": "COMMIT"
+          }
+        ]
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "expectedStatementDecisions": [
+        "allow_candidate",
+        "allow_candidate",
+        "allow_candidate"
+      ],
+      "note": "Z6g: BEGIN; UPDATE ...; COMMIT"
+    },
+    {
+      "id": "batch-one-ddl-rejected",
+      "set": {
+        "rootCount": 2,
+        "bindingStatus": "verified",
+        "statements": [
+          {
+            "rootAction": "UPDATE",
+            "targetPredicate": "present"
+          },
+          {
+            "rootAction": "DROP TABLE",
+            "prohibitions": [
+              "SQLS_DDL_DETECTED"
+            ]
+          }
+        ]
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_DDL_DETECTED"
+      ],
+      "expectedStatementDecisions": [
+        "allow_candidate",
+        "reject"
+      ],
+      "note": "Z6g: one failing statement rejects the whole batch with its reasons."
+    },
+    {
+      "id": "batch-one-unrestricted-write-rejected",
+      "set": {
+        "rootCount": 2,
+        "statements": [
+          {
+            "rootAction": "SELECT"
+          },
+          {
+            "rootAction": "DELETE",
+            "targetPredicate": "absent"
+          }
+        ]
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_UNRESTRICTED_WRITE"
+      ],
+      "expectedStatementDecisions": [
+        "allow_candidate",
+        "reject"
+      ]
+    },
+    {
+      "id": "batch-two-phase-commit-rejected",
+      "set": {
+        "rootCount": 2,
+        "bindingStatus": "verified",
+        "statements": [
+          {
+            "rootAction": "UPDATE",
+            "targetPredicate": "present"
+          },
+          {
+            "rootAction": "PREPARE TRANSACTION",
+            "prohibitions": [
+              "SQLS_NONCRUD_ACTION"
+            ]
+          }
+        ]
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_NONCRUD_ACTION"
+      ],
+      "expectedStatementDecisions": [
+        "allow_candidate",
+        "reject"
+      ]
+    },
+    {
+      "id": "batch-indeterminate-member",
+      "set": {
+        "rootCount": 2,
+        "statements": [
+          {
+            "rootAction": "SELECT"
+          },
+          {
+            "rootAction": "MERGE",
+            "statementCoverage": "partial"
+          }
+        ]
+      },
+      "expectedDecision": "indeterminate",
+      "expectedReasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ],
+      "expectedStatementDecisions": [
+        "allow_candidate",
+        "indeterminate"
+      ]
+    },
+    {
+      "id": "data-modifying-cte-allowed",
+      "set": {
+        "bindingStatus": "verified",
+        "nestedWrites": [
+          {
+            "action": "DELETE",
+            "targetPredicate": "present"
+          }
+        ],
+        "effects": [
+          "nested_delete"
+        ]
+      },
+      "expectedDecision": "allow_candidate",
+      "expectedReasons": [],
+      "note": "Z6g: WITH d AS (DELETE FROM app.tasks WHERE id = $1 RETURNING id) SELECT id FROM d"
+    },
+    {
+      "id": "data-modifying-cte-without-where-rejected",
+      "set": {
+        "nestedWrites": [
+          {
+            "action": "DELETE",
+            "targetPredicate": "absent"
+          }
+        ],
+        "effects": [
+          "nested_delete"
+        ]
+      },
+      "expectedDecision": "reject",
+      "expectedReasons": [
+        "SQLS_UNRESTRICTED_WRITE"
+      ],
+      "note": "Z6d applies to every UPDATE and DELETE, nested included."
+    },
+    {
+      "id": "declared-nondefault-setting",
+      "set": {
+        "analysisStatus": "unsupported",
+        "grammarCoverage": "unsupported"
+      },
+      "expectedDecision": "indeterminate",
+      "expectedReasons": [
+        "SQLS_UNKNOWN_COVERAGE"
+      ],
+      "note": "Z6e: standard_conforming_strings=off declared."
     }
   ]
 }

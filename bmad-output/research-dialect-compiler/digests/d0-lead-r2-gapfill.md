@@ -1,0 +1,14 @@
+# D0 (lead) round 2 — gap fills
+
+Run 2026-12-14. Leads followed from D4, D6 and D1 round 1.
+
+## Findings
+
+1. SAP SQL Anywhere 17.0.01 SQL Reference PDF (7.8 MB, ≈1,190 text-bearing page streams; RC4-128 encrypted with an empty user password) was downloaded and text-extracted by the lead with a stdlib-only script (`/tmp/recon-scripts/pdfdecrypt_text.py`, not kept). Prose fonts did not decode; monospace syntax blocks did. The SELECT statement syntax is written as named productions `name : …` with `[ ]` optional, `{ a | b }` choice and `, ...` repetition, keywords in a bold font. It includes `WITH temporary-views` with `regular-view` and `recursive-view` (`initial-query-block UNION ALL recursive-query-block`), `row-limitation-option-1 : FIRST | TOP { ALL | limit-expression } [ START AT startat-expression ]`, `row-limitation-option-2 : LIMIT { [ offset-expression , ] limit-expression | limit-expression OFFSET offset-expression }`, `limit-expression : simple-expression`, `simple-expression : integer | variable | ( simple-expression ) | ( simple-expression { + | - | * } simple-expression )`, `for-update-clause`, `xml-mode`, `json-mode` and `OPTION ( query-hint , ... )`. | https://help.sap.com/doc/0ad6ee207bdc48c58ab2acfcad1b2300/17.0.01/en-US/SQL-Anywhere-Server-SQL-Reference-en.pdf | SAP | 17.0.01 (undated) | accessed 2026-12-14 | medium (keywords partly lost in extraction; productions read) | source
+2. The same PDF contains `SET quoted_identifier On;` / `SET quoted_identifier Off;` and `SET TEMPORARY OPTION quoted_identifier='OFF'` examples, a `WATCOMSQL( … )` function example and Transact-SQL code samples (`/* Transact-SQL IF statement */`), consistent with one server accepting two dialect syntaxes; the prose explaining it was not decodable. | as 1 | SAP | 17.0.01 | accessed 2026-12-14 | low-medium | source
+3. ANTLR 2 metalanguage documentation: "Syntactic predicates are a form of selective backtracking"; "actions are not executed … during the evaluation of a syntactic predicate"; "Syntactic predicates are implemented using exceptions in the target language if they exist." ScriptDom's TSql160.g uses 42 syntactic predicates (`)=>`, D0 finding 14), which is a mechanism consistent with the ≈11 internal exceptions per parse measured in the project's POC. The causal link is the lead's inference. | https://sds.sourceforge.net/src/antlr/doc/metalang.html | ANTLR 2 documentation (T. Parr; mirror) | undated (ANTLR 2.7 era) | accessed 2026-12-14 | medium (mirror of official doc) | technology
+
+## Looked for, not found
+
+- Decodable prose of the SQL Anywhere 17 "Syntax conventions", "Transact-SQL compatibility" and `quoted_identifier` default pages (fonts not decoded; help.sap.com HTML needs JavaScript).
+- A primary statement of the ScriptDom exception count mechanism (inferred only).

@@ -43,4 +43,6 @@ The owner is responsible for every party that can reach the endpoints. Give each
 
 ## Planned product controls
 
+Prepare queries now for [SQL Analysis](ProductRoadmap.md#sql-analysis): bind every value through `params`, use literals only as row counts and offsets (for example `LIMIT 10`), and give every UPDATE and DELETE a WHERE clause. A query that breaks these rules will be rejected once the control ships, and its owner fixes the query.
+
 The [Product Roadmap](ProductRoadmap.md#sql-endpoints) lists the controls that will enforce this policy in the product: [SQL Analysis](ProductRoadmap.md#sql-analysis), [SQL Allowlist Management](ProductRoadmap.md#sql-allowlist-management), [Query Blocking and Suspension](ProductRoadmap.md#query-blocking-and-suspension), [Rate Limiting](ProductRoadmap.md#rate-limiting), [Query Telemetry](ProductRoadmap.md#query-telemetry), [Monitoring](ProductRoadmap.md#monitoring) and [Beehexa IAM Integration](ProductRoadmap.md#beehexa-iam-integration).

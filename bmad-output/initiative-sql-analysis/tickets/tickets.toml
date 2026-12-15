@@ -1,0 +1,89 @@
+# SQL Analysis initiative: the SQL Analysis plan for the legacy endpoint POST /api/sql/{connectionId}/query (Decision Z1),
+# outside the data gateway plan. Table order is build order; ids are permanent and never reused.
+# Order (Decisions O4 and Z7, 2026-12-15 restructure): the framework first, then the dialect packages in O4 order
+# PostgreSQL -> Firebird -> SAP SQL Anywhere -> MySQL -> MariaDB -> SQL Server, with two placements forced by declared
+# prerequisites so that no epic waits on a later one:
+#   - epic 4 (contract freeze) holds the former framework story 5, which waits on Firebird stories 5 and 6;
+#   - epic 9 (REST API adoption) is listed last because its story 2 needs the qualified SQL Server package (8.4).
+#     Its PostgreSQL stories (9.3, 9.1) wait only on epics 1 and 2, so `tickets.py next` offers them right after
+#     PostgreSQL qualification: the REST adoption stays PostgreSQL-first.
+# Entry-level cross-epic prerequisites are pinned in each epic's tickets.toml as "<epic id>.<entry id>"; the MySQL and
+# MariaDB placeholder epics have no live entry, so their wait is the epic file's own `after` (an epic gate).
+
+[[epic]]
+id = 1
+slug = "epic-sql-analysis-framework"
+title = "SQL Analysis framework: Core, Toolkit and conformance kit"
+description = "A dialect package author adds a dialect, or a version of a dialect, as one registered package that passes the shared conformance kit, with no change to Core, the evaluator or the REST API consumer."
+covers = ["PRD-01", "PRD-03", "PRD-04", "PRD-05", "PRD-09"]
+
+[[epic]]
+id = 2
+slug = "epic-postgresql-analysis"
+title = "PostgreSQL SQL analysis"
+description = "A caller analyzes PostgreSQL 18.6 SQL offline through the registered PostgreSQL package and gets the shared report, the CRUD profile v2 decision and the @name-to-$n rewrite."
+covers = ["PRD-01", "PRD-02", "PRD-03", "PRD-04", "PRD-05", "PRD-06", "PRD-09"]
+after = [{ epic = 1, needs = "contracts, registry and ISqlAnalyzer (story 1), Core's evaluator (story 2), the Toolkit's LexerKit (story 3) and the conformance kit (story 4)" }]
+
+[[epic]]
+id = 3
+slug = "epic-firebird-analysis"
+title = "Firebird SQL analysis for SQL Account"
+description = "A caller analyzing SQL for a SQL Account database gets the shared offline report and the CRUD profile v2 decision for Firebird SQL dialect 3 from our own parser on the Toolkit."
+covers = ["PRD-01", "PRD-02", "PRD-03", "PRD-05", "PRD-06", "PRD-09"]
+after = [{ epic = 1, needs = "contracts and registry (story 1), Core's evaluator (story 2), the Toolkit (story 3) and the conformance kit (story 4)" }]
+
+[[epic]]
+id = 4
+slug = "epic-sql-analysis-contract-freeze"
+title = "Framework contract 1.0 freeze"
+description = "After the Firebird package proves the framework offline, the product owner signs off contract 1.0 and the build guards the public API of Abstractions, Core and Syntax."
+covers = ["PRD-09"]
+after = [
+  { epic = 1, needs = "the conformance kit whose run the freeze relies on (story 4)" },
+  { epic = 3, needs = "the Firebird facts and evaluation (story 5) and its offline qualification (story 6)" },
+]
+
+[[epic]]
+id = 5
+slug = "epic-sql-anywhere-analysis"
+title = "SAP SQL Anywhere SQL analysis"
+description = "A caller analyzes SAP SQL Anywhere 17 ODBC command text offline through our own parser on the Toolkit and gets the shared report and the CRUD profile v2 decision."
+covers = ["PRD-01", "PRD-02", "PRD-03", "PRD-04", "PRD-05", "PRD-06", "PRD-09"]
+after = [{ epic = 1, needs = "contracts (story 1), Core's evaluator (story 2) and the Toolkit (story 3)" }]
+
+[[epic]]
+id = 6
+slug = "epic-mysql-analysis"
+title = "MySQL SQL analysis (placeholder)"
+description = "A caller analyzes MySQL 8.4 SQL offline through our own parser and gets the shared report and the CRUD profile v2 decision; placeholder, not scheduled, not refined."
+covers = ["PRD-01", "PRD-02", "PRD-03", "PRD-05", "PRD-09"]
+after = [{ epic = 4, needs = "framework contract 1.0 (story 1): own-parser packages after Firebird build on frozen contracts" }]
+
+[[epic]]
+id = 7
+slug = "epic-mariadb-analysis"
+title = "MariaDB SQL analysis (placeholder)"
+description = "A caller analyzes MariaDB 11.x SQL offline through a package that extends the MySQL package and gets the shared report and the CRUD profile v2 decision; placeholder, not scheduled, not refined."
+covers = ["PRD-01", "PRD-02", "PRD-03", "PRD-05", "PRD-09"]
+after = [{ epic = 6, needs = "the MySQL package whose parser and LexerSpec this package subclasses (the whole epic)" }]
+
+[[epic]]
+id = 8
+slug = "epic-sql-server-analysis"
+title = "SQL Server T-SQL analysis"
+description = "A caller analyzes SQL Server 2008-2022 T-SQL offline through the ScriptDom-backed package and gets the shared report and the CRUD profile v2 decision."
+covers = ["PRD-01", "PRD-02", "PRD-03", "PRD-04", "PRD-05", "PRD-06", "PRD-09"]
+after = [{ epic = 1, needs = "contracts and registry (story 1), Core's evaluator (story 2) and the conformance kit (story 4)" }]
+
+[[epic]]
+id = 9
+slug = "epic-rest-api-adoption"
+title = "REST API SQL requests run only after strict analysis"
+description = "POST /api/sql/{connectionId}/query executes exactly the analyzed text, and only when every statement is allow_candidate: PostgreSQL first, then SQL Server."
+covers = ["PRD-08"]
+after = [
+  { epic = 1, needs = "IDialectRegistry (story 1) and Core's evaluator (story 2)" },
+  { epic = 2, needs = "the PostgreSQL front end (story 1), its qualification (story 4) and its IPlaceholderRewriter (story 6)" },
+  { epic = 8, needs = "the qualified SQL Server package (story 4)" },
+]

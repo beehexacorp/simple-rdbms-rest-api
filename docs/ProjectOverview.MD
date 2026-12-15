@@ -4,7 +4,7 @@ This overview preserves the original section links. Start at the [documentation 
 
 ## 1. Introduction & Purpose
 
-Read the [project README](../README.MD) for the service purpose, intended operators, and local setup.
+Read the [project README](../README.md) for the service purpose, intended operators, and local setup.
 
 ## 2. Supported RDBMS Systems
 
@@ -16,7 +16,7 @@ See [Database Access](DatabaseAccess.md) for connection management, schema disco
 
 ## 4. Security
 
-The [security boundary](../README.MD#security-considerations) describes how the current service is intended to be deployed and accessed. [Product Roadmap](ProductRoadmap.md) records the planned SQL Analysis work and earlier access-control ideas.
+The [security boundary](../README.md#security) describes how the current service is intended to be deployed and accessed. [Product Roadmap](ProductRoadmap.md) records the planned SQL Analysis work and earlier access-control ideas.
 
 ## 5. Scalability & Performance
 
@@ -32,7 +32,7 @@ The [dashboard and request history](ServiceOperations.md#dashboard-and-request-h
 
 ## 8. Documentation & Developer Experience
 
-Follow the [Quick Start](../README.MD#quick-start) and use the running service's Swagger UI to inspect the endpoint contracts.
+Follow the [Quick Start](../README.md#quick-start) and use the running service's Swagger UI to inspect the endpoint contracts.
 
 ## 9. Roadmap & Future Enhancements
 

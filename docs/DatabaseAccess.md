@@ -14,7 +14,7 @@ A connection describes the target engine and connection string. Test the connect
 | Retrieve saved connections | `GET /api/connection` or `GET /api/connection/{connectionId}` | Returns connection views for the active configuration mode. |
 | Test a saved connection | `POST /api/connection/{connectionId}/connect` | Resolves the saved connection and tests it with its adapter. |
 
-Keep connection credentials and responses within the [private service boundary](../README.MD#security-considerations). Source of truth for the request model and route mappings is the [connection controller](../src/SimpleRDBMSRestfulAPI/Controllers/ConnectionController.cs).
+Keep connection credentials and responses within the [private service boundary](../README.md#security). Source of truth for the request model and route mappings is the [connection controller](../src/SimpleRDBMSRestfulAPI/Controllers/ConnectionController.cs).
 
 ## Data Access
 
@@ -58,7 +58,7 @@ The dedicated record endpoints share the route `/api/entity/{connectionId}/table
 | `PUT` | Update one record | Nonempty JSON object of column values and query-string filters. |
 | `DELETE` | Delete one record | Query-string filters. |
 
-The SQL Server update and delete helpers require at least one filter and expect at most one returned row. Use filters that identify one record. If a filter matches multiple rows, a response error can occur after the database applies changes. Verify the target state before retrying. The database account determines permitted operations. Protect these routes using the [service deployment boundary](../README.MD#security-considerations). [Entity controller](../src/SimpleRDBMSRestfulAPI/Controllers/EntityController.cs) · [SQL Server helper](../src/SimpleRDBMSRestfulAPI/Helpers/RDBMS/SQLServerDataHelper.cs)
+The SQL Server update and delete helpers require at least one filter and expect at most one returned row. Use filters that identify one record. If a filter matches multiple rows, a response error can occur after the database applies changes. Verify the target state before retrying. The database account determines permitted operations. Protect these routes using the [service deployment boundary](../README.md#security). [Entity controller](../src/SimpleRDBMSRestfulAPI/Controllers/EntityController.cs) · [SQL Server helper](../src/SimpleRDBMSRestfulAPI/Helpers/RDBMS/SQLServerDataHelper.cs)
 
 ### Raw SQL Query
 
@@ -75,6 +75,24 @@ Example body for the same PostgreSQL test table:
 }
 ```
 
+The API URL-decodes the `query` field and runs the SQL filter before it sends the query to the target database:
+
+```mermaid
+sequenceDiagram
+  participant Caller
+  participant API as Simple RDBMS REST API
+  participant DB as Target database
+  Caller->>API: POST /api/sql/{connectionId}/query with query and params
+  API->>API: URL-decode the query and run the SQL filter
+  alt The filter matches a forbidden pattern
+    API-->>Caller: 400 with errorMessage
+  else The filter passes
+    API->>DB: Execute the query with the bound params
+    DB-->>API: Rows
+    API-->>Caller: 200 with rows
+  end
+```
+
 Use this endpoint only as the [SQL Endpoint Usage Policy](SqlEndpointUsagePolicy.md) allows: privately, for trusted parties, with every production query reviewed against its purpose.
 
-[SQL controller](../src/SimpleRDBMSRestfulAPI/Controllers/SqlController.cs) · [Request model](../src/SimpleRDBMSRestfulAPI/Models/QueryRequestMetadata.cs) · [Security boundary](../README.MD#security-considerations) · [Usage policy](SqlEndpointUsagePolicy.md)
+[SQL controller](../src/SimpleRDBMSRestfulAPI/Controllers/SqlController.cs) · [Request model](../src/SimpleRDBMSRestfulAPI/Models/QueryRequestMetadata.cs) · [Security boundary](../README.md#security) · [Usage policy](SqlEndpointUsagePolicy.md)

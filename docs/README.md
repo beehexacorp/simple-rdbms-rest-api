@@ -1,6 +1,6 @@
 # Simple RDBMS Documentation
 
-Use this index to find the context, feature and capability you need. The repository holds the planned **data gateway** and the **legacy REST API**. Start with the [project README](../README.MD) for the product overview. For planned work, see the [Product Roadmap](ProductRoadmap.md) and the [plan index](../bmad-output/README.md), which lists the Data Gateway and SQL Analysis plans with their master documents and sprint plans.
+Use this index to find the context, feature and capability you need. The repository holds the planned **data gateway** and the **legacy REST API**. Start with the [project README](../README.md) for the product overview. For planned work, see the [Product Roadmap](ProductRoadmap.md) and the [plan index](../bmad-output/README.md), which lists the Data Gateway and SQL Analysis plans with their master documents and sprint plans.
 
 ## Data gateway (planned)
 
@@ -19,7 +19,7 @@ The data gateway is organized by bounded context. Each entry opens the context s
 
 These documents describe the existing service in `src/SimpleRDBMSRestfulAPI`. Their paths are unchanged.
 
-Use this index to find the database task you need and the contract that defines it. Start with the [legacy section of the project README](../README.MD#legacy-simple-rdbms-rest-api) for the security boundary and first local run.
+Use this index to find the database task you need and the contract that defines it. Start with the [project README Quick Start](../README.md#quick-start) for the first local run and its [Security section](../README.md#security) for the deployment boundary.
 
 ### Database Access
 
@@ -43,6 +43,7 @@ A **metadata database** is the PostgreSQL database used by the service at startu
   - [Releasing](Releasing.md) describes artifact checks, release tags, and verification.
   - [Security Policy](../SECURITY.md) covers the deployment boundary and private reporting.
 - [Dashboard and Request History](ServiceOperations.md#dashboard-and-request-history) links the operator UI to its history routes and data-handling constraints.
+- [Troubleshooting](Troubleshooting.md) matches each common error message or symptom to its cause and fix.
 
 ### Product Roadmap
 
@@ -57,3 +58,4 @@ A **metadata database** is the PostgreSQL database used by the service at startu
 
 - [Project Documentation](ProjectDocumentation.md) maps the existing project paths to their authoritative capability documents.
 - [Project Overview](ProjectOverview.MD) preserves the earlier section links and points readers to current evidence.
+- [Glossary](Glossary.md) defines the product, data gateway, SQL Analysis and planning terms used across these documents.

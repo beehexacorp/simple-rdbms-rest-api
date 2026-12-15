@@ -1,6 +1,6 @@
 # 09 — Monorepo, FSD + DDD structure and documentation layout
 
-**Answer first.** The gateway backend, the BFF and the console frontend live in the `simple-rdbms-rest-api` repository beside the legacy service (decision 2026-12-12, OQ-4 closed). The legacy project under `src/SimpleRDBMSRestfulAPI` is not touched. Both backend and frontend are organized by **DDD bounded contexts** and **FSD capability slices** (decision 2026-12-12). Backend endpoints are **Minimal APIs returning `TypedResults`**. The repository `README.MD` is a functional landing page with a table index into `docs/`, which follows the same context → feature → capability route.
+**Answer first.** The gateway backend, the BFF and the console frontend live in the `simple-rdbms-rest-api` repository beside the legacy service (decision 2026-12-12, OQ-4 closed). The legacy project under `src/SimpleRDBMSRestfulAPI` is not touched. Both backend and frontend are organized by **DDD bounded contexts** and **FSD capability slices** (decision 2026-12-12). Backend endpoints are **Minimal APIs returning `TypedResults`**. The repository `README.md` is a functional landing page with a table index into `docs/`, which follows the same context → feature → capability route.
 
 ## Bounded contexts
 
@@ -35,7 +35,7 @@ flowchart LR
 
 ```
 simple-rdbms-rest-api/
-├── README.MD                         functional overview + docs index (no legacy content removed)
+├── README.md                         functional overview + docs index (no legacy content removed)
 ├── docs/                             see "Documentation layout" below
 ├── src/SimpleRDBMSRestfulAPI/        LEGACY .NET 8 service — untouched
 ├── dialect-parser/, sql-injections/  SQL Safety (separate plan for the SQL endpoints, Decision Z1) — untouched by this plan
@@ -146,7 +146,7 @@ Entity slices use the backend context vocabulary, so `entities/connection` calls
 The repository docs follow the Beehexa route **README landing index → context → feature → capability**. Legacy documents keep their paths and are listed under a Legacy section.
 
 ```
-README.MD                                 What the product does + table index
+README.md                                 What the product does + table index
 docs/README.md                            Landing index: Data gateway contexts, then Legacy
 docs/gateway/README.md                    Data gateway: one section per bounded context, capability tables, status
 docs/DatabaseAccess.md, ServiceOperations.md, DatabaseCompatibility.md, ProductRoadmap.md,

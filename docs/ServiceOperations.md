@@ -21,17 +21,37 @@ Open `http://127.0.0.1:5080/swagger` or call `GET /api/connection/db-type`. This
 
 ## Deployment and Configuration
 
-| Running mode | Storage for saved target connections |
-|---|---|
-| `ON_PREM` or default | Uses `credentials.enc` in the process working directory. The application uses the host identity to encrypt the stored connection strings. Preserve the working directory and host identity when replacing an instance. |
-| `MULTITENANT` | Uses a PostgreSQL metadata database. Set a full `HEXASYNC_DB_CONNECTION` or its component settings and provide a stable `RDBMS_API_SERVICE_SECRET` before registering connections. |
+<a id="choose-the-running-mode"></a>
 
-In `MULTITENANT`, the [migration fixture](../src/SimpleRDBMSRestfulAPI/Fixtures/DbMigrateFixture.cs) connects to the maintenance database `postgres`, provisions the metadata database when it is missing, installs the required extensions, and applies migrations. If the metadata database already exists, the account needs permissions for the required extensions and migrations. Optional `HEXASYNC_SLAVE_DB_CONNECTION`, `HEXASYNC_SLAVE_DB_HOST`, and `HEXASYNC_SLAVE_DB_PORT` settings route metadata reads to a replica. The service reads local `hss-secrets/` and mounted `/run/secrets/` files by setting name before falling back to environment variables. Follow the [environment template](../src/SimpleRDBMSRestfulAPI/.env.example) and the [private network requirements](../SECURITY.md#deployment-boundary).
+The `RUNNING_MODE` setting decides where saved target connections live.
+
+| Running mode | Storage for saved target connections | Required settings |
+|---|---|---|
+| `ON_PREM` or default | Uses `credentials.enc` in the process working directory. The application uses the host identity to encrypt the stored connection strings. | Preserve the working directory and host identity when replacing an instance. |
+| `MULTITENANT` | Uses a PostgreSQL metadata database; the service provisions it and applies migrations at startup. | Set a full `HEXASYNC_DB_CONNECTION` (or `HEXASYNC_DB_HOST`, `HEXASYNC_DB_NAME` and related parts) and provide a stable `RDBMS_API_SERVICE_SECRET` before registering connections. |
+
+In `MULTITENANT`, the [migration fixture](../src/SimpleRDBMSRestfulAPI/Fixtures/DbMigrateFixture.cs) connects to the maintenance database `postgres`, provisions the metadata database when it is missing, installs the required extensions, and applies migrations. If the metadata database already exists, the account needs permissions for the required extensions and migrations. Optional `HEXASYNC_SLAVE_DB_CONNECTION`, `HEXASYNC_SLAVE_DB_HOST`, and `HEXASYNC_SLAVE_DB_PORT` settings route metadata reads to a replica. At startup the service loads a `.env` file from its working directory into the environment. It then reads each setting from a local `hss-secrets/` file or a mounted `/run/secrets/` file with the setting's name before falling back to the environment variable. Follow the [environment template](../src/SimpleRDBMSRestfulAPI/.env.example) and the [private network requirements](../SECURITY.md#deployment-boundary).
+
+### Build and Run the Container Image
+
+The [Dockerfile](../Dockerfile) builds the dashboard with Node.js 22, publishes the API with the .NET 10 SDK, and runs it on the ASP.NET Core 10 runtime as a non-root user from `/data`, listening on port 5000. From the repository root:
+
+```sh
+docker build -t simple-rdbms-api .
+docker run -d -p 127.0.0.1:5080:5000 \
+  -e RUNNING_MODE=MULTITENANT \
+  -e HEXASYNC_DB_CONNECTION='Host=<metadata-host>;Database=<metadata-db>;Username=<user>;Password=<password>' \
+  -e RDBMS_API_SERVICE_SECRET='<stable-secret>' \
+  simple-rdbms-api
+```
+
+These settings mirror the [demo compose file](../examples/postgresql/compose.yaml). Publish the HTTP port only to loopback or the approved private network. Mount a writable volume at `/data` if you need to keep local connection files or logs. The image installs the `unixodbc` driver manager only; for SAP SQL Anywhere and Oracle, add the vendor ODBC driver in a derived image.
 
 ### Packaging
 
+<a id="packaged-builds-and-windows-hosting"></a>
+
 - [GitHub Releases](https://github.com/beehexacorp/simple-rdbms-rest-api/releases) publishes platform-specific archives. Releases produced by the current [release workflow](../.github/workflows/ci.yaml) bundle the dashboard and runtime, with the published version and platform listed in the archive filename.
-- The [Dockerfile](../Dockerfile) builds the dashboard and runs the .NET API as a non-root user from `/data`. Mount a writable data directory if you need to retain local connection files or logs. Publish the HTTP port only to loopback or the approved private network.
 - Windows hosting supports Windows Service and IIS integration. For SAP SQL Anywhere and Oracle, install the required ODBC driver on the deployment host or in your derived container image.
 
 [Release verification](Releasing.md) · [Engine and driver compatibility](DatabaseCompatibility.md)

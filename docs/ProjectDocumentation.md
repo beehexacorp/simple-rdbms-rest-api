@@ -4,7 +4,7 @@ This repository reference keeps the existing section links and points to the doc
 
 ## 1. Introduction & Purpose
 
-The service connects internal applications to existing relational databases. Start with the [project README](../README.MD) for the operating boundary and first local run.
+The service connects internal applications to existing relational databases. Start with the [project README](../README.md) for the operating boundary and first local run.
 
 ## 2. Current Implementation
 
@@ -18,7 +18,7 @@ Use [Database Compatibility](DatabaseCompatibility.md) to check each adapter aga
 
 ### Security
 
-See the [security boundary](../README.MD#security-considerations) for trusted deployment and target-database privileges. The current connection storage modes are documented under [Service Operations](ServiceOperations.md#deployment-and-configuration).
+See the [security boundary](../README.md#security) for trusted deployment and target-database privileges. The current connection storage modes are documented under [Service Operations](ServiceOperations.md#deployment-and-configuration).
 
 ### Scalability & Performance
 
@@ -74,4 +74,4 @@ The list below records the earlier roadmap. Its release labels reflect that draf
 
 ## 5. Key Gaps & Recommendations
 
-Read the [operation gaps](DatabaseCompatibility.md), [service security boundary](../README.MD#security-considerations), and [next implementation plans](ProductRoadmap.md) for the current handoff.
+Read the [operation gaps](DatabaseCompatibility.md), [service security boundary](../README.md#security), and [next implementation plans](ProductRoadmap.md) for the current handoff.
